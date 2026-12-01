@@ -19,7 +19,7 @@ function rcptText(e){const p=P(e.pid)||{},c=C(p.cid)||{};const b=balAfter(e);
   return `🧾 *وصل استلام* رقم ${e.no||''}\n\nاستلمنا من ${fromT(e)} مبلغاً قدره *${fmt(e.amt)} ${OF()}*\n(فقط ${words(e.amt)} ${OF()} لا غير)\n\n🏗️ المشروع: ${p.name||''}${e.det?'\n📝 البيان: '+e.det:''}\n📅 تاريخ الاستلام: ${e.date}\n🙋 المستلم: ${e.rcv||e.by||S.me||''}\n💼 ${e.src==='حساب المصرف'?'تحويل إلى حساب المصرف':'نقداً'}${e.docType&&e.docType!=='دون مستند'&&e.docNo?'\n📄 '+e.docType+' '+e.docNo:''}\n\nرصيدكم في المشروع بعد هذه الدفعة: ${sfmt(b)} ${OS()}\nرمز التحقق: ${rcptRef(e)}\n\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`}
 function waReceipt(id){const e=S.entries.find(x=>x.id===id);if(!e)return;const c=C((P(e.pid)||{}).cid)||{};waOpen(c,rcptText(e))}
 function waStatement(pid){const p=P(pid),c=C(p.cid)||{},k=calc(p);
-  waOpen(c,`📄 *كشف حساب* — ${p.name}\n${cName(c)} المحترم\nلغاية ${today()}\n\n↓ مجموع ما استلمناه منكم: ${fmt(k.inn)} ${OS()}\n↑ مجموع المصروف على المشروع: ${fmt(k.out)} ${OS()}\n👷 أتعاب المهندس (${feeLabel(p)}): ${fmt(k.fee)} ${OS()}\n\n${k.bal<0?'⚠️ المبلغ المطلوب منكم':'✅ الرصيد المتبقي لكم'}: *${fmt(Math.abs(k.bal))} ${OS()}*\n\nعدد الحركات: ${k.es.length} · الكشف المفصّل بالفواتير جاهز للطباعة عند الطلب.\n\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`)}
+  waOpen(c,`📄 *كشف حساب* — ${p.name}\n${cName(c)} المحترم\nلغاية ${today()}\n\n↓ مجموع ما استلمناه منكم: ${fmt(k.inn)} ${OS()}\n↑ مجموع المصروف على المشروع: ${fmt(k.out)} ${OS()}\n👷 أتعاب المهندس (${feeLabel(p)}): ${fmt(k.fee)} ${OS()}\n\n${balWa(k.bal)}\n\nعدد الحركات: ${k.es.length} · الكشف المفصّل بالفواتير جاهز للطباعة عند الطلب.\n\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`)}
 /* ---- طلب دفعة: تنبيه نفاد الرصيد ---- */
 const alertPct=()=>{const v=+S.co.alertPct;return v>0&&v<100?v:20};
 function payLevel(p){if(p.done||p.del)return null;const k=calc(p);if(!k.es.length)return null;const L=pays(p);const last=L[L.length-1];
@@ -107,7 +107,7 @@ async function stSend(pid){const p=P(pid),c=C(p.cid)||{},k=calc(p);
   let w=null;if(MODE==='cloud'&&ME&&ME.org&&SB){w=window.open('about:blank','_blank');toast('جارٍ تجهيز رابط الكشف…');
     try{const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:title+' · '+p.name,p_html:$('#paper').innerHTML});if(r.error)throw r.error;url=APP_URL+'?s='+r.data}
     catch(e){logErr&&logErr('share',e);toast('تعذّر إنشاء الرابط، سيُرسل الملخص فقط')}}
-  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${k.bal<0?'⚠️ المبلغ المطلوب منكم':'✅ الرصيد المتبقي لكم'}: *${fmt(Math.abs(k.bal))} ${OS()}*\n\n${url?'لعرض الكشف كاملاً بالتفاصيل والتواقيع، وطباعته أو حفظه PDF:\n'+url:'الكشف الكامل جاهز للطباعة عند الطلب.'}\n\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
+  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${url?'لعرض الكشف كاملاً بالتفاصيل والتواقيع، وطباعته أو حفظه PDF:\n'+url:'الكشف الكامل جاهز للطباعة عند الطلب.'}\n\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
   if(w&&!w.closed){w.location.href='https://wa.me/'+waNum(c.phone)+'?text='+encodeURIComponent(t)}else waOpen(c,t)}
 
 function paginate(src,out){const M=DOCMETA;const pages=[];let page,body;const H=src.querySelector('.st-h');
@@ -184,7 +184,8 @@ function stExp(outs,title){return STM.mode==='sum'?`<div class="st-h3">${title} 
 function annexDoc(p,outs,label){const c=C(p.cid)||{};return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: تفاصيل ${label}</b><span>${esc(c.name)} · ${esc(p.name)} · ${outs.length} مصروف</span></div><div class="st-b">${stOuts(outs,true)}</div>`}
 function stMats(ms){return ms.length?`<div class="keep"><div class="st-h3">المواد</div><table class="t"><thead><tr><th>المادة</th><th>الوحدة</th><th class="n">الكمية</th><th class="n">متوسط سعر الوحدة (${OS()})</th><th class="n">المجموع (${OS()})</th></tr></thead><tbody>
   ${ms.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td class="n">${(+m.qty).toLocaleString('en-US')}</td><td class="n">${fmt(m.amt/m.qty)}</td><td class="n">${fmt(m.amt)}</td></tr>`).join('')}</tbody></table></div>`:''}
-function stTail(bal,title,negTitle,note,client){return `<div class="keep"><div class="st-fin ${bal<0?'negf':''}"><div><h3>${bal<0?negTitle:title}</h3><p>فقط ${words(bal)} ${OF()} لا غير</p></div><b>${bal<0?'−':''}${fmt(Math.abs(bal))} ${OS()}</b></div>
+function balWa(bal){return bal<0?`⚠️ تجاوز المصروف المبالغ المستلمة.\nالمبلغ المستحق للمهندس على حضرتكم: *${fmt(-bal)} ${OS()}*`:(bal>0?`✅ الرصيد المتبقي لكم لدينا: *${fmt(bal)} ${OS()}*`:'لا يوجد مبلغ مستحق')}
+function stTail(bal,title,negTitle,note,client){return `<div class="keep"><div class="st-fin ${bal<0?'negf':''}"><div><h3>${bal<0?negTitle:(bal===0&&title.startsWith('الرصيد')?'لا يوجد مبلغ مستحق':title)}</h3><p>فقط ${words(Math.abs(bal))} ${OF()} لا غير</p></div><b>${fmt(Math.abs(bal))} ${OS()}</b></div>
   <div class="st-note">${note}${S.demo?' · <b>بيانات تجريبية</b>':''}</div></div>`}
 const stNo=p=>String(live(S.projects).indexOf(p)+1).padStart(3,'0');
 
@@ -226,7 +227,7 @@ function showFinal(pid){readSTM();const annex=STM.annex;const p=P(pid),c=C(p.cid
     <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(k.inn)}</td>${p.feeType==='pct'?`<td class="n">${fmt(k.fee)}</td>`:''}<td class="n">${fmt(k.out)}</td><td class="n">${k.es.length-L.length}</td><td class="n">${sfmt(k.bal)}</td></tr></tbody></table>
    <div class="st-2" style="grid-template-columns:1fr 1.2fr"><div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(k.byCat,k.out)}</div>
     <div>${k.mats.length?'':'<div class="st-h3">ملاحظة</div><p class="mut">تفاصيل كل مصروف موجودة في كشوف الدفعات.</p>'}${stMats(k.mats)}</div></div>
-   ${stTail(k.bal,'الرصيد المتبقي للزبون','المبلغ المطلوب من الزبون',`الرصيد = المقبوض − المصروف − أتعاب المهندس. تفاصيل كل مصروف في كشف دفعته${annex?' (مرفقة بعد هذه الصفحة)':''}.`)}</div>`;
+   ${stTail(k.bal,'الرصيد المتبقي لكم لدينا','تجاوز المصروف المبالغ المستلمة · المبلغ المستحق للمهندس',`الرصيد = المقبوض − المصروف − أتعاب المهندس. تفاصيل كل مصروف في كشف دفعته${annex?' (مرفقة بعد هذه الصفحة)':''}.`)}</div>`;
   if(annex)for(const x of L)html+=`<div class="pgbrk"></div>`+payDoc(p,x,false);
   docOpen('كشف حساب نهائي',html,{no:'ك-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
@@ -245,7 +246,7 @@ function showPeriod(pid,from,to){readSTM();if(!okDate(from)||!okDate(to))return 
      <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(inn)}</td></tr></tbody></table></div>
     <div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(catsOf(outs),out)}</div></div>
    ${stExp(outs,'المصروفات خلال الفترة')}
-   ${stTail(close,'الرصيد في آخر الفترة','التجاوز في آخر الفترة',`الرصيد = رصيد قبل الفترة + المقبوض − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}</div>`+(STM.annex&&STM.mode==='sum'&&outs.length?annexDoc(p,outs,'مصروفات الفترة'):'');
+   ${stTail(close,'الرصيد في آخر الفترة','تجاوز المصروف المستلم · المبلغ المستحق للمهندس',`الرصيد = رصيد قبل الفترة + المقبوض − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}</div>`+(STM.annex&&STM.mode==='sum'&&outs.length?annexDoc(p,outs,'مصروفات الفترة'):'');
   docOpen('كشف حساب لفترة',html,{no:'ف-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
 /* نافذة اختيار نوع الكشف */
