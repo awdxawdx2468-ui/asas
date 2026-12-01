@@ -1,6 +1,8 @@
 // أسس — عامل الخدمة: يحفظ واجهة التطبيق لتفتح بدون إنترنت. البيانات نفسها تُزامَن مع السيرفر من داخل التطبيق.
-const V = 'asas-preview-20261125221231';
-const SHELL = ['./', './index.html', './manifest.webmanifest', '../icons/icon-192.png', '../icons/icon-512.png',
+const V = 'asas-preview-20261201202437';
+const SHELL = ['./', './index.html', './manifest.webmanifest',
+  './css/01-base.css', './css/02-install-calc.css', './css/03-net-staff.css', './css/04-plans.css', './js/01-core.js', './js/02-screens.js', './js/03-receipt-print.js', './js/04-cloud.js', './js/05-version-backup-health.js', './js/06a-monthly-report.js', './js/06b-admin-unified.js', './js/06c-audit-fixes-1121.js', './js/07-install-edit-print.js', './js/08-net-staff-invite.js', './js/09-plans-bell-requests.js', './js/10-more-ui.js', './js/11-audit-fixes-whatsapp.js', './js/12-install-status.js',
+  '../icons/icon-192.png', '../icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -13,11 +15,10 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.hostname.endsWith('supabase.co')) return; // طلبات البيانات تذهب للسيرفر مباشرة
-  if (u.origin === location.origin && u.pathname.includes('/welcome/')) return; // صفحة التعريف لا تُحفظ مكان التطبيق
   const isPage = r.mode === 'navigate';
   if (isPage || u.origin === location.origin) {
     // الشبكة أولاً حتى تصل التحديثات فوراً، والنسخة المحفوظة عند انقطاع الإنترنت
-    e.respondWith(fetch(r).then((res) => { const cp = res.clone(); caches.open(V).then((c) => c.put(isPage ? './' : r, cp)); return res; })
+    e.respondWith(fetch(r, isPage ? undefined : { cache: 'no-cache' }).then((res) => { const cp = res.clone(); caches.open(V).then((c) => c.put(isPage ? './' : r, cp)); return res; })
       .catch(() => caches.match(isPage ? './' : r).then((m) => m || caches.match('./index.html'))));
     return;
   }
