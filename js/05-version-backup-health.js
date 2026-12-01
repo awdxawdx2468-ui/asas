@@ -1,8 +1,10 @@
 'use strict';
 /* ===== الإصدار ===== */
-var APP_V='1.9.24',APP_T='2026-11-26 16:30';
+var APP_V='1.9.25',APP_T='2026-12-02 01:05';
 function verDate(){const d=new Date(APP_T.replace(' ','T'));let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
 var APP_NEWS_1917='عند استلام مبلغ: إذا سلّم المبلغ شخص غير الزبون، اضغط «سلّم المبلغ شخص آخر غير الزبون؟» واكتب اسمه|يظهر اسمه في الوصل ورسالة الواتساب والكشوف: «بالنيابة عن الزبون»';
+var APP_NEWS_LATEST='لوحة الأرقام تبدأ من اليسار مثل الحاسبة، وزر «التالي» ثابت أسفل الشاشة|الأرقام داخل الملاحظات والنصوص تتحول تلقائياً إلى الإنجليزية مع فواصل الألوف|تعديل الأصناف وحذفها من زر ⋮ فوق قائمة الأصناف، والصرفيات القديمة لا تتغير|صيغة أوضح للمبلغ الأخير في الكشوف: مستحق للمهندس أو رصيد متبقٍ، دون رقم سالب|«إرسال للزبون» يرسل صورة الكشف مباشرة إلى الواتساب ويُنسخ رقم الزبون تلقائياً';
+var APP_NEWS_1925=APP_NEWS_LATEST;
 var APP_NEWS_1921='عملة مكتبك حسب دولته: إذا كان رقم المكتب من خارج العراق تظهر المبالغ في التطبيق والوصولات والكشوف والرسائل بعملة دولته (مثل الجنيه السوداني أو الدرهم الإماراتي)|يمكنك تغيير العملة من «هوية الشركة» ← «عملة المبالغ»، مثلاً إذا كنت تتعامل مع زبائنك بالدولار|اشتراك المكاتب من خارج العراق بالدولار الأمريكي، والمكاتب في العراق تبقى بالدينار كما هي';
 var APP_NEWS='يمكنك الآن التسجيل والدخول برقم موبايل من أي دولة: اضغط رمز الدولة بجانب الرقم واختر دولتك (العراق هو الافتراضي)|عند فتح التطبيق أول مرة على جهاز جديد تظهر صفحة «حساب جديد» مباشرة';
 var APP_NEWS_1919='زر «إرسال الوصل للزبون بالواتساب» يرسل الآن صورة الوصل نفسه بشعار شركتك وختمها، مع سطر قصير برقم الوصل ومبلغه';
@@ -28,6 +30,7 @@ var APP_NEWS_189='تجديد الاشتراك أسهل: تختار الباقة 
 var APP_NEWS_188='أصبحت الطباعة ملف PDF بحجم A4 كامل وبدقة عالية، ترسله إلى الطابعة أو إلى أي شخص عبر الواتساب|الوصل: النسختان في ورقة واحدة، والختم والتوقيع مرتبان|لا يوجد قص في الحواف ولا ورقة زائدة في الطباعة';
 var APP_NEWS_186='اضغط على أي حركة في المشروع لتعديلها أو حذفها|الحذف يطلب تأكيداً، والمحذوف ينتقل إلى سلة المحذوفات ويمكنك استرجاعه خلال 30 يوماً|أصبح حذف الزبون أو المشروع يطلب تأكيداً، وحذف الصورة من شاشة تعديل المبلغ';
 var APP_LOG=[
+ {v:'1.9.25',d:'2026-12-02',n:APP_NEWS_1925.split('|')},
  {v:'1.9.21',d:'2026-11-26',n:APP_NEWS_1921.split('|')},
  {v:'1.9.20',d:'2026-11-26',n:APP_NEWS.split('|')},
  {v:'1.9.19',d:'2026-11-24',n:APP_NEWS_1919.split('|')},
@@ -70,7 +73,7 @@ function verLine(){const s=window.__verSt;return `<div class="vercard ${s||''}">
   ${s==='old'?`<button class="vc-b up" onclick="verUpdate()">تحديث</button>`:`<button class="vc-b" onclick="verCheck(true)">تحقق</button>`}</div>`}
 async function verCheck(manual){if(location.protocol!=='https:'||!/github\.io$/.test(location.hostname)){if(manual)toast('التحقق يعمل على الرابط الحي فقط');return}
   if(manual){window.__verSt='chk';if(V.v==='more')render()}
-  try{const r=await fetch('./?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();const m=t.match(/var APP_V='([^']+)'/);const n=t.match(/var APP_NEWS='([^']*)'/);
+  try{const r=await fetch('./js/05-version-backup-health.js?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();const m=t.match(/var APP_V='([^']+)'/);const n=t.match(/var APP_NEWS_LATEST='([^']*)'/)||t.match(/var APP_NEWS='([^']*)'/);
     window.__verNew=m?m[1]:'';window.__verNews=n?n[1].split('|').filter(Boolean):[];window.__verNote=window.__verNews[0]||'';window.__verSt=m&&m[1]!==APP_V?'old':'ok';
     if(V.v==='more')render();if(manual&&window.__verSt==='ok')toast('لديك أحدث إصدار ✓');
     if(window.__verSt==='old'){let sk='';try{sk=sessionStorage.getItem('asas_vskip')||''}catch(e){}if(manual||sk!==window.__verNew)verBar()}}catch(e){window.__verSt='';if(manual){toast('تعذّر التحقق، تأكد من الإنترنت');if(V.v==='more')render()}}}
@@ -192,7 +195,7 @@ VIEWS.quick=()=>{if(!Q)return VIEWS.home();const st=qSteps(),k=st[Q.step],isIn=Q
   const req=k==='amt'||k==='pid';const p=P(Q.pid),c=p&&C(p.cid);
   return `<header class="top short"><div class="hdr"><div><h1>${isIn?'استلمت مبلغ':'صرفت مبلغ'}</h1><p>خطوة <span class="num">${Q.step+1}</span> من <span class="num">${st.length}</span>${Q.amt&&k!=='amt'?' · <b class="num">'+fmt(Q.amt)+'</b> '+OS()+'':''}</p></div><button class="back" aria-label="إغلاق" onclick="Q=null;go('home')">✕</button></div></header>
   <div class="wrap qwrap"><div class="qdots">${dots}</div>${qOnBar(k)}${isIn&&k==='src'?byPickH(Q.oth,Q.by,'q'):''}<h2 class="qh">${k==='pid'&&!isIn?'يُحسب هذا المصروف على:':k==='det'&&Q.pid==='office'?'التفاصيل (مثلاً: أجور العامل أحمد)':QT[k]}</h2>${body}
-   <button class="btn ${isIn?'gin':'y'} qgo" onclick="${last?'qSave()':'qNext()'}">${last?'✓ حفظ':'التالي ←'}</button>${!last&&Q.step>=2?`<button class="btn qnow" onclick="qSave()">✓ حفظ الآن <small>بدون ${st.slice(Q.step+1).map(x=>x==='att'?'صورة':x==='note'?'ملاحظة':QT[x]).join(' و')}</small></button>`:''}
+   <div class="qfoot"><button class="btn ${isIn?'gin':'y'} qgo" onclick="${last?'qSave()':'qNext()'}">${last?'✓ حفظ':'التالي ←'}</button>${!last&&Q.step>=2?`<button class="btn qnow" onclick="qSave()">✓ حفظ الآن <small>بدون ${st.slice(Q.step+1).map(x=>x==='att'?'صورة':x==='note'?'ملاحظة':QT[x]).join(' و')}</small></button>`:''}</div>
    <div class="qnav"><button onclick="qBack()" ${Q.step?'':'disabled'}>→ رجوع</button>${req?'':`<button onclick="qSkip()">تخطي</button>`}<button onclick="qFull()">النموذج الكامل</button></div></div>`};
 function qRead(){const d=$('#q-det');if(d)Q.det=d.value.trim();const qb=$('#q-by');if(qb)Q.by=qb.value.trim();const n=$('#q-note');if(n)Q.note=n.value.trim()}
 function qKey(x){if(x==='⌫')Q.amt=Math.floor(Q.amt/10);else{const v=+(String(Q.amt||'')+x);if(v<1e12)Q.amt=v}
