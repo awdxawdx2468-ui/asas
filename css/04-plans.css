@@ -265,7 +265,16 @@
 
 .bylink{display:block;width:100%;border:0;background:none;color:var(--navy,#14294A);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-align:right;padding:8px 4px;margin:2px 0 6px;cursor:pointer}.bylink.f{margin:-4px 0 10px}.byfld{margin:4px 0 12px}.byfld.f{background:var(--card,#fff);border-radius:16px;padding:12px 14px}.byfld.f input{width:100%;border:0;border-bottom:2px solid #E1E7F0;font:inherit;font-size:17px;padding:6px 0;background:none;box-sizing:border-box}.byfld.f input:focus{outline:0;border-color:var(--yel,#F5B800)}.byl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 6px}.byl label{font-size:13px;font-weight:700}.byx{border:1px solid #E1E7F0;background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:#5b6b85}.byh{display:block;font-size:12px;color:var(--mut,#5b6b85);margin:4px 2px 10px;font-weight:500;line-height:1.5}.bx .byh{margin:4px 0 0}.byn{font-size:.85em;color:#5b6b85;margin-top:2px}
 
-/* 1.9.25: ✕ و✏ على كل صنف */
-.cnw{position:relative;min-width:0}.cnw>button{width:100%}
-.cnx{position:absolute;top:-7px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(20,41,74,.3);display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cnx.d{left:-5px;color:var(--red);font-weight:800}.cnx.e{left:21px;color:var(--navy)}
+/* 1.9.25: ⋮ فوق قائمة الأصناف ووضع التعديل */
+.cnbar{grid-column:1/-1;position:relative;height:0}
+.cnbar .cnm{position:absolute;left:0;top:-44px;width:36px;height:36px;border:0;border-radius:50%;background:var(--card);color:var(--navy);font-size:22px;font-weight:800;line-height:1;box-shadow:0 1px 5px rgba(20,41,74,.15);display:flex;align-items:center;justify-content:center}
+.cnbar.ed{height:auto;display:flex;gap:8px;margin-bottom:2px}
+.cnbar.ed button{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:15px;font-family:inherit}
+.cnbar .cnadd{flex:1;background:transparent;border:2px dashed #cfd6e2;color:var(--navy)}
+.cnbar .cndone{background:var(--yel);color:var(--navy);min-width:80px}
+.cngrid:has(.cnbar.ed){grid-template-columns:1fr}
+.cnw.ed{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:4px 6px 4px 8px;box-shadow:0 2px 8px rgba(20,41,74,.06)}
+.cnw.ed>button{flex:1;min-width:0;pointer-events:none;background:transparent!important;box-shadow:none!important;color:var(--navy)!important;border-color:transparent!important}
+.cnw.ed>button.on::after{content:none}
+.cnx{width:38px;height:38px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+.cnx.d{color:var(--red);font-weight:800}.cnx.e{color:var(--navy)}
