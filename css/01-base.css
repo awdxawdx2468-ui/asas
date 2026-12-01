@@ -398,7 +398,5 @@ table.t th:first-child{border-radius:0 8px 8px 0}table.t th:last-child{border-ra
 body.ro .fab,body.ro .fabw,body.ro .acts,body.ro .addp,body.ro button.btn.y,body.ro .chip.n,body.ro #ent-save{display:none!important}
 body.nodel .btn.del{display:none!important}
 
-/* 1.9.25: الزر ثابت أسفل الشاشة + لوحة أرقام تصغر على الشاشات القصيرة */
-.qwrap{padding-bottom:0}
-.qfoot{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:8px;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,rgba(238,242,248,0),var(--bg) 22%)}
-@media (max-height:720px){.qpad{gap:6px}.qpad button{font-size:22px;padding:9px 0}.qamt{padding:10px 12px}.qamt b{font-size:36px}.qwrap{gap:8px}.qgo{padding:13px}}
+/* 1.9.25: زر التالي ثابت أسفل الشاشة */
+.qfoot{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:12px;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
