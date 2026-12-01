@@ -313,7 +313,7 @@ let RPS=null;
   if(MODE==='cloud'&&ME&&ME.org&&SB){try{rpSB();const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:title+' · '+p.name,p_html:html});if(r.error)throw r.error;url=APP_URL+'?s='+r.data}catch(e){logErr&&logErr('share',e)}}
   else url=APP_URL+'?s=…';
   let f=null,pages=0;try{const r=await pagesToPdf();const name=pdfName();f=new File([r.blob],name,{type:'application/pdf'});pages=r.pages;PDFF={blob:r.blob,f,name,pages}}catch(e){}
-  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${k.bal<0?'⚠️ المبلغ المطلوب منكم':'✅ الرصيد المتبقي لكم'}: *${fmt(Math.abs(k.bal))} ${OS()}*\n\n${f?'الكشف مرفق بملف PDF.\n':''}${url?'🧾 لمشاهدة صور الوصولات اضغط على الرابط، ثم اضغط «🧾 عرض» بجانب أي بند:\n'+url+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
+  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${f?'الكشف مرفق بملف PDF.\n':''}${url?'🧾 لمشاهدة صور الوصولات اضغط على الرابط، ثم اضغط «🧾 عرض» بجانب أي بند:\n'+url+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
   RPS={t,f,c,url,pages};rpSendSheet()}}
 function rpSendSheet(){const x=RPS;sheet(`<h3>✓ الكشف جاهز للإرسال</h3>
   <div class="rp-snd"><div class="${x.f?'':'off'}"><i>📄</i><div><b>الكشف بملف PDF</b><span>${x.f?(x.pages===1?'ورقة A4 واحدة':'<span class="num">'+x.pages+'</span> أوراق A4'):'تعذّر تجهيز الملف، سيُرسل الرابط فقط'}</span></div></div>
