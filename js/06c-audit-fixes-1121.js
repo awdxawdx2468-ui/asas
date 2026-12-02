@@ -20,7 +20,7 @@ subSheet=function(){_subSheetUA();if(MODE!=='cloud')return;const a=document.quer
     <div id="sp-sum" class="note" style="margin:0;font-size:14.5px"></div></div>`);spSet()};
 function spSet(){document.querySelectorAll('#sp-pl button').forEach(b=>b.classList.toggle('on',b.dataset.k===SUBP.pl));document.querySelectorAll('#sp-m button').forEach(b=>b.classList.toggle('on',+b.dataset.k===SUBP.m));
   const amt=planPrice(SUBP.pl,SUBP.m,0);const s=$('#sp-sum');if(s)s.innerHTML=`المبلغ: <b class="num">${fmt(amt)}</b> دينار · حوّله وأرسل الوصل`;
-  const a=document.querySelector('#layer a.btn.y[onclick*="renewReq"]');if(a)a.href='https://wa.me/'+waNum(payPhone())+'?text='+encodeURIComponent('مرحباً، أرغب بالاشتراك في أسس\nالمكتب: '+(S.co.short||S.co.name||'')+'\nرقمي: '+(ME.phone||'')+'\nالباقة: '+SUBP.pl+' · '+moTxt(SUBP.m)+' · '+fmt(amt)+' دينار\n(الوصل مرفق)')}
+  const a=document.querySelector('#layer a.btn.y[onclick*="renewReq"]');if(a)a.href='https://wa.me/'+waNum(PLATFORM.contact)+'?text='+encodeURIComponent('مرحباً، أرغب بالاشتراك في أسس\nالمكتب: '+(S.co.short||S.co.name||'')+'\nرقمي: '+(ME.phone||'')+'\nالباقة: '+SUBP.pl+' · '+moTxt(SUBP.m)+' · '+fmt(amt)+' دينار\n(الوصل مرفق)')}
 renewReq=function(){if(MODE==='cloud'&&CAN.admin)SB.rpc('asas_renew_request',{p_org:ME.org,p_note:(S.co.short||S.co.name||'')+' [plan:'+SUBP.pl+';m:'+SUBP.m+']'}).then(()=>{},()=>{})};
 /* أيام الراكد تتعدّل */
 function followSheet(){const d=dormD();sheet(shd('💤 المكاتب الراكدة','يُعدّ المكتب راكداً إذا لم يدخل ولم يسجّل أي مبلغ أكثر من هذا العدد من الأيام، ويظهر لك في النظرة العامة لتراسله.')+`

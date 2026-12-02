@@ -189,7 +189,7 @@ VIEWS.more=()=>`<header class="top short"><div class="hdr"><div><h1>المزيد
    </div>
    <div class="list"><button class="li" onclick="ask('مسح كل البيانات وإعادة البيانات التجريبية؟','نعم، أعد التجربة',()=>{S=demo();save();go('home')})"><div class="ic">↺</div><div class="mid"><div class="t">إعادة البيانات التجريبية</div><div class="s">للتجربة فقط</div></div></button>
    <button class="li" onclick="ask('ابدأ دفتراً فارغاً بهوية شركتك؟ ستُحذف البيانات التجريبية.','ابدأ فارغاً',()=>{const co=S.co;S=demo();S.clients=[];S.projects=[];S.entries=[];S.seq={in:0,out:0,st:0};S.demo=false;S.co=co;save();go('settings')})"><div class="ic">✨</div><div class="mid"><div class="t">ابدأ دفتراً فارغاً</div><div class="s">احذف البيانات التجريبية</div></div></button></div>
-   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></p>
+   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></p>
   </div>`;
 VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="hdr"><div><h1>هوية الشركة</h1><p>تظهر في التطبيق وعلى كل الكشوف</p></div><button class="back" onclick="go('more')">→</button></div></header>
   <div class="wrap" style="margin-top:14px">
@@ -201,7 +201,7 @@ VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="h
    <div class="row2"><label class="photo" for="s-logo">${c.logo?`<img src="${c.logo}" alt="">`:defLogo(48)}<br>شعار الشركة</label><label class="photo" for="s-stamp">${c.stamp?`<img src="${c.stamp}" alt="">`:'🔵'}<br>صورة الختم</label></div>
    <input id="s-logo" type="file" accept="image/*" hidden onchange="imgPick(this,'logo')"><input id="s-stamp" type="file" accept="image/*" hidden onchange="imgPick(this,'stamp')">
    <button class="btn" onclick="setSave()"><span class="ck">✓</span> حفظ</button>
-   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.phone}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
+   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.contact}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
   </div>`};
 function setSave(){const g=id=>$('#'+id).value.trim();Object.assign(S.co,{eng:g('s-eng'),name:g('s-name'),short:g('s-short'),city:g('s-city'),phone:g('s-phone'),stampText:g('s-stt'),order:$('#s-ord').value,cur:$('#s-cur').value,alertPct:Math.min(90,Math.max(1,+g('s-ap')||20))});S.me=g('s-me')||S.me;save();toast('تم الحفظ ✓');go('more')}
 function imgPick(inp,key){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/Math.max(im.width,im.height));
