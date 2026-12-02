@@ -26,7 +26,9 @@ function preSave(){preRead();if(!PRE.amt)return toast('اكتب المبلغ');i
   const pid=p.id;PRE=null;save();closeSheet();toast('تمت إضافة الرصيد السابق ✓');go('project',pid)}
 
 /* نقاط الدخول: صفحة المشروع، بطاقة الزبون، وإضافة مبلغ (استلمت) */
-const _pjPB=VIEWS.project;VIEWS.project=id=>{let h=_pjPB(id);const p=P(id);if(p&&!p.done&&!AS&&CAN.inn!==false)h=h.replace(/(<div class="pj-tools">[\s\S]*?<\/div>)/,`$1<button class="link prel" onclick="preSheet('${id}')">+ إضافة رصيد سابق لهذا الزبون</button>`);return h};
+const _pjPB=VIEWS.project;VIEWS.project=id=>{let h=_pjPB(id);const p=P(id);if(p&&!p.done&&!AS&&CAN.inn!==false){const endB=/<button class="pd-end"[^>]*>[^<]*<\/button>/;const hasEnd=endB.test(h);h=h.replace(endB,'');
+  const rows=`<button class="pj-tool" onclick="preSheet('${id}')">${pjIc('plus')}<span>إضافة رصيد سابق لهذا الزبون</span></button>`+(hasEnd?`<button class="pj-tool" onclick="projectDone('${id}',true)">${pjIc('done')}<span>إنهاء المشروع</span></button>`:'');
+  h=h.replace(/(<div class="pj-tools">[\s\S]*?<\/div>)/,`$1<div class="pj-tools pj-wide">${rows}</div>`)}return h};
 const _clPB=VIEWS.clients;VIEWS.clients=()=>{let h=_clPB();if(AS||CAN.inn===false)return h;return h.replace(/<button class="addp" onclick="projectSheet\(null,'([^']+)'\)">/g,(m,cid)=>`<button class="addp" onclick="preSheet(null,'${cid}')">+ رصيد سابق لهذا الزبون</button>${m}`)};
 const _qPB=VIEWS.quick;VIEWS.quick=()=>{let h=_qPB();if(Q&&Q.kind==='in'&&qSteps()[Q.step]==='amt'&&!AS&&CAN.inn!==false)h=h.replace('<div class="qfoot">',`<button class="link prel" onclick="preSheet(${Q.fixP&&Q.pid?`'${Q.pid}'`:'null'})">+ هل هذا رصيد سابق لزبون؟</button><div class="qfoot">`);return h};
 /* وصل الاستلام لا يُصدر للرصيد السابق */
