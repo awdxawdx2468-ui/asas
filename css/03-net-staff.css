@@ -143,3 +143,16 @@
 .pj-tool.pj-row{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:10px 16px;gap:12px}
 /* «المقبوض» بدون إطار مثل «المصروف» و«الأتعاب» (تعارض مع فئة .pin الخاصة بحقول الإدخال) */
 .pj-three b.pin{width:auto;border:0;border-radius:0;background:none;padding:0;font-size:15px;font-weight:800;margin-top:3px}
+/* 1.9.30 الدفع لشخص باتفاق */
+.cwlink{display:block;margin:10px 0 0;background:none;border:0;color:var(--navy);font:inherit;font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:4px 0}
+.cwbox{margin-top:12px;background:#FFF8E1;border:1.5px solid #F5B800;border-radius:16px;padding:12px}
+.cwh{display:flex;align-items:center;gap:8px}.cwh>div{flex:1;min-width:0}.cwh small{display:block;color:var(--mut);font-size:12px}.cwh b{font-size:16px}
+.cwh button{border:1.5px solid var(--navy);background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}.cwh button.x{border-color:var(--line);color:var(--mut);padding:6px 10px}
+.cwsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin-top:10px}
+.cwsum>div{background:#fff;border-radius:12px;padding:8px;text-align:center}.cwsum span{display:block;font-size:11px;color:var(--mut)}.cwsum b{font-size:13.5px}
+.cwsum b.r,.cwp b.r{color:var(--red)}.cwsum b.g{color:var(--green)}
+.cwrow{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font:inherit;cursor:pointer}
+.cwrow .mid{flex:1;min-width:0}.cwrow .mid b{display:block}.cwrow .mid span{font-size:12.5px;color:var(--mut)}.cwrow .pb{text-align:end}.cwrow .pb span{display:block;font-size:12px;color:var(--mut)}
+.cwp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px;margin-bottom:6px}.cwp>.cwi{width:22px;height:22px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:12px}.cwp .mid{flex:1;min-width:0}.cwp>b{flex:none}.cwp .mid b{display:block;font-size:13px;text-align:right}.cwp .mid span{font-size:12.5px;color:var(--mut)}
+
+.cwrow2{display:block}.cwrow2 .cwt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cwrow2 .cwt b{font-size:15px}.cwrow2 .cwt span{font-size:12px;color:var(--mut)}.cwrow2 .cwsum{margin-top:8px}
