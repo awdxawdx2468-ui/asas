@@ -23,3 +23,8 @@ TOOLS.unshift(['inv','✉️','إرسال دعوة لمهندس','رابط صف�
 {const _to=toolOpen;toolOpen=function(k){if(k==='inv')return inviteSheet();return _to(k)}}
 {const _va=VIEWS.admin;VIEWS.admin=function(){const h=_va.apply(this,arguments);if(!ADM.orgs)return h;
   return h.replace('<div class="atabs">','<button class="btn y" style="margin:0 0 12px" onclick="inviteSheet()">✉️ إرسال دعوة لمهندس</button><div class="atabs">')}}
+
+/* 1.9.29: أسعار «فرد» الجديدة (15/75/100 ألف). التفعيل من لوحة الإدارة يرسل المبلغ المحسوب هنا،
+   حتى يُسجَّل بالسعر الجديد بدون تعديل دالة الخادم (التي تحمل الأسعار القديمة كافتراضي). */
+{const _at=admTry;admTry=function(b){try{if(b&&b.action==='activate'&&!(+b.amount>0)){const o=(ADM.orgs||[]).find(x=>x.id===b.org_id);
+  if(!orgUsd(o))b=Object.assign({},b,{amount:withOrg(o,()=>planPrice(b.plan,b.months,b.extra_eng||0,b.extra_asst||0))})}}catch(e){}return _at(b)}}
