@@ -140,4 +140,4 @@
 .defc{background:#FDECEC;color:var(--red);font-size:14px;font-weight:800;padding:2px 10px;border-radius:999px;align-self:center}
 .prel{display:block;margin:10px auto 0;font-size:13.5px}
 /* كتلة الأزرار العريضة في صفحة المشروع: رصيد سابق + إنهاء المشروع */
-.pj-wide{grid-template-columns:1fr}.pj-wide .pj-tool{flex-direction:row;justify-content:flex-start;padding:10px 16px;gap:12px}
+.pj-tool.pj-row{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:10px 16px;gap:12px}
