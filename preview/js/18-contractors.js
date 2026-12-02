@@ -46,13 +46,14 @@ function cwNew(w){const n=cwN($('#cw-n').value),a=parseAmt($('#cw-a').value||'')
 
 /* حساب اتفاقيات الكادر في صفحة المشروع */
 function cwView(pid){const L=cwRows(pid),p=P(pid);
-  sheet(`<h3>حساب اتفاقيات الكادر</h3><p class="note" style="margin:0">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
-   ${L.length?`<div class="cwl">${L.map(r=>`<button class="cwrow" data-n="${esc(r.n)}" onclick="cwPerson('${pid}',this.dataset.n)"><div class="mid"><b>${esc(r.n)}</b><span><span class="num">${r.cnt}</span> دفعة${r.agr?` · المتفق عليه <span class="num">${fmt(r.agr)}</span>`:''}</span></div>
-     <div class="pb"><b class="amt neg num">${fmt(r.paid)}</b><span>${r.agr?(r.left<0?'تجاوز <span class="num">'+fmt(-r.left)+'</span>':'المتبقي <span class="num">'+fmt(r.left)+'</span>'):'المدفوع'}</span></div></button>`).join('')}</div>`
-   :'<div class="note">لا يوجد بعد. عند تسجيل مصروف اضغط «+ دفع لشخص باتفاق؟».</div>'}
+  sheet(`<h3>حساب اتفاقيات الكادر</h3><p class="note" style="margin:0 0 4px">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
+   <p class="note" style="margin:0 0 8px">لكل من اتفقت معه على مبلغ يُدفع على دفعات، مثل: الكهربائي، أبو الماء، أبو الغالب. يجمع النظام كل ما دفعته له في هذا المشروع ويبيّن المتبقي.</p>
+   ${L.length?`<div class="cwl">${L.map(r=>{const c=(l,v,cl)=>`<div><span>${l}</span><b class="num ${cl||''}">${v}</b></div>`;return `<button class="cwrow cwrow2" data-n="${esc(r.n)}" onclick="cwPerson('${pid}',this.dataset.n)"><div class="cwt"><b>${esc(r.n)}</b><span><span class="num">${r.cnt}</span> دفعة</span></div>
+     <div class="cwsum">${c('المتفق',r.agr?fmt(r.agr):'—')}${c('الواصل',fmt(r.paid),'r')}${r.agr?(r.left<0?c('تجاوز',fmt(-r.left),'r'):c('المتبقي',fmt(r.left),'g')):c('المتبقي','—')}</div></button>`}).join('')}</div>`
+   :'<div class="note">لا يوجد بعد. عند تسجيل مصروف اضغط «🤝 دفع باتفاق».</div>'}
    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
 function cwPerson(pid,n){const L=cwOuts(pid,n),agr=cwAgrOf(pid,n),paid=L.reduce((a,e)=>a+e.amt,0);
-  sheet(`<h3>${esc(n)}</h3><div class="cwsum"><div><span>المتفق عليه</span><b class="num">${agr?fmt(agr):'—'}</b></div><div><span>المدفوع</span><b class="num r">${fmt(paid)}</b></div>${agr?`<div><span>${paid>agr?'تجاوز الاتفاق':'المتبقي'}</span><b class="num ${paid>agr?'r':'g'}">${fmt(Math.abs(agr-paid))}</b></div>`:''}</div>
+  sheet(`<h3>${esc(n)}</h3><div class="cwsum"><div><span>المتفق</span><b class="num">${agr?fmt(agr):'—'}</b></div><div><span>الواصل</span><b class="num r">${fmt(paid)}</b></div>${agr?`<div><span>${paid>agr?'تجاوز':'المتبقي'}</span><b class="num ${paid>agr?'r':'g'}">${fmt(Math.abs(agr-paid))}</b></div>`:''}</div>
    ${AS?'':`<button class="btn ghost" id="cw-eb" onclick="this.style.display='none';document.getElementById('cw-ef').style.display='block'">✎ تعديل المبلغ المتفق عليه</button><div id="cw-ef" style="display:none">
 <div class="fld" style="box-shadow:none;background:var(--soft);margin:0"><div class="bx"><label for="cw-ea">المبلغ المتفق عليه</label><input id="cw-ea" class="num" inputmode="numeric" value="${agr?fmt(agr):''}" placeholder="بدون اتفاق" oninput="const v=parseAmt(this.value);this.value=v?fmt(v):''" style="text-align:right"></div></div>
    <button class="btn y" data-n="${esc(n)}" onclick="cwAgrSave('${pid}',this.dataset.n)">✓ حفظ المبلغ المتفق عليه</button></div>`}
