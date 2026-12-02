@@ -79,3 +79,34 @@ function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';const an
 /* الدفع باتفاق لا وصل له: في «صرفت» السريع يُحفظ مباشرة بعد اختيار الشخص دون خطوة صورة الوصل */
 {const _qs=qSteps;qSteps=function(){return Q&&Q.kind==='out'&&Q.cw&&Q.pid!=='office'?['amt','pid','det']:_qs()}}
 {const _cs=cwSet;cwSet=function(w,n){_cs(w,n);if(w==='q'&&Q&&Q.kind==='out'&&Q.amt&&Q.pid){Q.att='';qSave()}}}
+
+/* ===== ربط دفعات سابقة بالشخص (صرفيات عادية سُجّلت قبل الاتفاق) =====
+   لا يتغير أي مبلغ ولا صنف: يُضاف اسم الشخص (cw) إلى المصروف فقط، وتُوسَم الدفعة بـ cwl لتمييز فك الربط. */
+const CW_STOP=new Set(['ابو','أبو','ام','أم','اسطة','أسطة','الاسطة','الأسطة','استاذ','أستاذ','الاستاذ','الأستاذ','سائق','السائق','معلم','المعلم','حاج','الحاج','ال']);
+function cwToks(n){return cwN(n).split(' ').map(t=>t.replace(/^ال/,'')).filter(t=>t.length>=3&&!CW_STOP.has(t))}
+function cwCands(pid,n){const ks=cwToks(n);
+  return live(S.entries).filter(e=>e.pid===pid&&e.kind==='out'&&!e.cw).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0))
+    .map(e=>{const h=[e.det,e.party,e.catx,e.note,e.mat].join(' ');return{e,m:ks.some(t=>h.includes(t))}})}
+function cwLink(pid,n,after){const L=cwCands(pid,n);
+  if(!L.length){toast('لا توجد صرفيات غير مربوطة في هذا المشروع');return after?after():cwPerson(pid,n)}
+  window._cwAfter=after||null;
+  sheet(`<h3>ربط دفعات سابقة</h3><p class="note" style="margin:0">اختر الصرفيات التي سُجّلت سابقاً لـ <b>${esc(n)}</b>. لا يتغير أي مبلغ، تُحسب فقط ضمن ما دُفع له.</p>
+   <div class="cwl" id="cw-lk">${L.map(x=>`<label class="cwp"><input type="checkbox" value="${esc(x.e.id)}" ${x.m?'checked':''} style="width:20px;height:20px;flex:none"><div class="mid"><b class="num">${x.e.date}</b><span>${esc(x.e.det||catLab(x.e)||'')}${x.e.party?' · '+esc(x.e.party):''}</span></div><b class="num r">${fmt(x.e.amt)}</b></label>`).join('')}</div>
+   <button class="btn y" data-n="${esc(n)}" onclick="cwLinkDo('${pid}',this.dataset.n)">✓ ربط المؤشَّر</button>
+   <button class="btn ghost" data-n="${esc(n)}" onclick="cwLinkSkip('${pid}',this.dataset.n)">${after?'تخطي':'رجوع'}</button>`)}
+function cwLinkDo(pid,n){const ids=[...document.querySelectorAll('#cw-lk input:checked')].map(i=>i.value);
+  for(const e of S.entries)if(ids.includes(e.id)&&e.pid===pid&&!e.cw){e.cw=n;e.cwl=1}
+  save();const a=window._cwAfter;window._cwAfter=null;toast(ids.length?'رُبطت '+ids.length+' دفعة ✓':'لم يُؤشَّر شيء');if(a)return a();cwPerson(pid,n)}
+function cwLinkSkip(pid,n){const a=window._cwAfter;window._cwAfter=null;if(a)return a();cwPerson(pid,n)}
+function cwUnlink(id,pid,n){const e=S.entries.find(x=>x.id===id);if(e&&e.cwl){delete e.cw;delete e.cwl;save();toast('فُكّ الربط')}cwPerson(pid,n)}
+/* عند إنشاء شخص جديد: اعرض الصرفيات المشابهة لاسمه قبل تسجيل الدفعة */
+{const _cn=cwNew;cwNew=function(w){const n=cwN(($('#cw-n')||{}).value),T=cwT(w);if(!n||!T||!T.pid)return _cn(w);
+  const had=cwNames(T.pid).includes(n);const hit=!had&&cwCands(T.pid,n).some(x=>x.m);
+  if(!hit)return _cn(w);
+  const a=parseAmt($('#cw-a').value||''),cb=document.querySelector('#cw-c button.on'),c=cb?cb.dataset.k:'lab',p=P(T.pid);
+  p.cws=Object.assign({},p.cws||{},{[n]:{a:a||0,c}});save();
+  cwLink(T.pid,n,()=>cwSet(w,n))}}
+/* في صفحة الشخص: زر الربط + ✕ لفك ربط ما رُبط لاحقاً */
+{const _pp=cwPerson;cwPerson=function(pid,n){_pp(pid,n);const L=cwOuts(pid,n),box=document.querySelector('#layer .cwl');if(!box)return;
+  box.querySelectorAll('.cwp').forEach((row,i)=>{const e=L[i];if(e&&e.cwl){const b=document.createElement('button');b.type='button';b.textContent='✕';b.setAttribute('aria-label','فك الربط');b.style.cssText='flex:none;border:0;background:var(--soft);border-radius:8px;width:28px;height:28px;color:var(--mut)';b.dataset.i=e.id;b.dataset.p=pid;b.dataset.n=n;b.onclick=()=>cwUnlink(b.dataset.i,b.dataset.p,b.dataset.n);row.appendChild(b)}});
+  const lk=document.createElement('button');lk.className='btn ghost';lk.textContent='🔗 ربط دفعات سابقة له';lk.onclick=()=>cwLink(pid,n);const back=[...document.querySelectorAll('#layer .btn.ghost')].pop();back&&back.parentNode.insertBefore(lk,back)}}
