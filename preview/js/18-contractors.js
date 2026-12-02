@@ -83,8 +83,8 @@ function cwAddSave(pid){const n=cwN($('#cwa-n').value),a=parseAmt($('#cwa-a').va
 
 /* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
 function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';
-  return `<div class="keep"><div class="st-h3">الواصل إلى الكادر حتى الآن</div><p class="note" style="margin:0 0 6px">هذا ملخّص فقط، والدفعات مسجّلة ضمن المصروفات أعلاه، ولا تُضاف إلى المجموع.</p><table class="t"><thead><tr><th>الشخص</th><th class="n">الواصل حتى الآن (${OS()})</th><th class="n">المتبقي من الاتفاق</th></tr></thead><tbody>
-   ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="n r"><b>${fmt(r.paid)}</b></td><td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td></tr>`).join('')}</tbody></table></div>`}
+  return `<div class="keep"><div class="st-h3">الواصل إلى الكادر حتى الآن</div><p class="note" style="margin:0 0 6px">هذا ملخّص فقط، والدفعات مسجّلة ضمن المصروفات أعلاه، ولا تُضاف إلى المجموع.</p><table class="t"><thead><tr><th>الشخص</th><th class="n">الاتفاق (${OS()})</th><th class="n">الواصل</th><th class="n">المتبقي</th></tr></thead><tbody>
+   ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="n">${r.agr?fmt(r.agr):'<span class="note">بدون اتفاق</span>'}</td><td class="n r"><b>${fmt(r.paid)}</b></td><td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td></tr>`).join('')}</tbody></table></div>`}
 {const _sd=stDet;stDet=function(outs,title){const h=_sd(outs,title);if(!outs||!outs.length)return h;const pid=outs[0].pid;if(!P(pid))return h;
   const upTo=outs.reduce((m,e)=>e.date>m?e.date:m,'');return h+stCw(pid,upTo)}}
 
