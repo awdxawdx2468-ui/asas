@@ -44,9 +44,9 @@ function cwNew(w){const n=cwN($('#cw-n').value),a=parseAmt($('#cw-a').value||'')
 /* المصروف المحفوظ لا يحمل حقول العرض المؤقتة */
 {const _es=entrySave;entrySave=function(){if(F){delete F._cwp;if(F.cw&&(F.kind!=='out'||F.pid==='office'))delete F.cw}return _es.apply(this,arguments)}}
 
-/* حساب الكادر والمقاولين في صفحة المشروع */
+/* حساب اتفاقيات الكادر في صفحة المشروع */
 function cwView(pid){const L=cwRows(pid),p=P(pid);
-  sheet(`<h3>حساب الكادر والمقاولين</h3><p class="note" style="margin:0">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
+  sheet(`<h3>حساب اتفاقيات الكادر</h3><p class="note" style="margin:0">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
    ${L.length?`<div class="cwl">${L.map(r=>`<button class="cwrow" data-n="${esc(r.n)}" onclick="cwPerson('${pid}',this.dataset.n)"><div class="mid"><b>${esc(r.n)}</b><span><span class="num">${r.cnt}</span> دفعة${r.agr?` · المتفق عليه <span class="num">${fmt(r.agr)}</span>`:''}</span></div>
      <div class="pb"><b class="amt neg num">${fmt(r.paid)}</b><span>${r.agr?(r.left<0?'تجاوز <span class="num">'+fmt(-r.left)+'</span>':'المتبقي <span class="num">'+fmt(r.left)+'</span>'):'المدفوع'}</span></div></button>`).join('')}</div>`
    :'<div class="note">لا يوجد بعد. عند تسجيل مصروف اضغط «+ دفع لشخص باتفاق؟».</div>'}
@@ -59,12 +59,12 @@ function cwPerson(pid,n){const L=cwOuts(pid,n),agr=cwAgrOf(pid,n),paid=L.reduce(
    <button class="btn ghost" onclick="cwView('${pid}')">رجوع</button>`)}
 function cwAgrSave(pid,n){const p=P(pid),a=parseAmt($('#cw-ea').value||'');const m=Object.assign({},p.cws||{});const r=cwRec(pid,n)||{};m[n]=Object.assign({},r,{a:a>0?a:0});p.cws=m;save();toast('حُفظ ✓');cwPerson(pid,n)}
 {const _pj=VIEWS.project;VIEWS.project=id=>{let h=_pj(id);const p=P(id);if(!p)return h;
-  const row=`<button class="pj-tool pj-row" onclick="cwView('${id}')">${pjIc('team')}<span>حساب الكادر والمقاولين</span></button>`;
+  const row=`<button class="pj-tool pj-row" onclick="cwView('${id}')">${pjIc('team')}<span>حساب اتفاقيات الكادر</span></button>`;
   return /<div class="pj-tools">/.test(h)?h.replace(/(<div class="pj-tools">[\s\S]*?)(<\/div>)/,`$1${row}$2`):h}}
 
-/* في الكشوف: قسم «حساب الكادر والمقاولين» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
+/* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
 function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';const anyA=L.some(r=>r.agr);
-  return `<div class="keep"><div class="st-h3">حساب الكادر والمقاولين</div><table class="t"><thead><tr><th>الشخص</th>${anyA?'<th class="n">المتفق عليه</th>':''}<th class="n">عدد الدفعات</th><th class="n">المدفوع حتى الآن (${OS()})</th>${anyA?'<th class="n">المتبقي</th>':''}</tr></thead><tbody>
+  return `<div class="keep"><div class="st-h3">حساب اتفاقيات الكادر</div><table class="t"><thead><tr><th>الشخص</th>${anyA?'<th class="n">المتفق عليه</th>':''}<th class="n">عدد الدفعات</th><th class="n">المدفوع حتى الآن (${OS()})</th>${anyA?'<th class="n">المتبقي</th>':''}</tr></thead><tbody>
    ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td>${anyA?`<td class="n">${r.agr?fmt(r.agr):'—'}</td>`:''}<td class="n">${r.cnt}</td><td class="n r"><b>${fmt(r.paid)}</b></td>${anyA?`<td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
 {const _sd=stDet;stDet=function(outs,title){const h=_sd(outs,title);if(!outs||!outs.length)return h;const pid=outs[0].pid;if(!P(pid))return h;
   const upTo=outs.reduce((m,e)=>e.date>m?e.date:m,'');return h+stCw(pid,upTo)}}
