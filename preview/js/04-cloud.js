@@ -161,7 +161,7 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}
    <button class="btn ghost" onclick="startDemo()">جرّب دون حساب (بيانات تجريبية)</button>
   </div>
-  <p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.phone}</b></p>${verLine()}</div>`};
+  <p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>${verLine()}</div>`};
 function helmet(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M10 42a22 22 0 0 1 44 0z" fill="#F5B800"/><path d="M27 20h10v22H27z" fill="#E0A200"/><rect x="6" y="41" width="52" height="7" rx="3.5" fill="#F5B800"/></svg>`}
 async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=normPhone($('#a-ph').value,ccOf('a-ph')),pw=$('#a-pw').value;
   const name=up?$('#a-name').value.trim():'',co=up?$('#a-co').value.trim():'';
@@ -172,8 +172,32 @@ async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=no
       const j=await r.json().catch(()=>({}));if(!r.ok&&j.error!=='taken')throw new Error(j.msg||'تعذّر إنشاء الحساب');if(j.error==='taken'){AUTH.tab='in';throw new Error(j.msg)}}
     const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:pw});
     if(error)throw new Error(/invalid/i.test(error.message)?'الرقم أو كلمة السر غير صحيحة':'تعذّر الدخول، تأكد من الإنترنت');
-    AUTH.busy=false;if(up)try{localStorage.setItem('asas_inst_due','1')}catch(e){}await enterCloud();toast(up?'أهلاً بك في أسس ✓':'تم الدخول ✓')}
+    await pwaKeyMake(ph+'@asas.app',pw);
+    AUTH.busy=false;if(up)try{localStorage.setItem('asas_inst_due','1')}catch(e){}await enterCloud();pwaKeyShow();toast(up?'أهلاً بك في أسس ✓':'تم الدخول ✓')}
   catch(e){AUTH.busy=false;authErr(e.message==='Failed to fetch'?'تعذّر الاتصال، تأكد من الإنترنت':e.message,keep)}}
+/* 1.9.29: آيفون — المتصفح والتطبيق المثبّت على الشاشة الرئيسية لكلٍّ منهما ذاكرة منفصلة.
+   عند الدخول من Safari نفتح جلسة ثانية مستقلة ونضع مفتاحها في رابط الصفحة، فيحفظه الآيفون عند «إضافة إلى الشاشة الرئيسية»،
+   وأول فتح من الأيقونة يدخل به مباشرة ثم يمسحه من الرابط. المفتاح يُستعمل مرة واحدة، ولا يُقبل إلا في التطبيق المثبّت وعلى نفس الجهاز. */
+function pwaIosBrowser(){try{return devKind()==='ios'&&!isInstalled()}catch(e){return false}}
+function pwaLs(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+async function pwaKeyMake(email,pw){if(!HAS_CLOUD||!pwaIosBrowser())return;
+  try{const c=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'asas-pwa-tmp'}});
+    const{data,error}=await withTO(c.auth.signInWithPassword({email,password:pw}),8000);
+    if(!error&&data&&data.session&&data.session.refresh_token){pwaLs('asas_pwa_k',data.session.refresh_token);pwaKeyShow()}}catch(e){}}
+function pwaUrl(k){const u=new URL(location.href);if(k)u.searchParams.set('k',k);else u.searchParams.delete('k');return u}
+function pwaKeyShow(){const k=pwaLs('asas_pwa_k');if(!k||!pwaIosBrowser()||MODE!=='cloud')return;
+  const u=pwaUrl(k);try{history.replaceState(history.state,'',u.href)}catch(e){}
+  try{const base=new URL('./',location.href).href,su=new URL(u.href);su.hash='';
+    const m={name:'أسس — حسابات المهندسين',short_name:'أسس',lang:'ar',dir:'rtl',start_url:su.href,scope:base,id:base,display:'standalone',orientation:'portrait',background_color:'#14294A',theme_color:'#14294A',
+      icons:[{src:base+'icons/icon-192.png?v=3',sizes:'192x192',type:'image/png'},{src:base+'icons/icon-512.png?v=3',sizes:'512x512',type:'image/png'}]};
+    const l=document.querySelector('link[rel=manifest]');if(l)l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m))}catch(e){}}
+function pwaKeyClear(){pwaLs('asas_pwa_k',null);if(new URLSearchParams(location.search).get('k'))try{history.replaceState(history.state,'',pwaUrl('').href)}catch(e){}}
+/* عند الإقلاع: يُمسح المفتاح من الرابط دائماً. في التطبيق المثبّت وبدون جلسة: يُستعمل للدخول. */
+async function pwaKeyUse(){const k=new URLSearchParams(location.search).get('k');if(!k)return;
+  try{history.replaceState(history.state,'',pwaUrl('').href)}catch(e){}
+  if(!isInstalled())return;
+  try{const g=await withTO(SB.auth.getSession(),8000);if(g.data&&g.data.session)return;
+    await withTO(SB.auth.refreshSession({refresh_token:k}),8000)}catch(e){}}
 function authErr(m,keep){AUTH.err=m;render();refill(keep)}
 function refill(k){if(!k)return;const s=(id,v)=>{const el=$('#'+id);if(el&&v)el.value=v};s('a-ph',k.ph);s('a-name',k.name);s('a-co',k.co)}
 function startDemo(){try{localStorage.setItem('asas_mode','demo')}catch(e){}MODE='demo';ME=null;load();setCan();go('home')}
@@ -189,10 +213,10 @@ async function enterCloud(offUid){try{localStorage.setItem('asas_known','1')}cat
   load();setCan();go('home');if(bioKey())bioShow();await pull();purgeOld();if(idle())render();push();poolFill();checkAdmin().then(remind)}
 async function logout(){if(pendingCount()){await push();if(pendingCount())return ask('توجد تعديلات لم تُحفظ على السيرفر بسبب انقطاع الإنترنت، وستضيع عند الخروج. هل تريد الخروج؟','الخروج على أي حال',doLogout)}
   ask('تسجيل خروج من هذا الجهاز؟','تسجيل خروج',doLogout)}
-async function doLogout(){await poolRelease();try{localStorage.removeItem(cacheKey())}catch(e){}idbDel(cacheKey());await SB.auth.signOut().catch(()=>{});MODE='demo';ME=null;S=null;IS_ADMIN=false;ADM.orgs=null;BK.list=null;setCan();AUTH={tab:'in',busy:false,err:''};go('login')}
+async function doLogout(){pwaKeyClear();await poolRelease();try{localStorage.removeItem(cacheKey())}catch(e){}idbDel(cacheKey());await SB.auth.signOut().catch(()=>{});MODE='demo';ME=null;S=null;IS_ADMIN=false;ADM.orgs=null;BK.list=null;setCan();AUTH={tab:'in',busy:false,err:''};go('login')}
 
 /* --- الصلاحيات في الواجهة --- */
-const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف. للاشتراك: '+PLATFORM.phone;
+const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف. للاشتراك: '+PLATFORM.contact;
 const guard=(fn,need,msg)=>function(){if(!CAN[need])return toast(subEnded()?ENDMSG:msg);return fn.apply(this,arguments)};
 const _trialLeft=trialLeft;trialLeft=function(){const n=subLeft();return n===null?_trialLeft():Math.max(0,n)};
 const RO='حسابك للمشاهدة فقط',NODEL='الحذف والاسترجاع لصاحب الحساب فقط',NOADM='هذا لصاحب الحساب فقط';
@@ -220,7 +244,7 @@ VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضا
    </div>
    <button class="btn logout" onclick="logout()">🚪 تسجيل الخروج</button>
    ${verLine()}
-   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></p>
+   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></p>
   </div>`};
 const _settings=VIEWS.settings;
 VIEWS.settings=()=>{let h=_settings();if(MODE==='cloud')h=h.replace(/<div class="fld"><div class="bx"><label for="s-me">[\s\S]*?<\/div><\/div>/,'');return h};

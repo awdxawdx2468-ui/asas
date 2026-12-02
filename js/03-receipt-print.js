@@ -73,7 +73,7 @@ function rcHalf(e,copy){const p=P(e.pid)||{},c=C(p.cid)||{},co=S.co;const b=balA
      <div class="rc-dec">يُقرّ ${esc(co.eng?(/^م\.?\s/.test(co.eng)?co.eng:'م. '+co.eng):(co.name||'المكتب'))} باستلام المبلغ المذكور أعلاه من ${fromH(e)} بتاريخ <span class="num">${e.date}</span>، وقد قُيّد في حساب المشروع ويظهر في كشف الحساب برقم الوصل <b class="num">${esc(e.no||'')}</b>.</div></div>
     <div class="rc-qr">${url?`<div class="qr" data-qr="${esc(url)}"></div><span>امسح الرمز للتحقق من صحة الوصل</span>`:'<div class="qr off">QR</div><span>التحقق متاح في النسخة السحابية</span>'}<small>رمز التحقق <b class="num">${rcptRef(e)}</b></small></div></div>
    <div class="rc-sig"><div><i></i>المستلم: ${esc(e.rcv||e.by||S.me||'')}</div><div class="st">${stampHtml()}<i></i>المهندس المشرف</div><div><i></i>${byOf(e)?'سلّم المبلغ: '+esc(byOf(e))+'<br><small>بالنيابة عن '+esc(cName(c))+'</small>':esc(cName(c))+': سلّمت المبلغ'}</div></div>
-   <div class="rc-ft"><span>${esc(co.short||co.name||'')}${co.city?' · '+esc(co.city):''}</span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></span></div></section>`}
+   <div class="rc-ft"><span>${esc(co.short||co.name||'')}${co.city?' · '+esc(co.city):''}</span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></span></div></section>`}
 async function showReceipt(id){const e=S.entries.find(x=>x.id===id);if(!e)return;
   const d=$('#doc');DOCMETA={title:'وصل استلام '+(e.no||''),no:e.no||'',ref:rcptRef(e),date:e.date};
   d.innerHTML=`<div class="docbar"><button onclick="docClose()">→ رجوع</button><b>وصل استلام ${esc(e.no||'')} <span class="pages">نسختان بورقة A4 · كل نسخة A5</span></b><button class="y" onclick="doPrint()">🖨️ طباعة / PDF</button></div><div class="paperwrap"><div class="pscale" id="pscale"><div class="book" id="paper"><div class="paper apage rcpage">${rcHalf(e,'نسخة الزبون')}<div class="rccut"><span>✂ قص هنا</span></div>${rcHalf(e,'نسخة المكتب')}</div></div></div></div>`;
@@ -133,7 +133,7 @@ function paginate(src,out){const M=DOCMETA;const pages=[];let page,body;const H=
   const n=pages.length;
   pages.forEach((pg,i)=>{const px=pg.querySelector('.pgx');if(px)px.innerHTML=`ورقة <b>${i+1}</b> من <b>${n}</b>`;const last=i===n-1;pg.querySelector('.sfoot').innerHTML=
     strip(i+1,n)+
-    `<div class="sline"><span>${esc(S.co.short||S.co.name)} · ${esc(M.title)} · رقم <b class="num">${esc(M.no)}</b> · <span class="num">${M.date}</span> · رمز <b class="num">${M.ref}</b> · ورقة ${i+1} من ${n}</span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></span></div>`});
+    `<div class="sline"><span>${esc(S.co.short||S.co.name)} · ${esc(M.title)} · رقم <b class="num">${esc(M.no)}</b> · <span class="num">${M.date}</span> · رمز <b class="num">${M.ref}</b> · ورقة ${i+1} من ${n}</span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></span></div>`});
   const b=$('#pages');if(b)b.textContent=n===1?'· ورقة A4 واحدة':`· ${n} أوراق A4`}
 function fitPaper(){const p=$('#paper'),w=$('#pscale');if(!p)return;p.style.transform='none';const h=p.offsetHeight;const z=Math.min(1,(document.documentElement.clientWidth-16)/794);
   p.style.transform=`scale(${z})`;w.style.width=794*z+'px';w.style.height=h*z+'px'}
@@ -143,7 +143,7 @@ function doPrint(){try{window.print()}catch(e){}setTimeout(()=>toast('إن لم 
 function docHead(title,sub){const c=S.co;return `<div class="st-h"><div class="st-logo">${c.logo?`<img src="${c.logo}" alt="">`:defLogo(64)}</div>
   <div class="st-co">${c.order==='co'?`<div class="cn1">${esc(c.name)}</div><div class="en2">${esc(c.eng)}</div>`:c.order==='coonly'?`<div class="en">${esc(c.name)}</div>`:c.order==='engonly'?`<div class="en">${esc(c.eng)}</div>`:`<div class="en">${esc(c.eng)}</div><div class="cn">${esc(c.name)}</div>`}<div class="ad">${esc(c.city)} · <span class="num">${esc(c.phone)}</span></div></div>
   <div class="st-tt"><h1>${esc(title)}</h1><div>${sub} · رمز <b class="num">%REF%</b></div></div></div>`}
-function docFoot(){return `<div class="st-f"><span>${esc(S.co.short||S.co.name)} · <b>${esc(S.co.city)}</b></span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></span></div>`}
+function docFoot(){return `<div class="st-f"><span>${esc(S.co.short||S.co.name)} · <b>${esc(S.co.city)}</b></span><span>${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></span></div>`}
 function donut(byCat,total){const R=62,L=2*Math.PI*R;let off=0;const segs=CATS.filter(c=>byCat[c.k]).map(c=>{const f=byCat[c.k]/total;const s=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${c.h}" stroke-width="26" stroke-dasharray="${f*L} ${L}" stroke-dashoffset="${-off*L}"/>`;off+=f;return s}).join('');
   const m=total>=1e6?(total/1e6).toFixed(1).replace(/\.0$/,'')+' م':fmt(total);
   return `<svg width="160" height="160" viewBox="0 0 160 160" style="flex:none"><g transform="rotate(-90 80 80)">${segs||`<circle r="${R}" cx="80" cy="80" fill="none" stroke="#E3E8F0" stroke-width="26"/>`}</g>

@@ -1,13 +1,13 @@
 'use strict';
 /* ============ ثوابت المنصة (لا يغيّرها المهندس) ============ */
-const PLANS=[['فرد','مهندس واحد · 5 مشاريع نشطة',10,50,90],['فريق','مهندس واحد + 3 مساعدين · 20 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · مشاريع غير محدودة',50,250,450]];
+const PLANS=[['فرد','مهندس واحد · 5 مشاريع نشطة',15,75,100],['فريق','مهندس واحد + 3 مساعدين · 20 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · مشاريع غير محدودة',50,250,450]];
 const PROJ_LIM={'فرد':5,'فريق':20,'مكتب':0};
 const curPlan=()=>S.sub&&S.sub.paid&&PROJ_LIM[S.sub.plan]!==undefined?S.sub.plan:'فريق';
 const activeProjects=()=>live(S.projects).filter(p=>!p.done);
 function projFull(){if(MODE!=='cloud'||IS_ADMIN)return false;const l=PROJ_LIM[curPlan()];return !!l&&activeProjects().length>=l}
 function limitSheet(){const pl=curPlan(),l=PROJ_LIM[pl];sheet(`<h3>بلغت الحد الأقصى للمشاريع</h3><p class="note">تسمح ${S.sub&&S.sub.paid?'باقة «'+pl+'»':'الفترة التجريبية'} بـ <b class="num">${l}</b> مشروعاً نشطاً. لإضافة مشروع جديد يمكنك إنهاء مشروع مكتمل، أو الترقية إلى باقة أعلى.<br>تبقى المشاريع المنتهية محفوظة ومتاحة للعرض وطباعة الكشوف.</p><button class="btn y" onclick="closeSheet();subSheet()">عرض الباقات</button><button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
 function projectDone(id,on){const p=P(id);if(!on&&projFull())return limitSheet();if(on)p.done={at:today(),by:S.me};else delete p.done;save();closeSheet();render();toast(on?'تم إنهاء المشروع ✓':'أُعيد فتح المشروع ✓')}
-const PLATFORM={name:'أسس',footer:'أُعدّ بنظام أسس لإدارة أعمال المهندسين',phone:'07713275983',trialDays:30};
+const PLATFORM={name:'أسس',footer:'أُعدّ بنظام أسس لإدارة أعمال المهندسين',phone:'07713275983',contact:'07887878879',trialDays:30};
 const KEY='asas_demo_v2';
 const CATS=[{k:'mat',n:'مواد',c:'var(--c-mat)',h:'#14294A'},{k:'lab',n:'عمالة',c:'var(--c-lab)',h:'#4F6D99'},{k:'eq',n:'آليات',c:'var(--c-eq)',h:'#E0A200'},{k:'tr',n:'نقل',c:'var(--c-tr)',h:'#C3CCDA'},{k:'oth',n:'أخرى',c:'var(--c-oth)',h:'#9AA5B8'}];
 const CATN=Object.fromEntries(CATS.map(c=>[c.k,c.n]));

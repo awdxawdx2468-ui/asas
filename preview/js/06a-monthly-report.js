@@ -45,7 +45,7 @@ function memberRows(){if(!MEMBERS.length)return '<div class="empty">لحظة…<
     ${m.role==='owner'?'':`<button class="chip n" onclick="memberSheet('${m.user_id}')">تعديل</button>`}</div>`).join('')}
 async function loadMembers(){const{data}=await SB.from('asas_members').select('user_id,role,name,phone,active,created_at,is_engineer,projects').eq('org_id',ME.org).order('created_at');MEMBERS=data||[];const l=$('#mlist');if(l)l.innerHTML=memberRows();const si=$('#seatinfo');if(si)si.textContent=seatInfo()}
 const _render=render;render=function(){_render();if(V.v==='members'&&MODE==='cloud')loadMembers();ensureBadge();trialBar();adminBtn();netBar();if(typeof SETS!=='undefined'){annBar();if(MODE==='cloud'&&ME&&ME.org&&!SETS.tried)setsLoad()}};
-function trialBar(){const n=subLeft();if(n!==null&&S.sub.susp&&V.v==='home'&&!$('#trialbar')){const w=$('#app .wrap');if(!w)return;const d=document.createElement('div');d.id='trialbar';d.className='trialbar end';d.innerHTML=`<span>⛔ الحساب موقوف مؤقتاً من إدارة أسس. بياناتك محفوظة وللعرض فقط</span><a href="https://wa.me/964${PLATFORM.phone.replace(/^0/,'')}" target="_blank" rel="noopener" style="border:0;border-radius:10px;padding:6px 12px;background:#B42318;color:#fff;text-decoration:none;white-space:nowrap">تواصل</a>`;const sy=$('#sync');if(sy&&sy.parentNode===w)sy.after(d);else w.prepend(d);return}if(n===null||V.v!=='home'||S.sub.susp||(S.sub.paid&&n>7)||(!S.sub.paid&&n>30))return;const w=$('#app .wrap');if(!w||$('#trialbar'))return;
+function trialBar(){const n=subLeft();if(n!==null&&S.sub.susp&&V.v==='home'&&!$('#trialbar')){const w=$('#app .wrap');if(!w)return;const d=document.createElement('div');d.id='trialbar';d.className='trialbar end';d.innerHTML=`<span>⛔ الحساب موقوف مؤقتاً من إدارة أسس. بياناتك محفوظة وللعرض فقط</span><a href="https://wa.me/964${PLATFORM.contact.replace(/^0/,'')}" target="_blank" rel="noopener" style="border:0;border-radius:10px;padding:6px 12px;background:#B42318;color:#fff;text-decoration:none;white-space:nowrap">تواصل</a>`;const sy=$('#sync');if(sy&&sy.parentNode===w)sy.after(d);else w.prepend(d);return}if(n===null||V.v!=='home'||S.sub.susp||(S.sub.paid&&n>7)||(!S.sub.paid&&n>30))return;const w=$('#app .wrap');if(!w||$('#trialbar'))return;
   const d=document.createElement('div');d.id='trialbar';d.className='trialbar'+(n<=0?' end':'');
   d.innerHTML=n<=0?`<span>انتهت ${S.sub.paid?'مدة الاشتراك':'الفترة التجريبية'}. الحساب للعرض فقط</span><button onclick="subSheet()">اشترك</button>`:`<span>${S.sub.paid?'الاشتراك':'الفترة التجريبية المجانية'}: متبقٍّ <span class="num">${n}</span> يوماً</span><button onclick="subSheet()">الاشتراك</button>`;
   const sy=$('#sync');if(sy&&sy.parentNode===w)sy.after(d);else w.prepend(d)}
@@ -83,7 +83,7 @@ async function memberAct(action,id,extra={}){try{await callMember(Object.assign(
 /* --- الاشتراك والتذكير --- */
 function subLabel(){const n=subLeft();if(n===null)return 'تجريبي · باقٍ '+trialLeft()+' يوماً';const k=S.sub.paid?'مشترك'+(S.sub.plan?' ('+S.sub.plan+')':''):'فترة تجريبية';
   return n<=0?k+' · منتهٍ':k+' · متبقٍّ '+n+' يوماً'}
-const WA='9647713275983';
+const WA='9647887878879';
 const _subSheet=subSheet;
 subSheet=function(){if(MODE!=='cloud')return _subSheet();const n=subLeft();
   const msg=encodeURIComponent('مرحباً، أرغب بالاشتراك في أسس\nالمكتب: '+(S.co.short||S.co.name||'')+'\nرقمي: '+(ME.phone||'')+'\nالباقة: ');
@@ -137,7 +137,7 @@ const INVITE=()=>`السلام عليكم ورحمة الله وبركاته،
 جرّبه مجاناً لمدة 30 يوماً دون أي التزام:
 ${APP_URL}
 
-للاستفسار والمساعدة: ${PLATFORM.phone}`;
+للاستفسار والمساعدة: ${PLATFORM.contact}`;
 function inviteSheet(){sheet(`<h3>📨 دعوة مهندس إلى أسس</h3><p class="note" style="margin:0">رسالة جاهزة: انسخها أو أرسلها مباشرة عبر الواتساب واختر جهة الاتصال.</p>
   <textarea id="inv-t" readonly style="width:100%;height:330px;border-radius:12px;border:1px solid var(--line);padding:12px;font-size:14px;line-height:1.8;background:var(--soft);resize:none">${esc(INVITE())}</textarea>
   <button class="btn y" onclick="invCopy()">📋 نسخ الرسالة</button>

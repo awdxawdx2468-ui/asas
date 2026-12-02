@@ -104,8 +104,8 @@ VIEWS.entry=(a={})=>{
    <div class="fld"><div class="ic">💼</div><div class="bx"><label for="f-src">${isIn?'استُلم إلى':'دُفع من'}</label><select id="f-src"><option value="الصندوق" ${F.src==='الصندوق'?'selected':''}>القاصة</option><option ${F.src==='حساب المصرف'?'selected':''}>حساب المصرف</option></select></div><span class="mut">▾</span></div>
    ${isIn?`<div class="fld"><div class="ic">🙋</div><div class="bx"><label for="f-rcv">المستلم (من استلم المبلغ)</label><input id="f-rcv" value="${esc(F.rcv||S.me||'')}"></div></div>`:''}
    ${isIn?`<div class="fld"><div class="ic">🗒️</div><div class="bx"><label for="f-note">ملاحظات</label><input id="f-note" value="${esc(F.note||'')}" placeholder="اختياري"></div></div>`:''}
-   <label class="photo" for="f-att">${F.att?`<img ${String(F.att).startsWith('sb:')?'data-sb="'+esc(F.att.slice(3))+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="min-height:80px;background:var(--soft)"':'src="'+F.att+'"'} alt="صورة المستند">${MODE==='cloud'&&String(F.att).startsWith('data:')&&F.id?'<span class="pend ph">📷 الصورة محفوظة على جهازك وتُرفع فور عودة الاتصال</span>':''}تغيير الصورة`:'📷 صوّر الفاتورة (اختياري)'}</label>
-   <input id="f-att" type="file" accept="image/*" capture="environment" hidden onchange="attPick(this)">
+   <label class="photo" onclick="attChoose('f-att')">${F.att?`<img ${String(F.att).startsWith('sb:')?'data-sb="'+esc(F.att.slice(3))+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="min-height:80px;background:var(--soft)"':'src="'+F.att+'"'} alt="صورة المستند">${MODE==='cloud'&&String(F.att).startsWith('data:')&&F.id?'<span class="pend ph">📷 الصورة محفوظة على جهازك وتُرفع فور عودة الاتصال</span>':''}تغيير الصورة`:'📷 صوّر الفاتورة (اختياري)'}</label>
+   <input id="f-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="attPick(this)"><input id="f-att-lib" type="file" accept="image/*" hidden onchange="attPick(this)">
    <button class="btn" id="ent-save" onclick="entrySave()"><span class="ck">✓</span> حفظ المبلغ</button>
    ${F.id&&F.kind==='in'?`<div class="row2"><button class="btn ghost" onclick="showReceipt('${F.id}')">🧾 وصل الاستلام</button><button class="btn wa" onclick="waReceipt('${F.id}')">💬 أرسله للزبون</button></div>`:''}
    ${F.id?`<button class="btn del" onclick="entryDel()">🗑️ حذف هذا المبلغ</button>
@@ -189,7 +189,7 @@ VIEWS.more=()=>`<header class="top short"><div class="hdr"><div><h1>المزيد
    </div>
    <div class="list"><button class="li" onclick="ask('مسح كل البيانات وإعادة البيانات التجريبية؟','نعم، أعد التجربة',()=>{S=demo();save();go('home')})"><div class="ic">↺</div><div class="mid"><div class="t">إعادة البيانات التجريبية</div><div class="s">للتجربة فقط</div></div></button>
    <button class="li" onclick="ask('ابدأ دفتراً فارغاً بهوية شركتك؟ ستُحذف البيانات التجريبية.','ابدأ فارغاً',()=>{const co=S.co;S=demo();S.clients=[];S.projects=[];S.entries=[];S.seq={in:0,out:0,st:0};S.demo=false;S.co=co;save();go('settings')})"><div class="ic">✨</div><div class="mid"><div class="t">ابدأ دفتراً فارغاً</div><div class="s">احذف البيانات التجريبية</div></div></button></div>
-   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.phone}</span></p>
+   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></p>
   </div>`;
 VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="hdr"><div><h1>هوية الشركة</h1><p>تظهر في التطبيق وعلى كل الكشوف</p></div><button class="back" onclick="go('more')">→</button></div></header>
   <div class="wrap" style="margin-top:14px">
@@ -201,7 +201,7 @@ VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="h
    <div class="row2"><label class="photo" for="s-logo">${c.logo?`<img src="${c.logo}" alt="">`:defLogo(48)}<br>شعار الشركة</label><label class="photo" for="s-stamp">${c.stamp?`<img src="${c.stamp}" alt="">`:'🔵'}<br>صورة الختم</label></div>
    <input id="s-logo" type="file" accept="image/*" hidden onchange="imgPick(this,'logo')"><input id="s-stamp" type="file" accept="image/*" hidden onchange="imgPick(this,'stamp')">
    <button class="btn" onclick="setSave()"><span class="ck">✓</span> حفظ</button>
-   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.phone}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
+   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.contact}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
   </div>`};
 function setSave(){const g=id=>$('#'+id).value.trim();Object.assign(S.co,{eng:g('s-eng'),name:g('s-name'),short:g('s-short'),city:g('s-city'),phone:g('s-phone'),stampText:g('s-stt'),order:$('#s-ord').value,cur:$('#s-cur').value,alertPct:Math.min(90,Math.max(1,+g('s-ap')||20))});S.me=g('s-me')||S.me;save();toast('تم الحفظ ✓');go('more')}
 function imgPick(inp,key){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/Math.max(im.width,im.height));
@@ -258,5 +258,9 @@ function backupSheet(){sheet(`<h3>النسخ الاحتياطي</h3><p class="no
 function subSheet(){sheet(`<h3>اشتراك أسس</h3><div class="hook in">مبلغٌ واحد تنسى تسجيله قد يكلّفك اشتراك سنة كاملة.<br><b>أسس هو الأساس المتين لحساباتك.</b></div><p class="note">الأسعار بالدينار العراقي · الدفع بتحويل ماستر كارد إلى الرقم <b class="num">${PLATFORM.phone}</b></p>
   <div class="list">${PLANS.map(([n,d,a,b,c])=>`<div class="li"><div class="mid"><div class="t">${n}</div><div class="s" style="white-space:normal">${d.split(' · ')[0]}</div><div class="s" style="white-space:normal;font-weight:700;color:var(--ink,#13294b)">📁 ${d.split(' · ')[1]||''}</div>${n==='مكتب'?'<div class="s" style="white-space:normal;font-size:12px">➕ مهندس إضافي: '+addonTxt()+'</div>':''}</div><div style="text-align:left;font-size:12.5px;line-height:1.6"><div>3 أشهر <b class="num">${pfmt(a)}</b></div><div>6 أشهر <b class="num">${pfmt(b)}</b></div><div>سنة <b class="num">${pfmt(c)}</b></div></div></div>`).join('')}</div>
   <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
-
-
+/* إضافة صورة الوصل: خياران بنفس الشكل، تصوير الآن أو اختيار من الصور */
+function attChoose(id){sheet(`<h3>🧾 إضافة صورة الوصل</h3>
+   <p class="note" style="margin:0 0 10px">صوّر الوصل الآن، أو اختر صورة محفوظة من الاستوديو.</p>
+   <button class="btn" onclick="closeSheet();document.getElementById('${id}-cam').click()">📷 تصوير الآن</button>
+   <button class="btn" style="margin-top:8px" onclick="closeSheet();document.getElementById('${id}-lib').click()">🖼 اختيار من الصور</button>
+   <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
