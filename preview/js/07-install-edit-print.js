@@ -119,7 +119,7 @@ restore=(function(o){return function(t,id){if(t!=='clients')return o(t,id);const
   for(const p of S.projects.filter(p=>p.cid===id&&p.del&&p.del.w===id)){if(!p.done&&projFull()){left++;continue}delete p.del}
   save();toast(left?'تمت استعادة الزبون ✓ وبقي '+left+' مشروع بالسلة لأن الباقة ممتلئة':'تم الاسترجاع ✓');render()}})(restore);
 VIEWS.project=(function(o){return function(id){let h=o(id);if(CAN.edit&&/class="li"/.test(h))h=h.replace(/(<div class="pj-sec"><h2>الحركات<\/h2>[\s\S]*?<\/div>)/,'$1<p class="emhint">اضغط على أي حركة لتعديلها أو حذفها</p>');return h}})(VIEWS.project);
-VIEWS.entry=(function(o){return function(a){let h=o(a);if(F&&F.att&&CAN.edit)h=h.replace(/(<input id="f-att"[^>]*>)/,'$1<button class="attdel" onclick="readF();F.att=\'\';render()">🗑️ حذف الصورة</button>');return h}})(VIEWS.entry);
+VIEWS.entry=(function(o){return function(a){let h=o(a);if(F&&F.att&&CAN.edit)h=h.replace(/(<input id="f-att-lib"[^>]*>)/,'$1<button class="attdel" onclick="readF();F.att=\'\';render()">🗑️ حذف الصورة</button>');return h}})(VIEWS.entry);
 
 /* ===== v1.8.8: الطباعة مثل مندوبي — التطبيق يصنع ملف PDF بحجم A4 كامل ويرسله للطابعة ===== */
 document.head.insertAdjacentHTML('beforeend','<style>.pdfx .rch{height:549px!important;padding:24px 30px 10px!important}.pdfx .rccut{height:24px!important}.pdfx .rccut span{margin-top:-24px!important}.pdfx *{letter-spacing:0!important}</style>');

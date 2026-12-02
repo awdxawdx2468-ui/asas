@@ -200,7 +200,7 @@ VIEWS.quick=()=>{if(!Q)return VIEWS.home();const st=qSteps(),k=st[Q.step],isIn=Q
      <div class="qdate"><span>التاريخ</span>${dpk('q-date',Q.date)}</div>`}
   else if(k==='pid'){body=pgGrid({ps:qProjects(),cur:Q.pid,office:!isIn&&!pvSolo(),all:!!Q.all,fn:'qPick',allFn:'qAll'})}
   else if(k==='det'){body=qDetBody()}
-  else if(k==='att'){body=`<label class="qcam" for="q-att">${Q.att?`<img src="${Q.att}" alt="">`:'📷<b>صوّر الوصل</b><span>اختياري</span>'}</label><input id="q-att" type="file" accept="image/*" capture="environment" hidden onchange="qAtt(this)">`}
+  else if(k==='att'){body=`<label class="qcam" onclick="attChoose('q-att')">${Q.att?`<img src="${Q.att}" alt="">`:'📷<b>صوّر الوصل</b><span>اختياري</span>'}</label><input id="q-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="qAtt(this)"><input id="q-att-lib" type="file" accept="image/*" hidden onchange="qAtt(this)">`}
   else if(k==='note'){body=`<textarea id="q-note" class="qin" rows="3" placeholder="اختياري: أي تفصيل تريد تتذكره">${esc(Q.note)}</textarea>`}
   else if(k==='src'){const cc=C((P(Q.pid)||{}).cid)||{};body=`<div class="qlist">${[['الصندوق','💵 نقداً'],['حساب المصرف','🏦 تحويل للمصرف']].map(([v,t])=>`<button class="qopt ${Q.src===v?'on':''}" onclick="Q.src='${v}';qNext()"><b>${t}</b></button>`).join('')}</div>`}
   const req=k==='amt'||k==='pid';const p=P(Q.pid),c=p&&C(p.cid);
