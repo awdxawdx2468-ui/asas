@@ -262,9 +262,14 @@ const RP={on:false,list:[],map:{}};
 function rpNo(e){if(!RP.on||!STM.ph||!e||!e.att)return 0;if(RP.map[e.id])return RP.map[e.id];RP.list.push(e);return RP.map[e.id]=RP.list.length}
 function rpMark(a,b){if(!a)return '<span class="rp-no">—</span>';const r=b&&b!==a;return `<a class="rp-m" data-a="${a}" data-b="${b||a}">🧾 عرض <span class="num">${r?a+'–'+b:a}</span></a>`}
 const RP_LEG='<div class="rp-leg"><b>صورة الوصل</b>: اضغط على «🧾 عرض» لمشاهدة صورة الوصل.</div>';
-stOuts=function(outs,dense){let cum=0;const ns=outs.map(rpNo),ph=ns.some(Boolean);return `<table class="t ${dense?'dense':''}"><thead><tr><th>ت</th><th>التاريخ</th><th>البيان</th><th>البند</th><th>المدفوع له</th><th>المستند</th><th class="n">المبلغ (${OS()})</th><th class="n">التراكمي</th>${ph?'<th class="rp-th">صورة الوصل</th>':''}</tr></thead><tbody>
-  ${outs.map((e,i)=>{cum+=e.amt;return `<tr><td>${i+1}</td><td class="num">${e.date}</td><td>${esc(e.det)}</td><td><span class="cat">${catLab(e)}</span></td><td>${esc(e.party)}</td><td>${e.docType==='دون مستند'?'—':esc(e.docType)+' <span class="num">'+esc(e.docNo)+'</span>'}</td><td class="n r">${fmt(e.amt)}</td><td class="n mut">${fmt(cum)}</td>${ph?'<td class="rp-td">'+rpMark(ns[i])+'</td>':''}</tr>`}).join('')||'<tr><td colspan="8" class="mut">لا توجد مصروفات</td></tr>'}
-  <tr class="tot"><td colspan="6">مجموع المصروفات</td><td class="n">${fmt(cum)}</td><td></td>${ph?'<td></td>':''}</tr></tbody></table>${ph?RP_LEG:''}`};
+stOuts=function(outs,dense){let cum=0;const ns=outs.map(rpNo),ph=ns.some(Boolean);
+  /* «المدفوع له» و«المستند» يظهران فقط إذا كتب المستخدم بياناتهما؛ والمستند = رقم فاتورة المحل المكتوب يدوياً (لا رقم النظام) */
+  const hp=outs.some(e=>String(e.party||'').trim()),hd=outs.some(e=>String(e.docNo||'').trim());
+  const dc=e=>String(e.docNo||'').trim()?((e.docType&&e.docType!=='دون مستند'?esc(e.docType)+' ':'')+'<span class="num">'+esc(e.docNo)+'</span>'):'';
+  const nc=6+(hp?1:0)+(hd?1:0)+(ph?1:0);
+  return `<table class="t ${dense?'dense':''}"><thead><tr><th>ت</th><th>التاريخ</th><th>البيان</th><th>البند</th>${hp?'<th>المدفوع له</th>':''}${hd?'<th>المستند</th>':''}<th class="n">المبلغ (${OS()})</th><th class="n">التراكمي</th>${ph?'<th class="rp-th">صورة الوصل</th>':''}</tr></thead><tbody>
+  ${outs.map((e,i)=>{cum+=e.amt;return `<tr><td>${i+1}</td><td class="num">${e.date}</td><td>${esc(e.det)}</td><td><span class="cat">${catLab(e)}</span></td>${hp?'<td>'+esc(e.party)+'</td>':''}${hd?'<td>'+dc(e)+'</td>':''}<td class="n r">${fmt(e.amt)}</td><td class="n mut">${fmt(cum)}</td>${ph?'<td class="rp-td">'+rpMark(ns[i])+'</td>':''}</tr>`}).join('')||`<tr><td colspan="${nc}" class="mut">لا توجد مصروفات</td></tr>`}
+  <tr class="tot"><td colspan="${4+(hp?1:0)+(hd?1:0)}">مجموع المصروفات</td><td class="n">${fmt(cum)}</td><td></td>${ph?'<td></td>':''}</tr></tbody></table>${ph?RP_LEG:''}`};
 stSum=function(outs){const g={};for(const e of outs){const k=e.cat+'|'+(e.catx||'')+'|'+itemKey(e);const r=g[k]||(g[k]={cat:e.cat,catx:e.catx||'',name:itemKey(e),n:0,amt:0,qty:0,unit:'',from:e.date,to:e.date,es:[]});
     r.n++;r.amt+=e.amt;r.es.push(e);if(e.qty){r.qty+=+e.qty;r.unit=e.unit||r.unit}if(e.date<r.from)r.from=e.date;if(e.date>r.to)r.to=e.date}
   const ord=Object.fromEntries(CATS.map((c,i)=>[c.k,i]));const rows=Object.values(g).sort((a,b)=>ord[a.cat]-ord[b.cat]||b.amt-a.amt);const t=outs.reduce((a,e)=>a+e.amt,0);
@@ -280,8 +285,6 @@ function rpReset(){RP.list=[];RP.map={}}
 for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=window[n];window[n]=function(){RP.on=true;rpReset();try{return f.apply(this,arguments)}finally{RP.on=false}}}
 {const _dO=docOpen;docOpen=function(title,html,meta){if(RP.on&&RP.list.length)html+=rpAnnex();rpReset();RP.on=false;rpSB();return _dO.call(this,title,html,meta)}}
 {const _rS=readSTM;readSTM=function(){_rS();const a=$('#st-ph');if(a)STM.pa=a.checked}}
-{const _sS=showStatement;showStatement=function(pid){_sS(pid);const a=$('#st-annex');if(a&&!$('#st-ph')){const p=P(pid);const n=entriesOf(pid).filter(e=>e.kind==='out'&&e.att).length;
-  a.closest('label').insertAdjacentHTML('afterend',`<label class="ck2"><input type="checkbox" id="st-ph" ${STM.ph?'checked':''}><span>أرفق صور الوصولات${n?' (<span class="num">'+n+'</span> صورة)':''}: يظهر عمود «صورة الوصل» بزر «🧾 عرض» لكل بند، ويفتح صورة الوصل عند الضغط عليه</span></label>`)}}}
 
 /* فتح الصورة عند الضغط على 📎 (في التطبيق وبرابط الكشف) */
 let RPV={a:1,b:1,n:1};
