@@ -6,7 +6,7 @@ function monthData(ym){const rows={};let inn=0,out=0,fee=0;const byCat={};
   const firstIn={};for(const e of live(S.entries).filter(e=>e.kind==='in').sort((a,b)=>a.date.localeCompare(b.date)))if(!firstIn[e.pid])firstIn[e.pid]=e.date;
   for(const e of live(S.entries)){const p=P(e.pid);if(!p||p.del||!e.date.startsWith(ym))continue;
     const r=rows[p.id]||(rows[p.id]={p,inn:0,out:0,fee:0,fixed:false});
-    if(e.kind==='in'){r.inn+=e.amt;inn+=e.amt;if(p.feeType==='pct'){const f=Math.round(e.amt*(+p.feeVal||0)/100);r.fee+=f;fee+=f}}
+    if(e.kind==='in'){r.inn+=e.amt;inn+=e.amt;if(p.feeType==='pct'){const f=feePct(p,e);r.fee+=f;fee+=f}}
     else{r.out+=e.amt;out+=e.amt;byCat[e.cat]=(byCat[e.cat]||0)+e.amt}}
   for(const p of live(S.projects))if(p.feeType!=='pct'&&+p.feeVal&&firstIn[p.id]&&firstIn[p.id].startsWith(ym)){const r=rows[p.id]||(rows[p.id]={p,inn:0,out:0,fee:0});r.fee+=+p.feeVal;r.fixed=true;fee+=+p.feeVal}
   return{rows:Object.values(rows).sort((a,b)=>b.inn-a.inn||b.out-a.out),inn,out,fee,byCat}}
