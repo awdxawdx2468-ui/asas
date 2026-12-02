@@ -19,7 +19,7 @@ function custOf(u){const S0=FULL||S;let g=0,r=0,sp=0,col=0;const L=[];
 /* ---- الأتعاب بتاريخ كل دفعة، ومصاريف المكتب ---- */
 function feesIn(a,b){const rows=[];let tot=0;
   for(const p of live(S.projects)){const es=live(S.entries).filter(e=>e.pid===p.id&&e.kind==='in').sort((x,y)=>x.date.localeCompare(y.date)||(x.ts||0)-(y.ts||0));if(!es.length)continue;let f=0;
-    if(p.feeType==='pct'){const pc=(+p.feeVal||0)/100;for(const e of es)if(e.date>=a&&e.date<=b)f+=Math.round(e.amt*pc)}
+    if(p.feeType==='pct'){for(const e of es)if(e.date>=a&&e.date<=b)f+=feePct(p,e)}
     else if(+p.feeVal&&es[0].date>=a&&es[0].date<=b)f=+p.feeVal;
     if(f){rows.push({p,f});tot+=f}}
   return{tot,rows:rows.sort((x,y)=>y.f-x.f)}}
@@ -40,7 +40,7 @@ function npQuick(w){if(w==='tm'){NP.k='m';NP.m=today().slice(0,7)}else if(w==='p
 
 function feeRows(a,b){const rows=[];
   for(const p of live(S.projects)){const es=live(S.entries).filter(e=>e.pid===p.id&&e.kind==='in').sort((x,y)=>x.date.localeCompare(y.date)||(x.ts||0)-(y.ts||0));if(!es.length)continue;
-    if(p.feeType==='pct'){const pc=+p.feeVal||0;for(const e of es)if(e.date>=a&&e.date<=b){const f=Math.round(e.amt*pc/100);if(f)rows.push({p,e,f,pc})}}
+    if(p.feeType==='pct'){const pc=+p.feeVal||0;for(const e of es)if(e.date>=a&&e.date<=b){const f=feePct(p,e);if(f)rows.push({p,e,f,pc})}}
     else if(+p.feeVal&&es[0].date>=a&&es[0].date<=b)rows.push({p,e:es[0],f:+p.feeVal,fixed:true})}
   return rows.sort((x,y)=>y.e.date.localeCompare(x.e.date))}
 function npBody(){const cy=new Date().getFullYear();const ys=[...new Set(live(S.entries).map(e=>+String(e.date).slice(0,4)).filter(Boolean).concat([cy]))].sort((x,y)=>y-x);
