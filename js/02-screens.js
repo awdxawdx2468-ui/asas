@@ -7,8 +7,8 @@ VIEWS.home=()=>{const t=cashTotals();const ps=activeProjects();
     <div><h1>${esc(S.co.short||S.co.name)}</h1><p>${greet} ${esc(S.me)}</p></div>
     <button class="ib" aria-label="التنبيهات" onclick="toast('لا توجد تنبيهات جديدة')">${IC.bell}</button></div></header>
   <div class="wrap pull">
-   <section class="card cash"><div class="lbl">المبلغ الموجود في القاصة الآن</div>
-     <div class="big"><span class="amt ${t.cash<0?'neg':''}">${sfmt(t.cash)}</span><small>${OS()}</small></div>
+   <section class="card cash"><div class="lbl">مبلغ الزبائن الكلي في القاصة (بدون أتعابك)</div>
+     <div class="big">${t.cash<0?'<span class="defc">عجز</span>':''}<span class="amt ${t.cash<0?'neg':''}">${sfmt(t.cash)}</span><small>${OS()}</small></div>
      <div class="duo"><div class="mini"><span>صرف هذا الشهر</span><b class="amt">${fmt(t.mon)}</b></div>
      <div class="mini"><span>أتعابي من كل المشاريع</span><b class="amt">${fmt(t.fees)}</b></div></div></section>
    <div class="acts"><button class="act in" onclick="qStart('in')"><span>استلمت مبلغ</span><i>↓</i></button>
@@ -41,10 +41,10 @@ VIEWS.clients=()=>{const cs=live(S.clients);
      ${ps.length>1?`<div class="ctot">مجموع أرصدة مشاريعه <b class="amt ${tot<0?'neg':'pos'}">${sfmt(tot)}</b></div>`:''}
    </section>`}).join('')||'<div class="card empty">لا يوجد زبائن بعد</div>'}
   </div>`};
-const PJI={doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',send:'<path d="M20 4L3 11l7 3 3 7z"/><path d="M10 14l10-10"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9h-3.5a1.75 1.75 0 000 3.5h2a1.75 1.75 0 010 3.5H9.5M12 7.5v1.5M12 16v1.5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'};
+const PJI={plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',send:'<path d="M20 4L3 11l7 3 3 7z"/><path d="M10 14l10-10"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',ask:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9h-3.5a1.75 1.75 0 000 3.5h2a1.75 1.75 0 010 3.5H9.5M12 7.5v1.5M12 16v1.5"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'};
 function pjIc(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PJI[n]}</svg>`}
 VIEWS.project=(id)=>{const p=P(id);if(!p)return VIEWS.home();const c=C(p.cid)||{};const k=calc(p);
-  const lastIn=entriesOf(p.id).filter(e=>e.kind==='in').pop();const used=k.inn>0?Math.min(100,Math.round((k.out+k.fee)/k.inn*100)):(k.out>0?100:0);
+  const lastIn=entriesOf(p.id).filter(e=>e.kind==='in'&&!e.pre).pop();const used=k.inn>0?Math.min(100,Math.round((k.out+k.fee)/k.inn*100)):(k.out>0?100:0);
   const tool=(ic,t,fn)=>`<button class="pj-tool" onclick="${fn}">${pjIc(ic)}<span>${t}</span></button>`;
   return `<header class="top short"><div class="hdr"><div><h1>${esc(c.name)}</h1><p>${esc(p.name)}${p.desc?' · '+esc(p.desc):''}${p.done?' · ✔ منتهٍ':''}</p></div><button class="back" aria-label="رجوع" onclick="go('${p.done?'done':'home'}')">→</button></div></header>
   <div class="wrap pjv" style="margin-top:14px">

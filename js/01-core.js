@@ -55,21 +55,27 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 const P=id=>S.projects.find(p=>p.id===id);
 const C=id=>S.clients.find(c=>c.id===id);
 const live=a=>a.filter(x=>!x.del);
-const entriesOf=pid=>live(S.entries).filter(e=>e.pid===pid).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+const entriesOf=pid=>live(S.entries).filter(e=>e.pid===pid).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(b.pre?1:0)-(a.pre?1:0)||a.ts-b.ts);
 
 /* دالة واحدة لكل أرقام المشروع (تُستعمل في كل الشاشات والكشف) */
-function calc(p){const es=entriesOf(p.id);let inn=0,out=0;const byCat={},mats={};
-  for(const e of es){if(e.kind==='in')inn+=e.amt;else{out+=e.amt;byCat[e.cat]=(byCat[e.cat]||0)+e.amt;
+/* الرصيد السابق: مبلغ استُلم قبل استعمال النظام (pre). إن كانت الأتعاب قد أُخذت منه (ft) فلا تُحسب عليه أتعاب */
+const noFee=e=>!!(e&&e.pre&&e.ft);
+const feePct=(p,e)=>p&&p.feeType==='pct'&&!noFee(e)?Math.round(e.amt*(+p.feeVal||0)/100):0;
+function calc(p){const es=entriesOf(p.id);let inn=0,out=0,pre=0;const byCat={},mats={};
+  for(const e of es){if(e.kind==='in'){inn+=e.amt;if(e.pre)pre+=e.amt}else{out+=e.amt;byCat[e.cat]=(byCat[e.cat]||0)+e.amt;
     if(e.cat==='mat'&&e.mat&&e.qty){const k=e.mat.trim();const m=mats[k]||(mats[k]={name:k,unit:e.unit||'',qty:0,amt:0});m.qty+=+e.qty;m.amt+=e.amt}}}
-  const fee=p.feeType==='pct'?Math.round(inn*(+p.feeVal||0)/100):(+p.feeVal||0);
-  return{es,inn,out,fee,bal:inn-out-fee,byCat,mats:Object.values(mats)}}
+  const fee=p.feeType==='pct'?es.reduce((a,e)=>a+(e.kind==='in'?feePct(p,e):0),0):(+p.feeVal||0);
+  return{es,inn,out,pre,fee,bal:inn-out-fee,byCat,mats:Object.values(mats)}}
 function feeLabel(p){return p.feeType==='pct'?`${+p.feeVal||0}% من المقبوض`:`مقطوعة ${fmt(p.feeVal)} ${OS()}`}
 function cashTotals(){let inn=0,out=0,mon=0;const m=today().slice(0,7);
   for(const e of live(S.entries)){const off=e.pid==='office';if(!off&&(!P(e.pid)||P(e.pid).del))continue;
     if(e.kind==='cg'){out+=e.amt;continue}if(e.kind==='cr'){inn+=e.amt;continue}
     if(e.cu){if(e.kind==='out'&&e.date.startsWith(m))mon+=e.amt;continue}
-    if(e.kind==='in')inn+=e.amt;else{out+=e.amt;if(e.date.startsWith(m))mon+=e.amt}}
-  let fees=0;for(const p of live(S.projects))fees+=calc(p).fee;return{inn,out,cash:inn-out,mon,fees}}
+    /* مصاريف المكتب تُخصم من الأتعاب، فلا تدخل في مبلغ الزبائن */
+    if(e.kind==='in'){if(!off)inn+=e.amt}else{if(!off)out+=e.amt;if(e.date.startsWith(m))mon+=e.amt}}
+  /* الأتعاب المستحقة حتى اليوم (نسبة كل دفعة، والمقطوعة عند أول دفعة) تُفصل مباشرة عن مبلغ الزبائن */
+  const fees=feesIn('0000-01-01','9999-12-31').tot;
+  return{inn,out,cash:inn-out-fees,mon,fees}}
 function nextNo(kind){const k=kind==='in'?'in':'out';S.seq[k]=(S.seq[k]||0)+1;return(kind==='in'?'ق-':'ص-')+String(S.seq[k]).padStart(4,'0')}
 function autoCat(t){for(const[k,re]of AUTOCAT)if(re.test(t||''))return k;return 'oth'}
 
