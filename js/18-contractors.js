@@ -53,9 +53,10 @@ function cwView(pid){const L=cwRows(pid),p=P(pid);
    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
 function cwPerson(pid,n){const L=cwOuts(pid,n),agr=cwAgrOf(pid,n),paid=L.reduce((a,e)=>a+e.amt,0);
   sheet(`<h3>${esc(n)}</h3><div class="cwsum"><div><span>المتفق عليه</span><b class="num">${agr?fmt(agr):'—'}</b></div><div><span>المدفوع</span><b class="num r">${fmt(paid)}</b></div>${agr?`<div><span>${paid>agr?'تجاوز الاتفاق':'المتبقي'}</span><b class="num ${paid>agr?'r':'g'}">${fmt(Math.abs(agr-paid))}</b></div>`:''}</div>
+   ${AS?'':`<button class="btn ghost" id="cw-eb" onclick="this.style.display='none';document.getElementById('cw-ef').style.display='block'">✎ تعديل المبلغ المتفق عليه</button><div id="cw-ef" style="display:none">
+<div class="fld" style="box-shadow:none;background:var(--soft);margin:0"><div class="bx"><label for="cw-ea">المبلغ المتفق عليه</label><input id="cw-ea" class="num" inputmode="numeric" value="${agr?fmt(agr):''}" placeholder="بدون اتفاق" oninput="const v=parseAmt(this.value);this.value=v?fmt(v):''" style="text-align:right"></div></div>
+   <button class="btn y" data-n="${esc(n)}" onclick="cwAgrSave('${pid}',this.dataset.n)">✓ حفظ المبلغ المتفق عليه</button></div>`}
    <div class="cwl">${L.map((e,i)=>`<div class="cwp"><span class="cwi">${i+1}</span><div class="mid"><b class="num">${e.date}</b><span>${esc(e.det||catLab(e)||'')}</span></div><b class="num r">${fmt(e.amt)}</b></div>`).join('')||'<div class="note">لا توجد دفعات بعد</div>'}</div>
-   ${AS?'':`<div class="fld" style="box-shadow:none;background:var(--soft);margin:0"><div class="bx"><label for="cw-ea">المبلغ المتفق عليه</label><input id="cw-ea" class="num" inputmode="numeric" value="${agr?fmt(agr):''}" placeholder="بدون اتفاق" oninput="const v=parseAmt(this.value);this.value=v?fmt(v):''" style="text-align:right"></div></div>
-   <button class="btn y" data-n="${esc(n)}" onclick="cwAgrSave('${pid}',this.dataset.n)">✓ حفظ المبلغ المتفق عليه</button>`}
    <button class="btn ghost" onclick="cwView('${pid}')">رجوع</button>`)}
 function cwAgrSave(pid,n){const p=P(pid),a=parseAmt($('#cw-ea').value||'');const m=Object.assign({},p.cws||{});const r=cwRec(pid,n)||{};m[n]=Object.assign({},r,{a:a>0?a:0});p.cws=m;save();toast('حُفظ ✓');cwPerson(pid,n)}
 {const _pj=VIEWS.project;VIEWS.project=id=>{let h=_pj(id);const p=P(id);if(!p)return h;
