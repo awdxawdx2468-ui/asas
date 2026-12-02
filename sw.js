@@ -1,5 +1,5 @@
 // أسس — عامل الخدمة: يحفظ واجهة التطبيق لتفتح بدون إنترنت. البيانات نفسها تُزامَن مع السيرفر من داخل التطبيق.
-const V = 'asas-v49';
+const V = 'asas-v50';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './css/01-base.css', './css/02-install-calc.css', './css/03-net-staff.css', './css/04-plans.css', './js/01-core.js', './js/02-screens.js', './js/03-receipt-print.js', './js/04-cloud.js', './js/05-version-backup-health.js', './js/06a-monthly-report.js', './js/06b-admin-unified.js', './js/06c-audit-fixes-1121.js', './js/07-install-edit-print.js', './js/08-net-staff-invite.js', './js/09-plans-bell-requests.js', './js/10-more-ui.js', './js/11-audit-fixes-whatsapp.js', './js/12-install-status.js', './js/13-text-numbers.js', './js/14-category-edit.js', './js/15-statement-image.js', './js/16-prior-balance.js', './js/17-admin-invite.js',
   './icons/icon-192.png', './icons/icon-512.png',
