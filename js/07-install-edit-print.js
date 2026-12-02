@@ -41,7 +41,7 @@ const IGS={
   ['اضغط <b>«إضافة»</b> بأعلى الشاشة','',IGP.dlg('إضافة',1)],
   ['تم! أصبحت أيقونة أسس (الخوذة الصفراء) على شاشتك','افتحه منها مثل أي تطبيق، دون كتابة الرابط في كل مرة.',IGP.home()]]},
  pc:{n:'الحاسبة',i:'💻',st:[
-  ['افتح رابط أسس على الحاسبة بمتصفح <b>Chrome</b> أو <b>Edge</b>','انسخ الرابط من تحت، أو أرسله لنفسك بالواتساب وافتحه من الحاسبة.',IGP.url()],
+  ['افتح رابط أسس على الحاسبة بمتصفح <b>Chrome</b> أو <b>Edge</b>','اكتب في شريط العنوان: <b dir="ltr">awdxawdx2468-ui.github.io/asas</b>',IGP.url()],
   ['اضغط أيقونة التثبيت '+igK('inst')+' بنهاية شريط العنوان','إذا ما ظهرت — Chrome: '+igK('dots')+' ← «البث والحفظ والمشاركة» ← «تثبيت الصفحة كتطبيق». Edge: '+igK('hdots')+' ← «التطبيقات» ← «تثبيت هذا الموقع كتطبيق».',IGP.addr()],
   ['اضغط <b>«تثبيت»</b>','',IGP.dlg('تثبيت')],
   ['تم! يُفتح أسس في نافذة خاصة به','تجده على سطح المكتب وفي قائمة «ابدأ» في ويندوز، أو في الـ Dock على الماك. على الماك مع Safari: قائمة «ملف» ← «إضافة إلى Dock».',IGP.win()]]}};
@@ -58,7 +58,6 @@ function instHtml(){const d=IGS[IG.tab],me=devKind(),inst=isInstalled(),here=IG.
   ${here&&!inst&&window.__bip?`<button class="ig-now" onclick="instNow()">⬇️ ثبّت أسس على هذا الجهاز الآن</button><p class="ig-note" style="text-align:center">أو اتبع الخطوات:</p>`:''}
   <ol class="ig-steps">${d.st.map((s,i)=>`<li class="ig-step"><span class="ig-n num">${i+1}</span><div class="ig-t">${s[0]}${s[1]?`<small>${s[1]}</small>`:''}</div><div class="ig-pic" aria-hidden="true">${s[2]}</div></li>`).join('')}</ol>
   <div class="ig-same"><b>💡 نفس الحساب على كل أجهزتك</b>سجّل الدخول برقم موبايلك وكلمة السر نفسها على الموبايل والحاسبة. تظهر الديون والكشوف والزبائن نفسها على جميع الأجهزة، وأي مبلغ تسجّله بالموبايل يظهر على الحاسبة خلال دقيقة.</div>
-  <div class="ig-link"><code>${APP_URL}</code><button onclick="instCopy()">نسخ الرابط</button><a class="igwa" href="https://wa.me/?text=${encodeURIComponent('رابط تطبيق أسس: '+APP_URL)}" target="_blank" rel="noopener">واتساب</a></div>
   <button class="btn y" onclick="closeSheet()">تمام، فهمت</button></div>`}
 async function instNow(){const e=window.__bip;if(!e)return instRefresh();try{e.prompt();const r=await e.userChoice;window.__bip=null;if(r&&r.outcome==='accepted'){try{localStorage.setItem('asas_inst','1')}catch(x){}closeSheet();toast('جارٍ التثبيت… ✓')}else instRefresh()}catch(x){instRefresh()}}
 function instCopy(){const ok=()=>toast('تم نسخ الرابط ✓');try{navigator.clipboard.writeText(APP_URL).then(ok,fb)}catch(e){fb()}
@@ -166,11 +165,13 @@ function pdfSave(){if(!PDFF)return;const u=URL.createObjectURL(PDFF.blob);const 
 async function boot(){const h=location.hash.slice(1);
   if(HAS_CLOUD){SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'asas-auth'}});
     const vr=new URLSearchParams(location.search).get('r');if(vr)return verifyView(vr);const vs=new URLSearchParams(location.search).get('s');if(vs)return shareView(vs);const vj=new URLSearchParams(location.search).get('j');if(vj)return joinView(vj);
+    await pwaKeyUse();
     const gs=await withTO(SB.auth.getSession(),8000);const session=gs.data&&gs.data.session,se=gs.error||(gs.data?null:{message:'timeout'});
     if(session){
       await enterCloud()}
     else if(offUid(se))await enterCloud(offUid(se))
     else{let m=null;try{m=localStorage.getItem('asas_mode')}catch(e){}if(m==='demo'){MODE='demo';load();setCan();render()}else{go('login')}}
+    pwaKeyShow();
     SB.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&MODE==='cloud'){MODE='demo';ME=null;setCan();go('login')}})}
   else{load();save();setCan();render()}
   if(h.startsWith('st-'))showStatement(h.slice(3));else if(h==='cashbook')showCashbook('2026-06-01',today());

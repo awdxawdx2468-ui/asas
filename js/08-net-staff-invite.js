@@ -372,9 +372,9 @@ async function joinGo(){if(JOIN.busy)return;const a=$('#j-pw').value,b=$('#j-pw2
   if(a.length<6){JOIN.err='كلمة السر 6 أحرف على الأقل';return joinPaint()}if(a!==b){JOIN.err='كلمتا السر غير متطابقتين';return joinPaint()}
   JOIN.busy=true;JOIN.err='';joinPaint();
   try{const r=await joinCall({action:'accept',code:JOIN.code,password:a,phone:pe?phoneDisp(normPhone(pe.value,ccOf('j-ph'))):''});const ph=normPhone(r.phone);
-    const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:a});if(error)throw new Error('تم تفعيل الحساب ✓ سجّل الدخول برقمك وكلمة السر');
+    const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:a});if(error)throw new Error('تم تفعيل الحساب ✓ سجّل الدخول برقمك وكلمة السر');await pwaKeyMake(ph+'@asas.app',a);
     try{history.replaceState(null,'',location.pathname);localStorage.setItem('asas_inst_due','1')}catch(e){}
-    JOIN.busy=false;await enterCloud();toast('أهلاً بك في فريق '+(r.office||'العمل')+' ✓')}
+    JOIN.busy=false;await enterCloud();pwaKeyShow();toast('أهلاً بك في فريق '+(r.office||'العمل')+' ✓')}
   catch(e){JOIN.busy=false;JOIN.err=e.message==='Failed to fetch'?'تعذّر الاتصال، تأكد من الإنترنت':e.message;joinPaint()}}
 
 /* ---- الرئيسية بالمربعات: القاصة + ٦ مربعات للفترة المختارة ---- */
