@@ -48,7 +48,7 @@ function cwNew(w){const n=cwN($('#cw-n').value),a=parseAmt($('#cw-a').value||'')
 function cwCard(pid,r){const c=(l,v,cl)=>`<div><span>${l}</span><b class="num ${cl||''}">${v}</b></div>`;return `<button class="cwrow cwrow2" data-n="${esc(r.n)}" onclick="cwPerson('${pid}',this.dataset.n)"><div class="cwt"><b>${esc(r.n)}</b><span><span class="num">${r.cnt}</span> دفعة</span></div>
      <div class="cwsum">${c('المتفق',r.agr?fmt(r.agr):'—')}${c('الواصل',fmt(r.paid),'r')}${r.agr?(r.left<0?c('تجاوز',fmt(-r.left),'r'):c('المتبقي',fmt(r.left),'g')):c('المتبقي','—')}</div></button>`}
 function cwView(pid){const L=cwRows(pid),p=P(pid);
-  sheet(`<h3>حساب اتفاقيات الكادر</h3><p class="note" style="margin:0 0 4px">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
+  sheet(`<h3>الواصل إلى الكادر حتى الآن</h3><p class="note" style="margin:0 0 4px">${esc((C(p.cid)||{}).name||'')} · ${esc(p.name)}</p>
    <p class="note" style="margin:0 0 8px">لكل من اتفقت معه على مبلغ يُدفع على دفعات، مثل: الكهربائي، أبو الماء، أبو الغالب. يجمع النظام كل ما دفعته له في هذا المشروع ويبيّن المتبقي.</p>
    ${L.length?`<div class="cwl">${L.map(r=>cwCard(pid,r)).join('')}</div>`
    :'<div class="note">لا يوجد بعد. عند تسجيل مصروف اضغط «🤝 دفع باتفاق».</div>'}
@@ -82,9 +82,9 @@ function cwAddSave(pid){const n=cwN($('#cwa-n').value),a=parseAmt($('#cwa-a').va
   return h.replace(/(<div class="pj-tools">[\s\S]*?<\/div>)/,`$1${sec}`)}}
 
 /* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
-function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';const anyA=L.some(r=>r.agr);
-  return `<div class="keep"><div class="st-h3">حساب اتفاقيات الكادر</div><p class="note" style="margin:0 0 6px">هذا ملخّص فقط، والدفعات مسجّلة ضمن المصروفات أعلاه، ولا تُضاف إلى المجموع.</p><table class="t"><thead><tr><th>الشخص</th>${anyA?'<th class="n">المتفق عليه</th>':''}<th class="n">عدد الدفعات</th><th class="n">المدفوع حتى الآن (${OS()})</th>${anyA?'<th class="n">المتبقي</th>':''}</tr></thead><tbody>
-   ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td>${anyA?`<td class="n">${r.agr?fmt(r.agr):'—'}</td>`:''}<td class="n">${r.cnt}</td><td class="n r"><b>${fmt(r.paid)}</b></td>${anyA?`<td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';
+  return `<div class="keep"><div class="st-h3">الواصل إلى الكادر حتى الآن</div><p class="note" style="margin:0 0 6px">هذا ملخّص فقط، والدفعات مسجّلة ضمن المصروفات أعلاه، ولا تُضاف إلى المجموع.</p><table class="t"><thead><tr><th>الشخص</th><th class="n">الواصل حتى الآن (${OS()})</th><th class="n">المتبقي من الاتفاق</th></tr></thead><tbody>
+   ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td class="n r"><b>${fmt(r.paid)}</b></td><td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td></tr>`).join('')}</tbody></table></div>`}
 {const _sd=stDet;stDet=function(outs,title){const h=_sd(outs,title);if(!outs||!outs.length)return h;const pid=outs[0].pid;if(!P(pid))return h;
   const upTo=outs.reduce((m,e)=>e.date>m?e.date:m,'');return h+stCw(pid,upTo)}}
 
