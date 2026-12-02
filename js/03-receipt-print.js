@@ -213,12 +213,10 @@ function payDoc(p,x){const c=C(p.cid)||{};const b=catsOf(x.outs);const pct=p.fee
      <div><span class="m">الأتعاب:</span> <b>${esc(feeLabel(p))}</b> · <span class="m">المهندس:</span> <b>${esc(S.me)}</b></div>`)}
    ${stKpis(kp)}
    ${stPrev(pays(p).slice(0,x.i))}
-   <div class="st-2"><div><div class="st-h3">حساب الدفعة</div>${eq}</div><div><div class="st-h3">أين صُرفت الدفعة</div>${stDonut(b,x.spent)}</div></div>
-   ${stExpS(x.outs,'مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n)))}
+   ${x.outs.length?stDet(x.outs,'تفاصيل مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n))):''}
    ${stTail(x.close,x.last?'المتبقي من الدفعة':'المتبقي ويُدوَّر للدفعة التالية','تجاوز الدفعة (يُخصم من الدفعة القادمة)',
      `المصروفات تُحسب على آخر دفعة مستلمة قبلها حسب التاريخ.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}
-   ${REQ&&x.last?`<div class="keep"><div class="st-req"><div><span class="rq-l">المطلوب: دفعة جديدة</span><p>${x.close<0?`المصروف تجاوز المبالغ المستلمة بمبلغ <b class="num">${fmt(-x.close)}</b> ${OS()}.`:(x.close===0?'نفد رصيد الدفعة.':`رصيد الدفعة قارب على النفاد (المتبقي <b class="num">${fmt(x.close)}</b> ${OS()}).`)} نرجو تسديد دفعة جديدة لمواصلة العمل.</p></div><b class="rq-ic">💰</b></div></div>`:''}
-   ${x.outs.length?stDet(x.outs,'تفاصيل مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n))):''}</div>`}
+   ${REQ&&x.last?`<div class="keep"><div class="st-req"><div><span class="rq-l">المطلوب: دفعة جديدة</span><p>${x.close<0?`المصروف تجاوز المبالغ المستلمة بمبلغ <b class="num">${fmt(-x.close)}</b> ${OS()}.`:(x.close===0?'نفد رصيد الدفعة.':`رصيد الدفعة قارب على النفاد (المتبقي <b class="num">${fmt(x.close)}</b> ${OS()}).`)} نرجو تسديد دفعة جديدة لمواصلة العمل.</p></div><b class="rq-ic">💰</b></div></div>`:''}</div>`}
 function showPayment(pid,i){readSTM();const p=P(pid),x=pays(p)[i-1];closeSheet();docOpen('كشف '+ordT(x),payDoc(p,x),{no:`د-${stNo(p)}-${i}`,who:whoOf(p),client:cliSig(p),pid:p.id})}
 const whoOf=p=>((C(p.cid)||{}).name||'')+' · '+p.name;
 const cliSig=p=>{const c=C(p.cid)||{};return c.name?((c.title?c.title+' ':'')+c.name):''};
@@ -237,10 +235,8 @@ function showFinal(pid){readSTM();const p=P(pid),c=C(p.cid)||{},k=calc(p),L=pays
     ${L.map(x=>`<tr><td><b>${ordX(x)}</b></td><td class="num">${x.e.date}</td><td><span class="rcn num">${x.e.pre?'—':x.e.no}</span>${byOf(x.e)?`<div class="byn">استُلمت من: ${esc(byOf(x.e))}</div>`:''}</td><td class="n g"><b>${fmt(x.e.amt)}</b></td>${p.feeType==='pct'?`<td class="n">${fmt(x.fee)}</td>`:''}<td class="n r">${fmt(x.spent)}</td><td class="n">${x.outs.length}</td><td class="n ${x.close<0?'r':''}"><b>${sfmt(x.close)}</b></td></tr>`).join('')}
     ${p.feeType==='fixed'?`<tr><td colspan="4">أتعاب المهندس المقطوعة</td><td class="n"></td><td></td><td class="n r"><b>−${fmt(k.fee)}</b></td></tr>`:''}
     <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(k.inn)}</td>${p.feeType==='pct'?`<td class="n">${fmt(k.fee)}</td>`:''}<td class="n">${fmt(k.out)}</td><td class="n">${k.es.length-L.length}</td><td class="n">${sfmt(k.bal)}</td></tr></tbody></table>
-   <div class="st-2" style="grid-template-columns:1fr 1.2fr"><div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(k.byCat,k.out)}</div>
-    <div>${k.mats.length?'':'<div class="st-h3">ملاحظة</div><p class="mut">تفاصيل كل وصل في أسفل الكشف.</p>'}${stMats(k.mats)}</div></div>
-   ${stTail(k.bal,'الرصيد المتبقي لكم لدينا','تجاوز المصروف المبالغ المستلمة · المبلغ المستحق للمهندس',`الرصيد = المقبوض − المصروف − أتعاب المهندس. تفاصيل كل وصل في أسفل الكشف.`)}
-   ${stDet(k.es.filter(e=>e.kind==='out'),'تفاصيل المصروفات (كل وصل بسطر)')}</div>`;
+   ${stDet(k.es.filter(e=>e.kind==='out'),'تفاصيل المصروفات (كل وصل بسطر)')}
+   ${stTail(k.bal,'الرصيد المتبقي لكم لدينا','تجاوز المصروف المبالغ المستلمة · المبلغ المستحق للمهندس',`الرصيد = المقبوض − المصروف − أتعاب المهندس. تفاصيل كل وصل مذكورة في الكشف.`)}</div>`;
   docOpen('كشف حساب نهائي',html,{no:'ك-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
 /* كشف حسب فترة */
@@ -256,10 +252,8 @@ function showPeriod(pid,from,to){readSTM();if(!okDate(from)||!okDate(to))return 
    <div class="st-2"><div><div class="st-h3">المبالغ المقبوضة في الفترة</div><table class="t"><thead><tr><th>التاريخ</th><th>البيان</th><th>رقم الوصل</th><th class="n">المبلغ</th></tr></thead><tbody>
      ${ins.map(e=>`<tr><td class="num">${e.date}</td><td>${esc(e.det)}${byOf(e)?`<div class="byn">استُلمت من: ${esc(byOf(e))}</div>`:''}</td><td><span class="rcn num">${e.pre?'—':e.no}</span></td><td class="n g"><b>${fmt(e.amt)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="mut">لا يوجد</td></tr>'}
      <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(inn)}</td></tr></tbody></table></div>
-    <div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(catsOf(outs),out)}</div></div>
-   ${stExpS(outs,'المصروفات خلال الفترة')}
-   ${stTail(close,'الرصيد في آخر الفترة','تجاوز المصروف المستلم · المبلغ المستحق للمهندس',`الرصيد = رصيد قبل الفترة + المقبوض − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}
-   ${outs.length?stDet(outs,'تفاصيل المصروفات خلال الفترة (كل وصل بسطر)'):''}</div>`;
+   ${outs.length?stDet(outs,'تفاصيل المصروفات خلال الفترة (كل وصل بسطر)'):''}
+   ${stTail(close,'الرصيد في آخر الفترة','تجاوز المصروف المستلم · المبلغ المستحق للمهندس',`الرصيد = رصيد قبل الفترة + المقبوض − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}</div>`;
   docOpen('كشف حساب لفترة',html,{no:'ف-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
 /* نافذة اختيار نوع الكشف: ثلاثة خيارات فقط */
