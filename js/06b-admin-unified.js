@@ -1,9 +1,9 @@
 'use strict';
 /* ===== الإدارة الموحّدة (نفس نظام مندوبي): الدخل، المتابعة، الدفعات، الأدوات ===== */
-var SETS_D={prices:{'فرد':{1:10000,6:50000,12:90000},'فريق':{1:30000,6:150000,12:250000},'مكتب':{1:50000,6:250000,12:450000}},addon:{1:5000,6:25000,12:40000},addon_a:{1:3000,6:15000,12:25000},pay:{phone:'07713275983',note:'',video:''},ann:{text:''}};
+var SETS_D={prices:{'فرد':{1:15000,6:75000,12:100000},'فريق':{1:30000,6:150000,12:250000},'مكتب':{1:50000,6:250000,12:450000}},addon:{1:5000,6:25000,12:40000},addon_a:{1:3000,6:15000,12:25000},pay:{phone:'07713275983',note:'',video:''},ann:{text:''}};
 var SETS=JSON.parse(JSON.stringify(SETS_D));SETS.tpl={};SETS.notify={};
 /* 1.9.21 العملة: رقم المكتب عراقي (+964) = دينار، أي دولة أخرى = دولار أمريكي */
-var USD_D={prices:{'فرد':{1:8,6:38,12:70},'فريق':{1:23,6:115,12:190},'مكتب':{1:38,6:190,12:345}},addon:{1:4,6:19,12:31},addon_a:{1:2,6:12,12:19}};
+var USD_D={prices:{'فرد':{1:12,6:57,12:78},'فريق':{1:23,6:115,12:190},'مكتب':{1:38,6:190,12:345}},addon:{1:4,6:19,12:31},addon_a:{1:2,6:12,12:19}};
 var CUR_ORG=null;
 const orgUsd=o=>!!(o&&o.phone)&&ccOfKey(phoneKey(o.phone))!=='964';
 function isUsd(){if(CUR_ORG)return orgUsd(CUR_ORG);if(typeof IS_ADMIN!=='undefined'&&IS_ADMIN)return false;try{return officeCC()!=='964'}catch(e){return false}}
@@ -155,7 +155,7 @@ function pricesSheet(){const P=SETS.prices,A=SETS.addon;const ni=(id,v)=>`<input
    <button class="btn y" onclick="pricesSave()">✓ حفظ الأسعار</button><button class="btn ghost" onclick="pricesReset()">استرجاع الأسعار الأصلية</button>${backB}`)}
 async function pricesSave(){const P={},A={};for(const k of ['فرد','فريق','مكتب']){P[k]={};for(const m of [1,6,12]){const v=numIn($('#pr-'+k+'-'+m).value);if(v<1000)return toast('اكتب سعر '+k+' بشكل صحيح');P[k][m]=v}}
   for(const m of [1,6,12])A[m]=numIn($('#pr-x-'+m).value);if(await setSave('prices',P,'حُفظت الأسعار ✓'))await setSave('addon',A,'حُفظت الأسعار ✓');setTimeout(pricesSheet,0);return true}
-function pricesReset(){ask('إعادة الأسعار كما كانت (فرد 10,000 · فريق 30,000 · مكتب 50,000 للشهر)؟','استرجاع',async()=>{await setSave('prices',SETS_D.prices);await setSave('addon',SETS_D.addon);pricesSheet()})}
+function pricesReset(){ask('إعادة الأسعار كما كانت (فرد 15,000 · فريق 30,000 · مكتب 50,000 للشهر)؟','استرجاع',async()=>{await setSave('prices',SETS_D.prices);await setSave('addon',SETS_D.addon);pricesSheet()})}
 
 function payInfoSheet(){const p=SETS.pay||{};sheet(shd('💳 بيانات الدفع والمساعدة','تظهر للمشترك لما يضغط «الاشتراك»، وبرسائل التذكير. الأسعار من «الباقات والأسعار».')+`
    ${fin('pi-ph','رقم التحويل (ماستر كارد)',p.phone||PLATFORM.phone,'class="num" inputmode="tel" style="text-align:right"')}
