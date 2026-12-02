@@ -7,7 +7,7 @@ VIEWS.home=()=>{const t=cashTotals();const ps=activeProjects();
     <div><h1>${esc(S.co.short||S.co.name)}</h1><p>${greet} ${esc(S.me)}</p></div>
     <button class="ib" aria-label="التنبيهات" onclick="toast('لا توجد تنبيهات جديدة')">${IC.bell}</button></div></header>
   <div class="wrap pull">
-   <section class="card cash"><div class="lbl">القاصة (بدون أتعابك)</div>
+   <section class="card cash"><div class="lbl">مبلغ الزبائن الكلي في القاصة (بدون أتعابك)</div>
      <div class="big">${t.cash<0?'<span class="defc">عجز</span>':''}<span class="amt ${t.cash<0?'neg':''}">${sfmt(t.cash)}</span><small>${OS()}</small></div>
      <div class="duo"><div class="mini"><span>صرف هذا الشهر</span><b class="amt">${fmt(t.mon)}</b></div>
      <div class="mini"><span>أتعابي من كل المشاريع</span><b class="amt">${fmt(t.fees)}</b></div></div></section>
