@@ -78,12 +78,9 @@ function cwAddSave(pid){const n=cwN($('#cwa-n').value),a=parseAmt($('#cwa-a').va
   const fin=()=>{closeSheet();toast('حُفظت الاتفاقية ✓');render()};
   if(!had&&cwCands(pid,n).some(x=>x.m))return cwLink(pid,n,fin);fin()}
 {const _pj=VIEWS.project;VIEWS.project=id=>{let h=_pj(id);const p=P(id);if(!p||!/<div class="pj-tools">/.test(h))return h;
-  if(!AS){const row=`<button class="pj-tool pj-row" onclick="cwAddSheet('${id}')">${pjIc('team')}<span>إضافة اتفاقية مع الكادر<small style="display:block;font-size:12px;color:var(--mut);margin-top:2px">الكهربائي، أبو الماء، أسطة القالب…</small></span></button>`;
-    const i=h.indexOf('onclick="projectDone(');
-    if(i>-1){const bi=h.lastIndexOf('<button',i);h=h.slice(0,bi)+row+h.slice(bi)}
-    else h=h.replace(/(<div class="pj-tools">[\s\S]*?)(<\/div>)/,`$1${row}$2`)}
-  const L=cwRows(id);if(!L.length)return h;
-  const sec=`<div class="pj-sec"><h2>🤝 اتفاقيات الكادر</h2><span class="num">${L.length}</span></div><div class="cwl" style="margin-bottom:8px">${L.slice(0,3).map(r=>cwCard(id,r)).join('')}${L.length>3?`<button class="btn ghost" onclick="cwView('${id}')">عرض الكل (${L.length})</button>`:''}</div>`;
+  const L=cwRows(id),can=!cwAS();if(!L.length&&!can)return h;
+  const add=can?`<button class="btn ghost" onclick="cwAddSheet('${id}')">+ إضافة اتفاقية</button>`:'';
+  const sec=L.length?`<div class="pj-sec"><h2>🤝 اتفاقيات الكادر</h2><span class="num">${L.length}</span></div><div class="cwl" style="margin-bottom:8px">${L.slice(0,3).map(r=>cwCard(id,r)).join('')}${L.length>3?`<button class="btn ghost" onclick="cwView('${id}')">عرض الكل (${L.length})</button>`:''}${add}</div>`:`<div class="cwl" style="margin:8px 0">${add}</div>`;
   return h.replace(/(<div class="pj-tools">[\s\S]*?<\/div>)/,`$1${sec}`)}}
 
 /* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
