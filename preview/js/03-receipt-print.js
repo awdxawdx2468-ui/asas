@@ -36,14 +36,14 @@ function payReqSheet(pid){payReqSend(pid)}
 
 let REQ=0;
 function payReqShow(pid){REQ=1;const p=P(pid),L=pays(p);if(!L.length){REQ=0;return toast('لا توجد دفعات مستلمة بعد')}closeSheet();readSTM();
-  docOpen('كشف '+ordT(L[L.length-1]),payDoc(p,L[L.length-1],STM.annex),{no:`د-${stNo(p)}-${L.length}`,who:whoOf(p),client:cliSig(p)});REQ=0;
+  docOpen('كشف '+ordT(L[L.length-1]),payDoc(p,L[L.length-1]),{no:`د-${stNo(p)}-${L.length}`,who:whoOf(p),client:cliSig(p)});REQ=0;
   const bar=$('#doc .docbar');if(bar)bar.insertAdjacentHTML('beforeend',`<button class="wa" onclick="payReqSend('${pid}')">💬 إرسال للزبون</button>`)}
 function payReqText(p,url){const c=C(p.cid)||{},k=calc(p);const L=pays(p),x=L[L.length-1];
   return `السلام عليكم ${cName(c)} المحترم،\n\nنودّ إعلامكم بأن ${k.bal<0?'مصروفات المشروع تجاوزت المبالغ المستلمة':'رصيد مشروعكم قارب على النفاد'}:\n🏗️ ${p.name}\n\n${x?`↓ آخر دفعة استلمناها: ${fmt(x.e.amt)} ${OS()} (وصل ${x.e.no}، ${x.e.date})\n↑ صُرف منها: ${fmt(x.spent)} ${OS()}\n`:''}${k.bal<0?'⚠️ التجاوز الحالي':'✅ المتبقي الآن'}: *${fmt(Math.abs(k.bal))} ${OS()}*\n\n💰 *المطلوب: دفعة جديدة* ليستمر العمل دون توقف.\n\n${url?`📄 كشف الدفعة كاملاً (كل مصروف وكيف وصل الرصيد):\n${url}\n\n`:''}نشكر تعاونكم، ${waSign()}\n— أُعدّ بنظام أسس`}
 async function payReqSend(pid){const p=P(pid),c=C(p.cid)||{};
   if(!waNum(c.phone))return toast('أضف رقم هاتف الزبون أولاً');const L=pays(p);let url='';
   let w=null;if(L.length&&MODE==='cloud'&&ME&&ME.org&&SB){w=window.open('about:blank','_blank');toast('جارٍ تجهيز رابط الكشف…');const keep=$('#doc').classList.contains('show')?$('#doc').innerHTML:null;
-    REQ=1;readSTM();docOpen('كشف '+ordT(L[L.length-1]),payDoc(p,L[L.length-1],STM.annex),{no:`د-${stNo(p)}-${L.length}`,who:whoOf(p),client:cliSig(p)});REQ=0;
+    REQ=1;readSTM();docOpen('كشف '+ordT(L[L.length-1]),payDoc(p,L[L.length-1]),{no:`د-${stNo(p)}-${L.length}`,who:whoOf(p),client:cliSig(p)});REQ=0;
     const html=$('#paper').innerHTML;if(keep!==null){$('#doc').innerHTML=keep}else docClose();
     try{const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:'كشف '+ordT(L[L.length-1])+' · '+p.name,p_html:html});if(r.error)throw r.error;url=APP_URL+'?s='+r.data}
     catch(e){logErr&&logErr('share',e);toast('تعذّر إنشاء الرابط، سيُرسل الملخص فقط')}}
@@ -192,82 +192,80 @@ function stTail(bal,title,negTitle,note,client){return `<div class="keep"><div c
   <div class="st-note">${note}${S.demo?' · <b>بيانات تجريبية</b>':''}</div></div>`}
 const stNo=p=>String(live(S.projects).indexOf(p)+1).padStart(3,'0');
 
+/* ===== الكشوف الثلاثة (1.9.28): تقرير مفصّل واحد =====
+   ملخص الزبون ← الدفعات السابقة (إن وُجد أكثر من دفعة) ← تفاصيل المصروفات وصلاً بوصل ← الرصيد */
+function stSumm(p,inn,out,fee){const ag=+p.agreed||0;
+  const cell=(l,v,c)=>`<div class="${c}"><span>${l}</span><b>${fmt(v)}</b><small>${OS()}</small></div>`;
+  const last=ag>0?`<div><span>المتبقي من المبلغ المتفق عليه</span><b>${fmt(Math.max(0,ag-inn))}</b><small>${OS()}</small></div>`:`<div><span>المبلغ المتفق عليه</span><b style="font-size:13.5px">لا يوجد مبلغ متفق عليه</b></div>`;
+  const cs=[cell('مجموع المستلم',inn,'ein'),cell('مجموع المصروف',out,'eout')];if(fee)cs.push(cell('أتعاب المهندس',fee,'efee'));cs.push(last);
+  return `<div class="st-h3">ملخص حساب الزبون</div><div class="st-k" style="grid-template-columns:repeat(${cs.length},1fr);margin-top:6px">${cs.join('')}</div>`}
+function stPrev(L){if(L.length<2)return '';
+  return `<div class="keep"><div class="st-h3">الدفعات السابقة للزبون</div><table class="t"><thead><tr><th>الدفعة</th><th>التاريخ</th><th class="n">المبلغ (${OS()})</th><th>رقم الوصل</th></tr></thead><tbody>
+  ${L.map(x=>`<tr><td><b>${ordX(x)}</b></td><td class="num">${x.e.date}</td><td class="n g"><b>${fmt(x.e.amt)}</b></td><td>${x.e.pre||!x.e.no?'—':`<span class="rcn num">${x.e.no}</span>`}</td></tr>`).join('')}
+  <tr class="tot"><td colspan="2">المجموع</td><td class="n">${fmt(L.reduce((a,x)=>a+x.e.amt,0))}</td><td></td></tr></tbody></table></div>`}
+function stDet(outs,title){return `<div class="st-h3">${title}</div>${stOuts(outs,true)}`}
+const stFeeTo=(p,L)=>p.feeType==='pct'?L.reduce((a,x)=>a+x.fee,0):(L.length?(+p.feeVal||0):0);
+
 /* كشف دفعة واحدة */
-function payDoc(p,x,withAnnex){const c=C(p.cid)||{};const b=catsOf(x.outs);const pct=p.feeType==='pct';
-  const kp=[];if(x.i>1)kp.push([x.open<0?'تجاوز من الدفعة السابقة':'متبقٍ من الدفعة السابقة',x.open]);
-  kp.push([x.e.pre?'الرصيد السابق':'مبلغ الدفعة '+ordN(x.n),x.e.amt]);if(pct&&!noFee(x.e))kp.push([`أتعاب المهندس ${+p.feeVal}%`,x.fee]);kp.push(['مصروف هذه الدفعة',x.spent]);
-  kp.push([x.close<0?'تجاوز (يُخصم من الدفعة القادمة)':(x.last?'المتبقي من الدفعة':'المتبقي (دُوِّر للدفعة التالية)'),x.close,x.close<0?'negb':'']);
-  const eq=`<div class="eq">${x.i>1?`<div><span>${x.open<0?'تجاوز سابق':'متبقٍ سابق'}</span><b class="${x.open<0?'r':''}">${sfmt(x.open)}</b></div>`:''}
-    <div><span>+ ${ordT(x)}</span><b class="g">${fmt(x.e.amt)}</b></div>${pct&&!noFee(x.e)?`<div><span>− أتعاب المهندس</span><b>${fmt(x.fee)}</b></div>`:''}
-    <div><span>− المصروفات (${x.outs.length})</span><b class="r">${fmt(x.spent)}</b></div><div class="eqt"><span>= ${x.close<0?'التجاوز':'المتبقي'}</span><b class="${x.close<0?'r':''}">${sfmt(x.close)}</b></div></div>`;
+function payDoc(p,x){const c=C(p.cid)||{};const L=pays(p),up=L.slice(0,x.i);
+  const inn=up.reduce((a,y)=>a+y.e.amt,0),out=up.reduce((a,y)=>a+y.spent,0),fee=stFeeTo(p,up);
   return docHead('كشف '+ordT(x),`رقم <span class="num">د-${stNo(p)}-${x.i}</span> · <span class="num">${today()}</span>`)+`<div class="st-b">
-   ${stInfo(p,c,`<div><span class="m">${x.e.pre?'البند:':'الدفعة:'}</span> <b>${ordX(x)}</b> · <b class="num">${fmt(x.e.amt)}</b> ${OS()} ${x.e.pre?'':`· وصل <span class="rcn num">${x.e.no}</span>`}</div>
+   ${stInfo(p,c,`<div><span class="m">${x.e.pre?'البند:':'الدفعة:'}</span> <b>${ordX(x)}</b> · <b class="num">${fmt(x.e.amt)}</b> ${OS()} ${x.e.pre||!x.e.no?'':`· وصل <span class="rcn num">${x.e.no}</span>`}</div>
      ${byOf(x.e)?`<div><span class="m">استُلمت من:</span> <b>${esc(byOf(x.e))}</b> (بالنيابة عن الزبون)</div>`:''}<div><span class="m">استُلمت:</span> <b class="num">${x.e.date}</b> · <span class="m">آخر صرف منها:</span> <b class="num">${x.outs.length?x.outs[x.outs.length-1].date:'—'}</b></div>
      <div><span class="m">الأتعاب:</span> <b>${esc(feeLabel(p))}</b> · <span class="m">المهندس:</span> <b>${esc(S.me)}</b></div>`)}
-   ${stKpis(kp)}
-   <div class="st-2"><div><div class="st-h3">حساب الدفعة</div>${eq}</div><div><div class="st-h3">أين صُرفت الدفعة</div>${stDonut(b,x.spent)}</div></div>
-   ${stExp(x.outs,'مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n)))}
+   ${stSumm(p,inn,out,fee)}
+   ${stPrev(up)}
+   ${stDet(x.outs,'تفاصيل مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n)))}
    ${stTail(x.close,x.last?'المتبقي من الدفعة':'المتبقي ويُدوَّر للدفعة التالية','تجاوز الدفعة (يُخصم من الدفعة القادمة)',
-     `المصروفات تُحسب على آخر دفعة مستلمة قبلها حسب التاريخ.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}${STM.mode==='sum'?(withAnnex?' تفاصيل كل وصل في الملحق.':' التفاصيل وصلاً بوصل متوفرة عند الطلب.'):''}`)}
-   ${REQ&&x.last?`<div class="keep"><div class="st-req"><div><span class="rq-l">المطلوب: دفعة جديدة</span><p>${x.close<0?`المصروف تجاوز المبالغ المستلمة بمبلغ <b class="num">${fmt(-x.close)}</b> ${OS()}.`:(x.close===0?'نفد رصيد الدفعة.':`رصيد الدفعة قارب على النفاد (المتبقي <b class="num">${fmt(x.close)}</b> ${OS()}).`)} نرجو تسديد دفعة جديدة لمواصلة العمل.</p></div><b class="rq-ic">💰</b></div></div>`:''}</div>`+(withAnnex&&STM.mode==='sum'&&x.outs.length?annexDoc(p,x.outs,'مصروفات '+(x.e.pre?'الرصيد السابق':'الدفعة '+ordN(x.n))):'')}
-function showPayment(pid,i){readSTM();const p=P(pid),x=pays(p)[i-1];closeSheet();docOpen('كشف '+ordT(x),payDoc(p,x,STM.annex),{no:`د-${stNo(p)}-${i}`,who:whoOf(p),client:cliSig(p),pid:p.id})}
+     `المصروفات تُحسب على آخر دفعة مستلمة قبلها حسب التاريخ.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}
+   ${REQ&&x.last?`<div class="keep"><div class="st-req"><div><span class="rq-l">المطلوب: دفعة جديدة</span><p>${x.close<0?`المصروف تجاوز المبالغ المستلمة بمبلغ <b class="num">${fmt(-x.close)}</b> ${OS()}.`:(x.close===0?'نفد رصيد الدفعة.':`رصيد الدفعة قارب على النفاد (المتبقي <b class="num">${fmt(x.close)}</b> ${OS()}).`)} نرجو تسديد دفعة جديدة لمواصلة العمل.</p></div><b class="rq-ic">💰</b></div></div>`:''}</div>`}
+function showPayment(pid,i){readSTM();const p=P(pid),x=pays(p)[i-1];closeSheet();docOpen('كشف '+ordT(x),payDoc(p,x),{no:`د-${stNo(p)}-${i}`,who:whoOf(p),client:cliSig(p),pid:p.id})}
 const whoOf=p=>((C(p.cid)||{}).name||'')+' · '+p.name;
 const cliSig=p=>{const c=C(p.cid)||{};return c.name?((c.title?c.title+' ':'')+c.name):''};
 function readSTM(){const a=$('#st-annex');if(a)STM.annex=a.checked}
 
-/* كشف نهائي مختصر بالدفعات */
-function showFinal(pid){readSTM();const annex=STM.annex;const p=P(pid),c=C(p.cid)||{},k=calc(p),L=pays(p);closeSheet();
-  const dates=k.es.map(e=>e.date);const neg=k.bal<0;
-  let html=docHead('كشف حساب نهائي',`رقم <span class="num">ك-${stNo(p)}</span> · <span class="num">${today()}</span>`)+`<div class="st-b">
+/* كشف نهائي */
+function showFinal(pid){readSTM();const p=P(pid),c=C(p.cid)||{},k=calc(p),L=pays(p);closeSheet();
+  const dates=k.es.map(e=>e.date);const outs=k.es.filter(e=>e.kind==='out');
+  const html=docHead('كشف حساب نهائي',`رقم <span class="num">ك-${stNo(p)}</span> · <span class="num">${today()}</span>`)+`<div class="st-b">
    ${stInfo(p,c,`<div><span class="m">الفترة:</span> <b class="num">${dates[0]||p.start}</b> إلى <b class="num">${dates[dates.length-1]||today()}</b></div>
-     <div><span class="m">عدد الدفعات:</span> <b>${L.length}</b> · <span class="m">عدد المصروفات:</span> <b>${k.es.length-L.length}</b></div>
+     <div><span class="m">عدد الدفعات:</span> <b>${L.length}</b> · <span class="m">عدد المصروفات:</span> <b>${outs.length}</b></div>
      <div><span class="m">الأتعاب:</span> <b>${esc(feeLabel(p))}</b> · <span class="m">المهندس:</span> <b>${esc(S.me)}</b></div>`)}
-   ${stKpis([...(k.pre?[['منه: رصيد سابق',k.pre]]:[]),['مجموع المقبوض',k.inn],['مجموع المصروف',k.out],['أتعاب المهندس',k.fee],[neg?'مطلوب من الزبون':'الرصيد للزبون',k.bal,neg?'negb':'']])}
-   <div class="st-h3">الدفعات وأين ذهبت كل دفعة</div>
-   <table class="t"><thead><tr><th>الدفعة</th><th>التاريخ</th><th>رقم الوصل</th><th class="n">مبلغ الدفعة</th>${p.feeType==='pct'?'<th class="n">الأتعاب</th>':''}<th class="n">صُرف منها</th><th class="n">عدد المصروفات</th><th class="n">الرصيد بعدها</th></tr></thead><tbody>
-    ${L.map(x=>`<tr><td><b>${ordX(x)}</b></td><td class="num">${x.e.date}</td><td><span class="rcn num">${x.e.pre?'—':x.e.no}</span>${byOf(x.e)?`<div class="byn">استُلمت من: ${esc(byOf(x.e))}</div>`:''}</td><td class="n g"><b>${fmt(x.e.amt)}</b></td>${p.feeType==='pct'?`<td class="n">${fmt(x.fee)}</td>`:''}<td class="n r">${fmt(x.spent)}</td><td class="n">${x.outs.length}</td><td class="n ${x.close<0?'r':''}"><b>${sfmt(x.close)}</b></td></tr>`).join('')}
-    ${p.feeType==='fixed'?`<tr><td colspan="4">أتعاب المهندس المقطوعة</td><td class="n"></td><td></td><td class="n r"><b>−${fmt(k.fee)}</b></td></tr>`:''}
-    <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(k.inn)}</td>${p.feeType==='pct'?`<td class="n">${fmt(k.fee)}</td>`:''}<td class="n">${fmt(k.out)}</td><td class="n">${k.es.length-L.length}</td><td class="n">${sfmt(k.bal)}</td></tr></tbody></table>
-   <div class="st-2" style="grid-template-columns:1fr 1.2fr"><div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(k.byCat,k.out)}</div>
-    <div>${k.mats.length?'':'<div class="st-h3">ملاحظة</div><p class="mut">تفاصيل كل مصروف موجودة في كشوف الدفعات.</p>'}${stMats(k.mats)}</div></div>
-   ${stTail(k.bal,'الرصيد المتبقي لكم لدينا','تجاوز المصروف المبالغ المستلمة · المبلغ المستحق للمهندس',`الرصيد = المقبوض − المصروف − أتعاب المهندس. تفاصيل كل مصروف في كشف دفعته${annex?' (مرفقة بعد هذه الصفحة)':''}.`)}</div>`;
-  if(annex)for(const x of L)html+=`<div class="pgbrk"></div>`+payDoc(p,x,false);
+   ${stSumm(p,k.inn,k.out,k.fee)}
+   ${stPrev(L)}
+   ${stDet(outs,'تفاصيل المصروفات')}
+   ${stTail(k.bal,'الرصيد المتبقي لكم لدينا','تجاوز المصروف المبالغ المستلمة · المبلغ المستحق للمهندس','الرصيد = المقبوض − المصروف − أتعاب المهندس.')}</div>`;
   docOpen('كشف حساب نهائي',html,{no:'ك-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
 /* كشف حسب فترة */
 function showPeriod(pid,from,to){readSTM();if(!okDate(from)||!okDate(to))return toast('اختر التاريخ');if(from>to)return toast('يجب أن يكون تاريخ «من» قبل «إلى»');
-  const p=P(pid),c=C(p.cid)||{},es=entriesOf(pid);const pct=p.feeType==='pct'?(+p.feeVal||0)/100:0;closeSheet();
+  const p=P(pid),c=C(p.cid)||{},es=entriesOf(pid);closeSheet();
   let open=0;for(const e of es)if(e.date<from)open+=e.kind==='in'?e.amt-feePct(p,e):-e.amt;
   const r=es.filter(e=>e.date>=from&&e.date<=to),ins=r.filter(e=>e.kind==='in'),outs=r.filter(e=>e.kind==='out');
   const inn=ins.reduce((a,e)=>a+e.amt,0),fee=ins.reduce((a,e)=>a+feePct(p,e),0),out=outs.reduce((a,e)=>a+e.amt,0),close=open+inn-fee-out;
-  const kp=[['رصيد قبل الفترة',open],['المقبوض خلال الفترة',inn]];if(pct)kp.push(['أتعاب المهندس',fee]);kp.push(['المصروف خلال الفترة',out],[close<0?'تجاوز آخر الفترة':'الرصيد آخر الفترة',close,close<0?'negb':'']);
+  const upto=es.filter(e=>e.date<=to),L=pays(p).filter(x=>x.e.date<=to);
+  const tIn=upto.filter(e=>e.kind==='in').reduce((a,e)=>a+e.amt,0),tOut=upto.filter(e=>e.kind==='out').reduce((a,e)=>a+e.amt,0);
   const html=docHead('كشف حساب لفترة',`من <span class="num">${from}</span> إلى <span class="num">${to}</span>`)+`<div class="st-b">
    ${stInfo(p,c,`<div><span class="m">الفترة:</span> <b class="num">${from}</b> إلى <b class="num">${to}</b></div><div><span class="m">الأتعاب:</span> <b>${esc(feeLabel(p))}</b></div><div><span class="m">المهندس المشرف:</span> <b>${esc(S.me)}</b></div>`)}
-   ${stKpis(kp)}
-   <div class="st-2"><div><div class="st-h3">المبالغ المقبوضة في الفترة</div><table class="t"><thead><tr><th>التاريخ</th><th>البيان</th><th>رقم الوصل</th><th class="n">المبلغ</th></tr></thead><tbody>
-     ${ins.map(e=>`<tr><td class="num">${e.date}</td><td>${esc(e.det)}${byOf(e)?`<div class="byn">استُلمت من: ${esc(byOf(e))}</div>`:''}</td><td><span class="rcn num">${e.pre?'—':e.no}</span></td><td class="n g"><b>${fmt(e.amt)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="mut">لا يوجد</td></tr>'}
-     <tr class="tot"><td colspan="3">المجموع</td><td class="n">${fmt(inn)}</td></tr></tbody></table></div>
-    <div><div class="st-h3">أين صُرف المبلغ</div>${stDonut(catsOf(outs),out)}</div></div>
-   ${stExp(outs,'المصروفات خلال الفترة')}
-   ${stTail(close,'الرصيد في آخر الفترة','تجاوز المصروف المستلم · المبلغ المستحق للمهندس',`الرصيد = رصيد قبل الفترة + المقبوض − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}</div>`+(STM.annex&&STM.mode==='sum'&&outs.length?annexDoc(p,outs,'مصروفات الفترة'):'');
+   ${stSumm(p,tIn,tOut,stFeeTo(p,L))}
+   ${stPrev(L)}
+   ${stDet(outs,'تفاصيل المصروفات خلال الفترة')}
+   ${stTail(close,'الرصيد في آخر الفترة','تجاوز المصروف المستلم · المبلغ المستحق للمهندس',`الرصيد = رصيد قبل الفترة (${sfmt(open)}) + المقبوض في الفترة − الأتعاب − المصروف.${p.feeType==='fixed'?' الأتعاب المقطوعة تُحسب في الكشف النهائي.':''}`)}</div>`;
   docOpen('كشف حساب لفترة',html,{no:'ف-'+stNo(p),who:whoOf(p),client:cliSig(p),pid:p.id})}
 
-/* نافذة اختيار نوع الكشف */
-function setSTM(m){STM.mode=m;document.querySelectorAll('#stm button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(m==='sum')));$('#stm-h').textContent=m==='sum'?'مثال: كل الطابوق بسطر واحد بعدد وصولاته ومجموعه. يبقى الكشف في ورقة واحدة.':'كل وصل بسطر. الكشف الطويل يستمر في أكثر من ورقة.'}
+/* نافذة اختيار نوع الكشف: ثلاثة خيارات فقط */
 function stvBtn(fn){return `<button class="stv" onclick="${fn}">${pjIc('doc')}<span>عرض الكشف</span></button>`}
-function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);
-  sheet(`<h3>كشف ${esc(c.name)} · ${esc(p.name)}</h3><div class="stopt"><b>طريقة عرض المصروفات</b>
-    <div class="cats" id="stm"><button class="${STM.mode==='sum'?'on':''}" onclick="setSTM('sum')">مختصر · سطر لكل مادة</button><button class="${STM.mode==='det'?'on':''}" onclick="setSTM('det')">مفصّل · كل وصل بسطر</button></div>
-    <p class="note" style="margin:0" id="stm-h">${STM.mode==='sum'?'مثال: كل الطابوق بسطر واحد بعدد وصولاته ومجموعه. يبقى الكشف في ورقة واحدة.':'كل وصل بسطر. الكشف الطويل يستمر في أكثر من ورقة.'}</p>
-    <label class="ck2"><input type="checkbox" id="st-annex" ${STM.annex?'checked':''}> أرفق التفاصيل بملحق بعد الكشف</label></div>
-   <p class="note" style="margin:0">اختر نوع الكشف:</p>
-   <div class="stopt"><div class="sth"><b>١. كشف دفعة</b> <span class="chip g">الأكثر استعمالاً</span><p>عند انتهاء دفعة وطلب الدفعة التالية من الزبون: يبيّن أين صُرفت هذه الدفعة. ورقة واحدة.</p></div>
+function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);const np=es.filter(e=>e.kind==='out'&&e.att).length;
+  sheet(`<h3>كشف ${esc(c.name)} · ${esc(p.name)}</h3>
+   <p class="note" style="margin:0">كل كشف يعرض كل وصل بسطر مع المجموع. اختر نوع الكشف:</p>
+   ${np?`<label class="ck2"><input type="checkbox" id="st-ph" ${STM.ph?'checked':''}><span>أرفق صور الوصولات (<span class="num">${np}</span> صورة): يظهر عمود «صورة الوصل» بزر «🧾 عرض» لكل وصل</span></label>`:''}
+   <div class="stopt"><div class="sth"><b>١. كشف دفعة</b> <span class="chip g">الأكثر استعمالاً</span><p>يبيّن أين صُرفت هذه الدفعة، لطلب الدفعة التالية من الزبون.</p></div>
     ${L.map(x=>`<div class="sprow"><div class="spi"><div class="mid"><div class="t">${ordT(x)} · <span class="num">${fmt(x.e.amt)}</span></div><div class="s"><span class="num">${x.e.date}</span> · ${x.outs.length} مصروف</div></div>
       <div class="pb"><b class="amt ${x.close<0?'neg':'pos'}">${sfmt(x.close)}</b><span>${x.close<0?'تجاوز':(x.last?'متبقٍ منها':'دُوِّر')}</span></div></div>${stvBtn(`showPayment('${pid}',${x.i})`)}</div>`).join('')||'<div class="note">لا توجد دفعات مستلمة بعد</div>'}</div>
-   <div class="stopt"><div class="sth"><b>٢. كشف نهائي</b><p>عند إكمال البيت أو الدار: ملخص جميع الدفعات والرصيد النهائي في ورقة واحدة. الملحق يضيف كشف كل دفعة.</p></div>
-    <div class="sprow"><div class="spi"><div class="mid"><div class="t">كل الدفعات · <span class="num">${L.length}</span> دفعة</div><div class="s">الملخص النهائي للمشروع</div></div>
+   <div class="stopt"><div class="sth"><b>٢. كشف نهائي</b><p>كشف المشروع كله، من أول دفعة إلى اليوم.</p></div>
+    <div class="sprow"><div class="spi"><div class="mid"><div class="t">كل الدفعات · <span class="num">${L.length}</span> دفعة</div><div class="s">الكشف النهائي للمشروع</div></div>
       <div class="pb"><b class="amt ${k.bal<0?'neg':'pos'}">${sfmt(k.bal)}</b><span>${k.bal<0?'تجاوز':'الرصيد'}</span></div></div>${stvBtn(`showFinal('${pid}')`)}</div></div>
-   <div class="stopt"><div class="sth"><b>٣. كشف حسب فترة</b><p>من تاريخ إلى تاريخ تختاره أنت.</p></div>
+   <div class="stopt"><div class="sth"><b>٣. كشف فترة</b><p>من تاريخ إلى تاريخ تختاره.</p></div>
     <div class="sprow"><div class="dpw"><label>من</label>${dpk('sp-from',es[0]?es[0].date:today())}</div>
     <div class="dpw"><label>إلى</label>${dpk('sp-to',today())}</div>
     ${stvBtn(`showPeriod('${pid}',$('#sp-from').value.trim(),$('#sp-to').value.trim())`)}</div></div>
