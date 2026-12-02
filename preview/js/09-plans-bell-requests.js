@@ -42,7 +42,7 @@ function pvBody(){const n=typeof subLeft==='function'?subLeft():null;const amt=p
    ${pvAddSec()}
    <div class="pv-note">📁 <b>المشروع المنتهي لا يُحسب</b> ضمن عدد المشاريع في باقتك، ويبقى محفوظاً للعرض وطباعة الكشوف.</div>
    <div class="pv-pay card"><h4>طريقة الاشتراك</h4>${isUsd()?'<div class="pv-usd">💵 الأسعار بالدولار الأمريكي لأن رقم مكتبك من خارج العراق، ويكون التحويل بالدولار.</div>':''}١. حوِّل المبلغ${isUsd()?' بالدولار':''} عبر ماستر كارد إلى الرقم <b class="num">${payPhone()}</b><br>٢. صوّر الوصل وأرسله عبر الواتساب<br>٣. يُفعَّل اشتراكك خلال ساعات، دون أن تفقد الأيام المتبقية من مدتك${SETS.pay&&SETS.pay.note?'<br>'+esc(SETS.pay.note):''}${SETS.pay&&SETS.pay.video?'<br><a href="'+esc(SETS.pay.video)+'" target="_blank" rel="noopener">▶️ فيديو شرح طريقة الاشتراك</a>':''}</div>
-   <a class="btn y" style="text-decoration:none" href="https://wa.me/${waNum(payPhone())}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="renewReq()">📲 أرسل الوصل عبر الواتساب</a>
+   <a class="btn y" style="text-decoration:none" href="https://wa.me/${waNum(PLATFORM.contact)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" onclick="renewReq()">📲 أرسل الوصل عبر الواتساب</a>
    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`}
 function pvDraw(){const sh=document.querySelector('#layer .sheet');if(!sh||!sh.classList.contains('pvs'))return;const y=sh.scrollTop;sh.innerHTML=pvBody();sh.scrollTop=y}
 subSheet=function(){const c=pvCurPlan();if(c)PV.pl=c;if(c&&c!=='فرد'&&S.sub){PV.xe=S.sub.xe||0;PV.xa=S.sub.xa||0}
