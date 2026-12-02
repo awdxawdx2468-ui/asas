@@ -61,9 +61,24 @@ function cwPerson(pid,n){const L=cwOuts(pid,n),agr=cwAgrOf(pid,n),paid=L.reduce(
    <div class="cwl">${L.map((e,i)=>`<div class="cwp"><span class="cwi">${i+1}</span><div class="mid"><b class="num">${e.date}</b><span>${esc(e.det||catLab(e)||'')}</span></div><b class="num r">${fmt(e.amt)}</b></div>`).join('')||'<div class="note">لا توجد دفعات بعد</div>'}</div>
    <button class="btn ghost" onclick="cwView('${pid}')">رجوع</button>`)}
 function cwAgrSave(pid,n){const p=P(pid),a=parseAmt($('#cw-ea').value||'');const m=Object.assign({},p.cws||{});const r=cwRec(pid,n)||{};m[n]=Object.assign({},r,{a:a>0?a:0});p.cws=m;save();toast('حُفظ ✓');cwPerson(pid,n)}
+/* إضافة اتفاقية مباشرة بدون دفعة */
+const cwAS=()=>typeof AS!=='undefined'&&AS;
+function cwAddSheet(pid){const p=P(pid);if(!p)return;
+  sheet(`<h3>🤝 إضافة اتفاقية</h3><p class="note" style="margin:0">لشخص اتفقت معه على مبلغ يُدفع على دفعات، مثل الكهربائي أو أسطة القالب. تُسجَّل الاتفاقية دون أي دفعة، وتُحسب الدفعات لاحقاً عند الصرف له.</p>
+   <div class="fld" style="box-shadow:none;background:var(--soft);margin:0"><div class="bx"><label for="cwa-n">اسم الشخص</label><input id="cwa-n" placeholder="مثلاً: الكهربائي أبو علي" autocomplete="off"></div></div>
+   <div class="fld" style="box-shadow:none;background:var(--soft);margin:0"><div class="bx"><label for="cwa-a">المبلغ المتفق عليه</label><input id="cwa-a" class="num" inputmode="numeric" placeholder="0" oninput="const n=parseAmt(this.value);this.value=n?fmt(n):''" style="text-align:right"></div></div>
+   <div class="cnh" style="margin:2px 0 0">صنف دفعاته <small>(مرة واحدة، لتبقى نسب الأصناف صحيحة)</small></div>
+   <div class="cats" id="cwa-c">${CATS.map(c=>`<button type="button" data-k="${c.k}" class="${c.k==='lab'?'on':''}" onclick="document.querySelectorAll('#cwa-c button').forEach(b=>b.classList.toggle('on',b===this))">${CN_IC[c.k]||''} ${c.n}</button>`).join('')}</div>
+   <button class="btn y" onclick="cwAddSave('${pid}')">✓ حفظ الاتفاقية</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
+function cwAddSave(pid){const n=cwN($('#cwa-n').value),a=parseAmt($('#cwa-a').value||'');if(!n)return toast('اكتب اسم الشخص');if(!(a>0))return toast('اكتب المبلغ المتفق عليه');
+  const p=P(pid);if(!p)return;const cb=document.querySelector('#cwa-c button.on'),c=cb?cb.dataset.k:'lab',old=cwRec(pid,n),had=cwNames(pid).includes(n);
+  p.cws=Object.assign({},p.cws||{},{[n]:{a,c:old&&old.c||c}});save();
+  const fin=()=>{closeSheet();toast('حُفظت الاتفاقية ✓');render()};
+  if(!had&&cwCands(pid,n).some(x=>x.m))return cwLink(pid,n,fin);fin()}
 {const _pj=VIEWS.project;VIEWS.project=id=>{let h=_pj(id);const p=P(id);if(!p||!/<div class="pj-tools">/.test(h))return h;
-  const L=cwRows(id);if(!L.length)return h;
-  const sec=`<div class="pj-sec"><h2>🤝 اتفاقيات الكادر</h2><span class="num">${L.length}</span></div><div class="cwl" style="margin-bottom:8px">${L.slice(0,3).map(r=>cwCard(id,r)).join('')}${L.length>3?`<button class="btn ghost" onclick="cwView('${id}')">عرض الكل (${L.length})</button>`:''}</div>`;
+  const L=cwRows(id),can=!cwAS();if(!L.length&&!can)return h;
+  const add=can?`<button class="btn ghost" onclick="cwAddSheet('${id}')">+ إضافة اتفاقية</button>`:'';
+  const sec=L.length?`<div class="pj-sec"><h2>🤝 اتفاقيات الكادر</h2><span class="num">${L.length}</span></div><div class="cwl" style="margin-bottom:8px">${L.slice(0,3).map(r=>cwCard(id,r)).join('')}${L.length>3?`<button class="btn ghost" onclick="cwView('${id}')">عرض الكل (${L.length})</button>`:''}${add}</div>`:`<div class="cwl" style="margin:8px 0">${add}</div>`;
   return h.replace(/(<div class="pj-tools">[\s\S]*?<\/div>)/,`$1${sec}`)}}
 
 /* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
