@@ -141,3 +141,5 @@
 .prel{display:block;margin:10px auto 0;font-size:13.5px}
 /* كتلة الأزرار العريضة في صفحة المشروع: رصيد سابق + إنهاء المشروع */
 .pj-tool.pj-row{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding:10px 16px;gap:12px}
+/* «المقبوض» بدون إطار مثل «المصروف» و«الأتعاب» (تعارض مع فئة .pin الخاصة بحقول الإدخال) */
+.pj-three b.pin{width:auto;border:0;border-radius:0;background:none;padding:0;font-size:15px;font-weight:800;margin-top:3px}
