@@ -83,7 +83,7 @@ function cwAddSave(pid){const n=cwN($('#cwa-n').value),a=parseAmt($('#cwa-a').va
 
 /* في الكشوف: قسم «حساب اتفاقيات الكادر» بعد تفاصيل المصروفات (المدفوع حتى تاريخ آخر مصروف في الكشف) */
 function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';const anyA=L.some(r=>r.agr);
-  return `<div class="keep"><div class="st-h3">حساب اتفاقيات الكادر</div><table class="t"><thead><tr><th>الشخص</th>${anyA?'<th class="n">المتفق عليه</th>':''}<th class="n">عدد الدفعات</th><th class="n">المدفوع حتى الآن (${OS()})</th>${anyA?'<th class="n">المتبقي</th>':''}</tr></thead><tbody>
+  return `<div class="keep"><div class="st-h3">حساب اتفاقيات الكادر</div><p class="note" style="margin:0 0 6px">هذا ملخص فقط. الدفعات مسجلة ضمن المصروفات اللي فوق، ولا يُضاف عليها شي.</p><table class="t"><thead><tr><th>الشخص</th>${anyA?'<th class="n">المتفق عليه</th>':''}<th class="n">عدد الدفعات</th><th class="n">المدفوع حتى الآن (${OS()})</th>${anyA?'<th class="n">المتبقي</th>':''}</tr></thead><tbody>
    ${L.map(r=>`<tr><td><b>${esc(r.n)}</b></td>${anyA?`<td class="n">${r.agr?fmt(r.agr):'—'}</td>`:''}<td class="n">${r.cnt}</td><td class="n r"><b>${fmt(r.paid)}</b></td>${anyA?`<td class="n ${r.left<0?'r':''}">${r.agr?(r.left<0?'تجاوز '+fmt(-r.left):fmt(r.left)):'—'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
 {const _sd=stDet;stDet=function(outs,title){const h=_sd(outs,title);if(!outs||!outs.length)return h;const pid=outs[0].pid;if(!P(pid))return h;
   const upTo=outs.reduce((m,e)=>e.date>m?e.date:m,'');return h+stCw(pid,upTo)}}
