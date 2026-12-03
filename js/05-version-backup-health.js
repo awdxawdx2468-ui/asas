@@ -1,6 +1,6 @@
 'use strict';
 /* ===== الإصدار ===== */
-var APP_V='1.9.33',APP_T='2026-12-02 22:00';
+var APP_V='1.9.34',APP_T='2026-12-03 15:00';
 function verDate(){const d=new Date(APP_T.replace(' ','T'));let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
 var APP_NEWS_1917='عند استلام مبلغ: إذا سلّم المبلغ شخص غير الزبون، اضغط «سلّم المبلغ شخص آخر غير الزبون؟» واكتب اسمه|يظهر اسمه في الوصل ورسالة الواتساب والكشوف: «بالنيابة عن الزبون»';
 var APP_NEWS_1932='إضافة صورة الوصل: يمكن تصويره الآن، أو اختياره من الصور المحفوظة|إضافة اتفاقية مع الكادر مباشرة من صفحة المشروع، بدون إدخال مبلغ|صفحة الترحيب: مشكلة جديدة «كم دفعتَ للكهربائي حتى الآن؟»';
@@ -325,9 +325,8 @@ VIEWS.health=()=>{if(!IS_ADMIN)return VIEWS.home();if(!HL.d){hlLoad();return `<h
    <div class="sec"><h2>💾 النسخ الاحتياطي</h2></div>
    ${bkPanel(true)}
    <p class="note" style="margin:0">احفظ ملف المفتاح والنسخة الكاملة في مكان آمن خارج الهاتف (مثل Google Drive أو بريدك). النسخ الخارجية: GitHub ← Actions ← Nightly offsite backup.</p>
-   <div class="sec"><h2>🐞 أخطاء التطبيق (آخر 7 أيام)</h2></div>
-   ${d.errors_7d?`<div class="list">${d.errors.map(x=>`<div class="li"><div class="mid"><div class="t" style="font-size:13.5px;white-space:normal">${esc(x.msg)}</div><div class="s"><span class="num">${bkWhen(x.at)}</span> · ${esc(x.src||'')} · إصدار <span class="num">${esc(x.ver||'')}</span></div></div></div>`).join('')}</div>${d.errors_7d>10?'<p class="note">يظهر آخر 10 من <span class="num">'+d.errors_7d+'</span></p>':''}`:'<div class="card hok">لا توجد أخطاء ✅</div>'}
-   <button class="btn ghost" onclick="HL.d=null;render()">↻ تحديث</button>
+   ${typeof errPanel==='function'?errPanel(d):''}
+   <button class="btn ghost" onclick="HL.d=null;ERRS.items=null;render()">↻ تحديث</button>
   </div>`};
 async function offKey(){const{data,error}=await SB.rpc('asas_admin_offsite_key');if(error||!data)return toast('تعذّر تحميل المفتاح');
   const txt=`مفتاح فك تشفير النسخة الخارجية لنظام أسس\n================================\n${data}\n\nأين النسخ؟ github.com/awdxawdx2468-ui/asas ← Actions ← Nightly offsite backup ← Artifacts\nفك التشفير (على كمبيوتر):\nopenssl enc -d -aes-256-cbc -pbkdf2 -pass pass:"المفتاح" -in asas-backup-XXXX.json.gz.enc | gunzip > asas-backup.json\n\nلا تشارك هذا الملف مع أحد.\n`;
