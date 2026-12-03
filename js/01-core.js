@@ -7,8 +7,8 @@
     return p.then(r=>{if(r&&r.status>=500&&typeof logErr==='function')logErr('فشل طلب ('+r.status+'): '+path,'request');return r},
       e=>{if(navigator.onLine!==false&&!(e&&e.name==='AbortError')&&typeof logErr==='function')logErr('تعذّر الاتصال بالخادم: '+path,'request');throw e})}})();
 /* ============ ثوابت المنصة (لا يغيّرها المهندس) ============ */
-const PLANS=[['فرد','مهندس واحد · 5 مشاريع نشطة',15,75,100],['فريق','مهندس واحد + 3 مساعدين · 20 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · مشاريع غير محدودة',50,250,450]];
-const PROJ_LIM={'فرد':5,'فريق':20,'مكتب':0};
+const PLANS=[['فرد','مهندس واحد بلا مساعدين · 5 مشاريع نشطة',15,75,100],['فريق','مهندس واحد + 3 مساعدين · 15 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · غير محدودة',50,250,450]];
+const PROJ_LIM={'فرد':5,'فريق':15,'مكتب':0};
 const curPlan=()=>S.sub&&S.sub.paid&&PROJ_LIM[S.sub.plan]!==undefined?S.sub.plan:'فريق';
 const activeProjects=()=>live(S.projects).filter(p=>!p.done);
 function projFull(){if(MODE!=='cloud'||IS_ADMIN)return false;const l=PROJ_LIM[curPlan()];return !!l&&activeProjects().length>=l}
