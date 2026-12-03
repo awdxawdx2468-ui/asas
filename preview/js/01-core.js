@@ -1,7 +1,14 @@
 'use strict';
+/* ===== مراقبة فشل الطلبات (1.9.34): تُسجَّل رسالة الفشل ومسار الطلب فقط، بلا أي بيانات ===== */
+(function(){const F=window.fetch;if(!F||window.__asasFetchWrap)return;window.__asasFetchWrap=1;
+  window.fetch=function(i,o){const u=typeof i==='string'?i:((i&&i.url)||'');const p=F.apply(this,arguments);
+    if(u.indexOf('.supabase.co/')<0||u.indexOf('asas_log_error')>=0)return p;
+    const path=u.replace(/^https?:\/\/[^\/]+/,'').split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,'…');
+    return p.then(r=>{if(r&&r.status>=500&&typeof logErr==='function')logErr('فشل طلب ('+r.status+'): '+path,'request');return r},
+      e=>{if(navigator.onLine!==false&&!(e&&e.name==='AbortError')&&typeof logErr==='function')logErr('تعذّر الاتصال بالخادم: '+path,'request');throw e})}})();
 /* ============ ثوابت المنصة (لا يغيّرها المهندس) ============ */
-const PLANS=[['فرد','مهندس واحد · 5 مشاريع نشطة',15,75,100],['فريق','مهندس واحد + 3 مساعدين · 20 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · مشاريع غير محدودة',50,250,450]];
-const PROJ_LIM={'فرد':5,'فريق':20,'مكتب':0};
+const PLANS=[['فرد','مهندس واحد · 5 مشاريع نشطة',15,75,100],['فريق','مهندس واحد + 3 مساعدين · 15 مشروعاً نشطاً',30,150,250],['مكتب','5 مهندسين + 10 مساعدين · مشاريع غير محدودة',50,250,450]];
+const PROJ_LIM={'فرد':5,'فريق':15,'مكتب':0};
 const curPlan=()=>S.sub&&S.sub.paid&&PROJ_LIM[S.sub.plan]!==undefined?S.sub.plan:'فريق';
 const activeProjects=()=>live(S.projects).filter(p=>!p.done);
 function projFull(){if(MODE!=='cloud'||IS_ADMIN)return false;const l=PROJ_LIM[curPlan()];return !!l&&activeProjects().length>=l}

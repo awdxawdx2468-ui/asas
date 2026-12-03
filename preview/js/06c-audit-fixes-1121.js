@@ -1,6 +1,6 @@
 'use strict';
 /* ===== بعد الفحص (2026-11-21): حدود الباقة، طلب التجديد بالباقة، أيام الراكد، بطاقة المكتب بتبويبات ===== */
-const LIM={'فرد':{u:1,p:5},'فريق':{u:4,p:20},'مكتب':{u:15,p:0}};
+const LIM={'فرد':{u:1,p:5},'فريق':{u:4,p:15},'مكتب':{u:15,p:0}};
 function usage(o){const paid=o.paid_until&&o.paid_until>=o.trial_until;const pl=paid&&LIM[o.plan]?o.plan:'فريق';const L=LIM[pl];
   const u=L.u+(pl==='مكتب'?(o.extra_eng||0):0),pr=o.active_projects!=null?o.active_projects:(o.projects||0);
   return {pl,trial:!paid,u,used:o.members||0,p:L.p,pr}}
