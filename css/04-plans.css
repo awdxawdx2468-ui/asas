@@ -13,7 +13,7 @@
 .pv-t{display:block;font-size:13px;color:var(--mut);font-weight:700;margin-top:1px}
 .pv-tag{white-space:nowrap;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--cream);color:#7a5800}
 .pv-tag.cur{background:var(--greenbg);color:var(--green)}
-.pv-rd{flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);margin-top:3px;display:grid;place-items:center}
+.pv-rd{flex:0 0 auto;width:19px;height:19px;border-radius:50%;border:2px solid var(--line);margin-top:3px;display:grid;place-items:center}
 .pv-card.on .pv-rd{border-color:var(--yeld);background:var(--yel)}
 .pv-card.on .pv-rd::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
 .pv-p{margin:10px 0 0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -130,7 +130,7 @@
 .rp-ph{border:1px solid #D8DFEA;border-radius:8px;padding:8px;margin:0 0 10px;break-inside:avoid;text-align:center}
 .rp-ph img{display:block;margin:6px auto 0;width:100%;height:88mm;object-fit:contain;border-radius:4px}
 .rp-c{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-start;font-size:11px;color:#3b4a63;text-align:right}
-.rp-n{display:inline-block;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#14294A;color:#fff;text-align:center;font-size:12px}
+.rp-n{display:inline-block;min-width:19px;height:19px;line-height:22px;border-radius:11px;background:#14294A;color:#fff;text-align:center;font-size:12px}
 #rp-lb{position:fixed;inset:0;z-index:2147483600;background:rgba(8,16,32,.82);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl}
 #rp-lb .rp-bx{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#14294A}
 #rp-lb .rp-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #E3E8F0}
@@ -278,3 +278,16 @@
 .cnw.ed>button.on::after{content:none}
 .cnx{width:38px;height:38px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
 .cnx.d{color:var(--red);font-weight:800}.cnx.e{color:var(--navy)}
+
+/* 1.9.37 زر الدعم الفني: زر أخضر أسفل أيقونة الإشعارات */
+.spcol{display:flex;flex-direction:column;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
+.spcol .bellcol{margin-inline-start:0}
+.spt{display:flex;flex-direction:column;align-items:center;gap:1px;flex:none;padding:6px 12px 5px;border-radius:14px;background:#1FA855;color:#fff;text-decoration:none;position:relative;z-index:2;line-height:1.35;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.spt:not(.spcol .spt){margin-inline-start:auto}
+.spt b{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800}
+.spt b svg{width:15px;height:15px}
+.spt small{font-size:10.5px;font-weight:600;opacity:.92}
+.spt:active{background:#188a46}
+.brand>div:not(.logo):not(.spcol),.hdr>div:first-child{min-width:0}
+.brand h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:19px}
+.brand p{line-height:1.5}
