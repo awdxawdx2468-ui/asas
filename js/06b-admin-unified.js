@@ -45,7 +45,7 @@ function callList(){return realOrgs().filter(isCall).sort((a,b)=>(!!b.renew-!!a.
 const waTo=(o,t)=>`https://wa.me/${waNum(o.phone)}?text=${encodeURIComponent(t)}`;
 function dlText(name,txt,type){const b=new Blob([txt],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function copyTxt(t,ok){const done=()=>toast(ok||'تم النسخ ✓');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(done).catch(()=>{const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){toast('حدّد النص وانسخه')}x.remove()})}
-const numIn=v=>+(String(v||'').replace(/[^\d]/g,''))||0;
+const numIn=v=>+(AR2EN(v).replace(/[^\d]/g,''))||0;
 
 /* --- قوالب الرسائل --- */
 const TPL_N={soon:'قرب انتهاء الاشتراك',end:'اشتراك منتهٍ',dorm:'مكتب راكد (ما يستخدم الحساب)',done:'تأكيد التفعيل'};

@@ -39,7 +39,8 @@ function dpkPut(id,v){const i=$('#'+id);if(!i)return;const w=i.closest('.dpk'),s
   const ys=s[s.length-1];if(![...ys.options].some(o=>+o.value===p[0]))ys.insertAdjacentHTML('afterbegin',`<option value="${p[0]}">${p[0]}</option>`);
   ys.value=p[0];s[s.length-2].value=p[1];if(w.dataset.mode!=='m')s[0].value=p[2];dpkSet(ys)}
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
-const parseAmt=s=>+String(s||'').replace(/[^\d.]/g,'')||0;
+const AR2EN=s=>String(s==null?'':s).replace(/[٠-٩۰-۹٬٫]/g,c=>{const i='٠١٢٣٤٥٦٧٨٩'.indexOf(c);if(i>-1)return i;const j='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);if(j>-1)return j;return c==='٬'?',':'.'});
+const parseAmt=s=>+AR2EN(s).replace(/[^\d.]/g,'')||0;
 
 /* تفقيط المبالغ بالعربية */
 const ONES=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
