@@ -1,6 +1,6 @@
 'use strict';
 /* ===== الإصدار ===== */
-var APP_V='1.9.38',APP_T='2026-12-05 21:00';
+var APP_V='1.9.39',APP_T='2026-12-06 00:50';
 function verDate(){const d=new Date(APP_T.replace(' ','T'));let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
 var APP_NEWS_1917='عند استلام مبلغ: إذا سلّم المبلغ شخص غير الزبون، اضغط «سلّم المبلغ شخص آخر غير الزبون؟» واكتب اسمه|يظهر اسمه في الوصل ورسالة الواتساب والكشوف: «بالنيابة عن الزبون»';
 var APP_NEWS_1932='إضافة صورة الوصل: يمكن تصويره الآن، أو اختياره من الصور المحفوظة|إضافة اتفاقية مع الكادر مباشرة من صفحة المشروع، بدون إدخال مبلغ|صفحة الترحيب: مشكلة جديدة «كم دفعتَ للكهربائي حتى الآن؟»';
@@ -40,7 +40,9 @@ var APP_NEWS_1935='باقة «فريق» صارت 15 مشروعاً نشطاً،
 var APP_NEWS_1936='الاتفاقيات مع الكادر: صار بالإمكان تعديل الاسم والمبلغ والتفاصيل وحذف الاتفاق، وتعديل أو حذف أي دفعة بالضغط عليها|أي رقم يُكتب بالأرقام العربية (٠-٩) في أي حقل يتحول تلقائياً إلى الأرقام الإنجليزية ويعمل';
 var APP_NEWS_1937='زر «الدعم الفني» بأعلى الشاشات الرئيسية بصف اسم المكتب ويفتح واتساب برسالة جاهزة تتضمن اسم المكتب|بند «الدعم الفني» أيضاً في قائمة «المزيد»';
 var APP_NEWS_1938='صار بالإمكان إضافة أكثر من صورة للوصل الواحد، بالتصوير أو من الصور المحفوظة، مع حذف أي صورة منها|تظهر كل الصور عند الضغط على «🧾 عرض» في الكشف وفي ملحق الصور ورابط الزبون';
+var APP_NEWS_1939='إصلاح: لم تعد صور الوصولات في الكشف تسجّل أخطاءً وهمية في سجل «الأخطاء» لدى الإدارة';
 var APP_LOG=[
+ {v:'1.9.39',d:'2026-12-06',n:APP_NEWS_1939.split('|')},
  {v:'1.9.38',d:'2026-12-05',n:APP_NEWS_1938.split('|')},
  {v:'1.9.37',d:'2026-12-04',n:APP_NEWS_1937.split('|')},
  {v:'1.9.36',d:'2026-12-04',n:APP_NEWS_1936.split('|')},
@@ -296,7 +298,7 @@ function renewReq(){if(MODE==='cloud'&&CAN.admin)SB.rpc('asas_renew_request',{p_
 /* ===== سجل أخطاء التطبيق (يظهر للمدير في صحة النظام) ===== */
 var ERRN=0;
 function logErr(msg,src){if(MODE!=='cloud'||!ME||ERRN>=10)return;ERRN++;try{SB.rpc('asas_log_error',{p_msg:String(msg||'').slice(0,500),p_src:String(src||'').slice(0,300),p_ver:APP_V,p_ua:navigator.userAgent.slice(0,200),p_org:ME.org}).then(()=>{},()=>{})}catch(e){}}
-addEventListener('error',e=>{const er=e.error;let m=e.message||'';if(er&&er.stack)m=(er.message||m)+' | '+String(er.stack).split('\n').slice(0,4).join(' « ');else if(m==='Script error.'||!m){const t=e.target;m=(t&&t!==window&&(t.src||t.href))?'تعذّر تحميل ملف: '+(t.src||t.href):'Script error (ملف خارجي) · الشاشة: '+(V&&V.v||'')+(document.querySelector('.sheet h3')?' · '+document.querySelector('.sheet h3').textContent.slice(0,40):'')}logErr(m,(e.filename||'').split('/').pop()+':'+e.lineno+':'+(e.colno||0))},true);
+addEventListener('error',e=>{if(e.target&&e.target!==window&&String(e.target.src||'').startsWith('sb:'))return;const er=e.error;let m=e.message||'';if(er&&er.stack)m=(er.message||m)+' | '+String(er.stack).split('\n').slice(0,4).join(' « ');else if(m==='Script error.'||!m){const t=e.target;m=(t&&t!==window&&(t.src||t.href))?'تعذّر تحميل ملف: '+(t.src||t.href):'Script error (ملف خارجي) · الشاشة: '+(V&&V.v||'')+(document.querySelector('.sheet h3')?' · '+document.querySelector('.sheet h3').textContent.slice(0,40):'')}logErr(m,(e.filename||'').split('/').pop()+':'+e.lineno+':'+(e.colno||0))},true);
 addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('Promise: '+(r&&(r.message||r))+(r&&r.stack?' | '+String(r.stack).split('\n').slice(0,4).join(' « '):''),'promise · '+(V&&V.v||''))});
 
 /* ===== تذكير المكاتب قبل انتهاء الاشتراك (واتساب) ===== */
