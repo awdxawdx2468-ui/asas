@@ -17,7 +17,7 @@ function stiName(p){return ((DOCMETA.title||'كشف حساب')+' '+p.name).repla
 function stiPrep(){const m=DOCMETA;if(!m||!m.pid||REQ)return null;const p=P(m.pid);if(!p)return null;
   if(STPRE&&STPRE.ref===m.ref)return STPRE;
   const o={ref:m.ref,pid:m.pid,done:false,files:null,imgs:null};
-  o.p=pagesToImgs(stiName(p)).then(imgs=>{const files=imgs.map(x=>x.f).filter(Boolean);if(files.length===imgs.length&&navigator.canShare&&navigator.canShare({files})){o.imgs=imgs;o.files=files}o.done=true;return o},()=>{o.done=true;return o});
+  o.p=Promise.resolve().then(()=>typeof rpResolve==='function'?rpResolve():0).catch(()=>{}).then(()=>pagesToImgs(stiName(p))).then(imgs=>{const files=imgs.map(x=>x.f).filter(Boolean);if(files.length===imgs.length&&navigator.canShare&&navigator.canShare({files})){o.imgs=imgs;o.files=files}o.done=true;return o},()=>{o.done=true;return o});
   STPRE=o;return o}
 {const _do=docOpen;docOpen=function(){const r=_do.apply(this,arguments);try{if(navigator.share&&navigator.canShare&&window.File)setTimeout(()=>{try{stiPrep()}catch(e){}},700)}catch(e){}return r}}
 {const _old=stSend;stSend=async function(pid){
@@ -27,7 +27,13 @@ function stiPrep(){const m=DOCMETA;if(!m||!m.pid||REQ)return null;const p=P(m.pi
   if(!o.done)toast('جارٍ تجهيز صورة الكشف…');
   o=await o.p;
   if(!o.files){return _old.apply(this,arguments)}
-  const cap=stiCap(p);const d={files:o.files,text:cap};const ok=navigator.canShare(d);
+  let cap=stiCap(p);
+  /* 1.9.39: إذا في الكشف صور وصولات، يُضاف رابط مشاهدتها لنص الرسالة (الصورة وحدها لا يمكن الضغط عليها) */
+  if(document.querySelector('#paper .rp-m')){let url=o.url||'';
+    if(!url&&MODE==='cloud'&&ME&&ME.org&&SB){try{await rpResolve();rpSB();const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:(DOCMETA.title||'كشف حساب')+' · '+p.name,p_html:$('#paper').innerHTML});if(r.error)throw r.error;url=APP_URL+'?s='+r.data;o.url=url}catch(e){logErr&&logErr('share',e)}}
+    if(!url)return _old.apply(this,arguments);
+    cap+='\n\n🧾 لمشاهدة صور الوصولات اضغط على الرابط ثم «🧾 عرض» بجانب أي بند:\n'+url}
+  const d={files:o.files,text:cap};const ok=navigator.canShare(d);
   if(n){try{navigator.clipboard.writeText('+'+n).then(()=>toast('تم نسخ رقم الزبون'),()=>{})}catch(e){}}else toast('لا يوجد رقم للزبون');
   try{await navigator.share(ok?d:{files:o.files});if(!ok){try{navigator.clipboard&&navigator.clipboard.writeText(cap)}catch(_){}}}
   catch(err){if(err&&err.name==='AbortError')return;
