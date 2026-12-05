@@ -42,7 +42,7 @@ function fdWelcome(){if(!S||!S.fd||!S.fd.no||!S.sub||!S.sub.until||S.sub.paid)re
 {const _isF=instSheet;instSheet=async function(fresh,tab){if(fresh&&MODE==='cloud'&&S&&!S.fd)try{await fdLoad()}catch(e){}return _isF(fresh,tab)}}
 {const _ih=instHtml;instHtml=function(){let h=_ih.apply(this,arguments);if(MODE==='cloud'&&ME&&ME.role!=='owner')h=h.replace('🎉 أهلاً بك! تجربتك المجانية بدأت','🎉 أهلاً بك في فريق العمل');return h}}
 /* صورة الوصل في ملحق PDF: تحافظ على نسبتها (html2canvas لا يدعم object-fit فكانت تتمطط) */
-{const st=document.createElement('style');st.textContent='.rp-ph img{width:auto!important;max-width:100%;height:80mm}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.rp-ph img{width:auto!important;max-width:46%;height:80mm}';document.head.appendChild(st)}
 
 /* ===== 1.9.19 إرسال الوصل للزبون صورةً بالواتساب (2026-11-24) =====
    زر «💬 إرسال الوصل للزبون بالواتساب» يرسل صورة الوصل نفسه (نسخة الزبون من ورقة الطباعة: شعار الشركة، الختم، التواقيع، رمز التحقق)
