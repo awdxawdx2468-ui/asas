@@ -283,7 +283,7 @@ function rpItems(){return RP.list.slice().sort((a,b)=>RP.map[a.id]-RP.map[b.id])
   return L.map((a,j)=>`<div class="rp-ph${j?' rp-more':''}" data-n="${n}"><img src="${a}" alt="صورة الوصل ${n}"><div class="rp-d"><div class="rp-c"><b class="rp-n num">${n}</b><span class="rp-t">صرف رقم <span class="num">${n}</span> من الصرفيات</span>${L.length>1?`<span class="rp-k">صورة <span class="num">${j+1}</span> من <span class="num">${L.length}</span></span>`:''}</div><div class="rp-kvs">${det}</div></div></div>`).join('')}).join('')}
 function rpAnnex(){if(!RP.list.length)return '';
   if(!STM.pa)return `<div class="rp-store" style="display:none">${rpItems()}</div>`;
-  return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.reduce((n,e)=>n+attsOf(e).length,0)}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
+  return `<div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.reduce((n,e)=>n+attsOf(e).length,0)}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
 function rpReset(){RP.list=[];RP.map={}}
 let RP_LAST=null;
 for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=window[n];window[n]=function(){RP.on=true;rpReset();if(n!=='payReqSend')RP_LAST={f:window[n],a:[].slice.call(arguments)};try{return f.apply(this,arguments)}finally{RP.on=false}}}
