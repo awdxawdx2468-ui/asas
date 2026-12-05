@@ -100,7 +100,7 @@ const _homePV=VIEWS.home;VIEWS.home=a=>{let h=_homePV(a);if(!pvSolo())return h;
    الطلب يُحفظ داخل الحركة نفسها: e.rq={t:'e'|'d',u,by,ts,nw,why,st:''|'ok'|'no',dt,db,nr}
    تعديل الموظف المباشر يُعلَّم في السجل: log[i].u = رقم الموظف، و ts. الحذف: del.u و del.ts */
 const AB_H=864e5;
-const AB_FN=Object.assign({},FIELDN,{mat:'المادة',qty:'الكمية',unit:'الوحدة',note:'الملاحظة',att:'صورة الوصل'});
+const AB_FN=Object.assign({},FIELDN,{mat:'المادة',qty:'الكمية',unit:'الوحدة',note:'الملاحظة',atts:'صور الوصل'});
 function STF(){if(DEMO_AS){const t=TEAM().find(x=>x.uid===DEMO_AS.uid)||{};return{uid:DEMO_AS.uid,name:DEMO_AS.name,eng:/مهندس/.test(t.job||'')}}
   if(MODE==='cloud'&&ME&&ME.role!=='owner')return{uid:ME.uid,name:ME.name,eng:!!ME.eng};return null}
 function abOwner(){if(MODE==='cloud'){const m=MEMBERS.find(x=>x.role==='owner');return m?m.name:(ME&&ME.role==='owner'?ME.name:'')}return (FULL||S).me}
@@ -115,8 +115,8 @@ const abPend=e=>e&&e.rq&&!e.rq.st;
 const ab2=n=>String(n).padStart(2,'0');
 function abDT(ts){const d=new Date(ts);if(isNaN(d))return '';return ab2(d.getDate())+'/'+ab2(d.getMonth()+1)+'/'+d.getFullYear()+' '+ab2(d.getHours())+':'+ab2(d.getMinutes())}
 function abD(s){const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+'/'+m[2]+'/'+m[1]:String(s||'')}
-function abV(k,v){if(k==='amt')return fmt(v);if(k==='cat')return CATN[v]||'—';if(k==='pid')return v==='office'?'المكتب':((P(v)||{}).name||'—');if(k==='kind')return v==='in'?'مقبوض':'مصروف';if(k==='date')return abD(v);if(k==='att')return v?'📎 صورة':'بلا صورة';return (v===undefined||v===null||v==='')?'—':String(v)}
-function abDiff(old,nw){const out=[];for(const k of Object.keys(AB_FN)){if(!(k in nw))continue;const a=old[k]??'',b=nw[k]??'';if(String(a)!==String(b))out.push({k,n:AB_FN[k],a:abV(k,a),b:abV(k,b)})}return out}
+function abV(k,v){if(k==='amt')return fmt(v);if(k==='cat')return CATN[v]||'—';if(k==='pid')return v==='office'?'المكتب':((P(v)||{}).name||'—');if(k==='kind')return v==='in'?'مقبوض':'مصروف';if(k==='date')return abD(v);if(k==='atts')return v.length?'📎 '+v.length+(v.length>1?' صور':' صورة'):'بلا صورة';return (v===undefined||v===null||v==='')?'—':String(v)}
+function abDiff(old,nw){const out=[];for(const k of Object.keys(AB_FN)){if(!(k in nw))continue;const a=k==='atts'?attsOf(old):(old[k]??''),b=k==='atts'?attsOf(nw):(nw[k]??'');if(String(a)!==String(b))out.push({k,n:AB_FN[k],a:abV(k,a),b:abV(k,b)})}return out}
 function abDiffHtml(L){return `<div class="ab-df">${L.map(x=>`<div><span>${esc(x.n)}</span><s class="num">${esc(x.a)}</s><i>←</i><b class="num">${esc(x.b)}</b></div>`).join('')}</div>`}
 function abLogDiff(ch){return String(ch||'').split(' · ').map(p=>{const m=p.match(/^([^:]+):\s*(.*?)\s*←\s*(.*)$/);return m?{n:m[1],a:m[2],b:m[3]}:{n:'',a:'',b:p}})}
 function abWhere(e){const p=P(e.pid),c=p&&C(p.cid);return e.pid==='office'?'🏢 المكتب':(p?esc(cName(c||{}))+' · '+esc(p.name):'—')}
@@ -259,7 +259,7 @@ function bellDone(){try{localStorage.setItem(AB_SK(),String(Date.now()))}catch(e
    بالشاشة وبرابط الكشف المرسل للزبون: الضغط على 📎 يفتح الصورة. بالطباعة: الرقم يدل على صفحة الصور. */
 STM.ph=true;STM.pa=false;
 const RP={on:false,list:[],map:{}};
-function rpNo(e){if(!RP.on||!STM.ph||!e||!e.att)return 0;if(RP.map[e.id])return RP.map[e.id];RP.list.push(e);return RP.map[e.id]=RP.list.length}
+function rpNo(e){if(!RP.on||!STM.ph||!e||!attsOf(e).length)return 0;if(RP.map[e.id])return RP.map[e.id];RP.list.push(e);return RP.map[e.id]=RP.list.length}
 function rpMark(a,b){if(!a)return '<span class="rp-no">—</span>';const r=b&&b!==a;return `<a class="rp-m" data-a="${a}" data-b="${b||a}">🧾 عرض <span class="num">${r?a+'–'+b:a}</span></a>`}
 const RP_LEG='<div class="rp-leg"><b>صورة الوصل</b>: اضغط على «🧾 عرض» لمشاهدة صورة الوصل.</div>';
 stOuts=function(outs,dense){let cum=0;const ns=outs.map(rpNo),ph=ns.some(Boolean);
@@ -277,10 +277,11 @@ stSum=function(outs){const g={};for(const e of outs){const k=e.cat+'|'+(e.catx||
   return `<table class="t"><thead><tr><th>البند</th><th>المادة / العمل</th><th class="n">عدد الوصولات</th><th>الكمية</th><th>الفترة</th><th class="n">المبلغ (${OS()})</th><th class="n">النسبة</th>${ph?'<th class="rp-th">صورة الوصل</th>':''}</tr></thead><tbody>
   ${rows.map(r=>`<tr><td><span class="cat">${r.catx||CATN[r.cat]||''}</span></td><td><b>${esc(r.name)}</b></td><td class="n">${r.n}</td><td>${r.qty?'<span class="num">'+(+r.qty).toLocaleString('en-US')+'</span> '+esc(r.unit):'—'}</td><td class="mut" style="white-space:nowrap">${r.from===r.to?'<span class="num">'+r.from+'</span>':'<span class="num">'+r.from+'</span> إلى <span class="num">'+r.to+'</span>'}</td><td class="n r"><b>${fmt(r.amt)}</b></td><td class="n mut">${t?Math.round(r.amt/t*100):0}%</td>${ph?'<td class="rp-td">'+rpMark(r.pa,r.pb)+'</td>':''}</tr>`).join('')||'<tr><td colspan="7" class="mut">لا توجد مصروفات</td></tr>'}
   <tr class="tot"><td colspan="2">مجموع المصروفات</td><td class="n">${outs.length}</td><td></td><td></td><td class="n">${fmt(t)}</td><td class="n">100%</td>${ph?'<td></td>':''}</tr></tbody></table>${ph?RP_LEG:''}`};
-function rpItems(){return RP.list.map((e,i)=>`<div class="rp-ph" data-n="${i+1}"><div class="rp-c"><b class="rp-n num">${i+1}</b><span>${esc(e.det||'—')}</span><span class="num">${fmt(e.amt)} ${OS()}</span><span class="num">${e.date}</span>${e.docType&&e.docType!=='دون مستند'?`<span>${esc(e.docType)} <span class="num">${esc(e.docNo||'')}</span></span>`:''}</div><img src="${e.att}" alt="صورة الوصل ${i+1}"></div>`).join('')}
+function rpItems(){return RP.list.map((e,i)=>{const L=attsOf(e),meta=`<span>${esc(e.det||'—')}</span><span class="num">${fmt(e.amt)} ${OS()}</span><span class="num">${e.date}</span>${e.docType&&e.docType!=='دون مستند'?`<span>${esc(e.docType)} <span class="num">${esc(e.docNo||'')}</span></span>`:''}`;
+  return L.map((a,j)=>`<div class="rp-ph${j?' rp-more':''}" data-n="${i+1}"><div class="rp-c"><b class="rp-n num">${i+1}</b>${L.length>1?`<span class="rp-k">صورة <span class="num">${j+1}</span> من <span class="num">${L.length}</span></span>`:''}${meta}</div><img src="${a}" alt="صورة الوصل ${i+1}"></div>`).join('')}).join('')}
 function rpAnnex(){if(!RP.list.length)return '';
   if(!STM.pa)return `<div class="rp-store" style="display:none">${rpItems()}</div>`;
-  return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.length}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
+  return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.reduce((n,e)=>n+attsOf(e).length,0)}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
 function rpReset(){RP.list=[];RP.map={}}
 for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=window[n];window[n]=function(){RP.on=true;rpReset();try{return f.apply(this,arguments)}finally{RP.on=false}}}
 {const _dO=docOpen;docOpen=function(title,html,meta){if(RP.on&&RP.list.length)html+=rpAnnex();rpReset();RP.on=false;rpSB();return _dO.call(this,title,html,meta)}}
@@ -288,10 +289,10 @@ for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=wi
 
 /* فتح الصورة عند الضغط على 📎 (في التطبيق وبرابط الكشف) */
 let RPV={a:1,b:1,n:1};
-function rpImg(n){const ph=document.querySelector(`#paper .rp-ph[data-n="${n}"]`);return ph?{src:ph.querySelector('img').src,cap:ph.querySelector('.rp-c').innerHTML}:null}
+function rpImg(n){const L=[...document.querySelectorAll(`#paper .rp-ph[data-n="${n}"]`)];return L.length?{srcs:L.map(ph=>ph.querySelector('img').src),cap:L[0].querySelector('.rp-c').innerHTML}:null}
 function rpShow(){const x=rpImg(RPV.n);if(!x)return;let w=$('#rp-lb');if(!w){w=document.createElement('div');w.id='rp-lb';w.onclick=e=>{if(e.target===w)rpClose()};document.body.appendChild(w)}
   const many=RPV.b>RPV.a;w.innerHTML=`<div class="rp-bx"><div class="rp-top"><b>🧾 صورة الوصل ${many?'<span class="num">'+RPV.n+'</span> من <span class="num">'+RPV.a+'–'+RPV.b+'</span>':''}</b><button onclick="rpClose()" aria-label="إغلاق">✕</button></div>
-   <div class="rp-cap"><div class="rp-c">${x.cap}</div></div><img src="${x.src}" alt="صورة الوصل">
+   <div class="rp-cap"><div class="rp-c">${x.cap}</div></div><div class="rp-imgs">${x.srcs.map((u,k)=>`<img src="${u}" alt="صورة الوصل">`).join('')}</div>
    ${many?`<div class="rp-nav"><button ${RPV.n<=RPV.a?'disabled':''} onclick="RPV.n--;rpShow()">→ السابقة</button><button ${RPV.n>=RPV.b?'disabled':''} onclick="RPV.n++;rpShow()">التالية ←</button></div>`:''}</div>`}
 function rpClose(){const w=$('#rp-lb');if(w)w.remove()}
 document.addEventListener('click',ev=>{const m=ev.target.closest&&ev.target.closest('.rp-m');if(!m)return;ev.preventDefault();ev.stopPropagation();RPV={a:+m.dataset.a,b:+m.dataset.b,n:+m.dataset.a};rpShow()},true);

@@ -74,14 +74,14 @@ VIEWS.project=(id)=>{const p=P(id);if(!p)return VIEWS.home();const c=C(p.cid)||{
   </div>`};
 function entryRow(e){const p=P(e.pid);const c=p&&C(p.cid);
   return `<button class="li" onclick="go('entry',{id:'${e.id}'})"><div class="dot ${e.kind}">${e.kind==='in'?'↓':'↑'}</div>
-   <div class="mid"><div class="t">${esc(e.det||'—')} ${e.kind==='out'&&e.cat?`<span class="chip">${catLab(e)}</span>`:''}${e.att?' 📎':''}</div>
-   <div class="s"><span class="num">${e.date}</span> · ${esc(e.party||'')} ${e.docType&&e.docType!=='دون مستند'?'· '+esc(e.docType)+' '+esc(e.docNo||''):''}${V.v!=='project'&&c?' · '+esc(c.name):''}</div>${pendE(e)||(MODE==='cloud'&&String(e.att||'').startsWith('data:'))?`<div class="pl">${pendE(e)?'<span class="pend">⏳ بانتظار المزامنة</span>':''}${MODE==='cloud'&&String(e.att||'').startsWith('data:')?'<span class="pend ph">📷 الصورة بانتظار الرفع</span>':''}</div>`:''}</div>
+   <div class="mid"><div class="t">${esc(e.det||'—')} ${e.kind==='out'&&e.cat?`<span class="chip">${catLab(e)}</span>`:''}${attsOf(e).length?' 📎'+(attsOf(e).length>1?'<span class="num">'+attsOf(e).length+'</span>':''):''}</div>
+   <div class="s"><span class="num">${e.date}</span> · ${esc(e.party||'')} ${e.docType&&e.docType!=='دون مستند'?'· '+esc(e.docType)+' '+esc(e.docNo||''):''}${V.v!=='project'&&c?' · '+esc(c.name):''}</div>${pendE(e)||(MODE==='cloud'&&attPendAny(e))?`<div class="pl">${pendE(e)?'<span class="pend">⏳ بانتظار المزامنة</span>':''}${MODE==='cloud'&&attPendAny(e)?'<span class="pend ph">📷 الصور بانتظار الرفع</span>':''}</div>`:''}</div>
    <b class="a amt ${e.kind==='in'?'pos':'neg'}">${e.kind==='in'?'+':'−'}${fmt(e.amt)}</b></button>`}
 
 /* ---- قيد جديد / تعديل ---- */
 VIEWS.entry=(a={})=>{
   if(!F){const ex=a.id&&S.entries.find(e=>e.id===a.id);
-    F=ex?JSON.parse(JSON.stringify(ex)):{id:null,kind:a.kind||'out',pid:a.pid||(activeProjects()[0]||{}).id||'',amt:0,date:today(),det:'',cat:'',catSet:false,party:'',docType:'فاتورة',docNo:'',mat:'',qty:'',unit:'',src:'الصندوق',att:'',note:''};
+    F=ex?JSON.parse(JSON.stringify(ex)):{id:null,kind:a.kind||'out',pid:a.pid||(activeProjects()[0]||{}).id||'',amt:0,date:today(),det:'',cat:'',catSet:false,party:'',docType:'فاتورة',docNo:'',mat:'',qty:'',unit:'',src:'الصندوق',att:'',atts:[],note:''};
     if(ex)F.catSet=true}
   const isIn=F.kind==='in';const ps=live(S.projects).filter(p=>!p.done||p.id===F.pid);
   if(!ps.length)return `<header class="top short"><div class="hdr"><div><h1>إضافة مبلغ</h1></div><button class="back" onclick="go('home')">→</button></div></header><div class="wrap" style="margin-top:14px"><div class="card empty">أضف زبوناً ومشروعاً أولاً<br><br><button class="btn sm y" onclick="clientSheet()">+ زبون جديد</button></div></div>`;
@@ -104,8 +104,8 @@ VIEWS.entry=(a={})=>{
    <div class="fld"><div class="ic">💼</div><div class="bx"><label for="f-src">${isIn?'استُلم إلى':'دُفع من'}</label><select id="f-src"><option value="الصندوق" ${F.src==='الصندوق'?'selected':''}>القاصة</option><option ${F.src==='حساب المصرف'?'selected':''}>حساب المصرف</option></select></div><span class="mut">▾</span></div>
    ${isIn?`<div class="fld"><div class="ic">🙋</div><div class="bx"><label for="f-rcv">المستلم (من استلم المبلغ)</label><input id="f-rcv" value="${esc(F.rcv||S.me||'')}"></div></div>`:''}
    ${isIn?`<div class="fld"><div class="ic">🗒️</div><div class="bx"><label for="f-note">ملاحظات</label><input id="f-note" value="${esc(F.note||'')}" placeholder="اختياري"></div></div>`:''}
-   <label class="photo" onclick="attChoose('f-att')">${F.att?`<img ${String(F.att).startsWith('sb:')?'data-sb="'+esc(F.att.slice(3))+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" style="min-height:80px;background:var(--soft)"':'src="'+F.att+'"'} alt="صورة المستند">${MODE==='cloud'&&String(F.att).startsWith('data:')&&F.id?'<span class="pend ph">📷 الصورة محفوظة على جهازك وتُرفع فور عودة الاتصال</span>':''}تغيير الصورة`:'📷 صوّر الفاتورة (اختياري)'}</label>
-   <input id="f-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="attPick(this)"><input id="f-att-lib" type="file" accept="image/*" hidden onchange="attPick(this)">
+   ${attThumbs(F,'f')}<label class="photo" onclick="attChoose('f-att')">${attsOf(F).length?'➕ إضافة صورة أخرى':'📷 صوّر الفاتورة (اختياري)'}${MODE==='cloud'&&F.id&&attPendAny(F)?'<span class="pend ph">📷 الصور محفوظة على جهازك وتُرفع فور عودة الاتصال</span>':''}</label>
+   <input id="f-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="attPick(this)"><input id="f-att-lib" type="file" accept="image/*" multiple hidden onchange="attPick(this)">
    <button class="btn" id="ent-save" onclick="entrySave()"><span class="ck">✓</span> حفظ المبلغ</button>
    ${F.id&&F.kind==='in'?`<div class="row2"><button class="btn ghost" onclick="showReceipt('${F.id}')">🧾 وصل الاستلام</button><button class="btn wa" onclick="waReceipt('${F.id}')">💬 أرسله للزبون</button></div>`:''}
    ${F.id?`<button class="btn del" onclick="entryDel()">🗑️ حذف هذا المبلغ</button>
@@ -128,9 +128,18 @@ function paintCat(){const ch=$('#f-catchip');if(ch)ch.textContent=F.cat?CATN[F.c
 function setCat(k){F.cat=k;F.catSet=true;paintCat()}
 function setKind(k){readF();F.kind=k;render()}
 function setDate(back){const d=new Date();d.setDate(d.getDate()-back);dpkPut('f-date',today(d))}
-function attPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+/* ===== صور الوصل المتعددة (1.9.38): e.atts = كل الصور، و e.att = الأولى للتوافق مع البيانات القديمة ===== */
+function attsOf(e){if(!e)return [];if(Array.isArray(e.atts)&&e.atts.length)return e.atts.filter(Boolean);return e.att?[e.att]:[]}
+function attSet(o,a){a=(a||[]).filter(Boolean);o.atts=a;o.att=a[0]||''}
+function attPendAny(e){return attsOf(e).some(a=>String(a).startsWith('data:'))}
+function attRead(f){return new Promise(res=>{const r=new FileReader();r.onerror=()=>res(null);r.onload=()=>{const im=new Image();im.onerror=()=>res(null);im.onload=()=>{
   const sc=Math.min(1,1000/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);readF();F.att=cv.toDataURL('image/jpeg',.7);render()};im.src=r.result};r.readAsDataURL(f)}
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)})}
+function attThumbs(o,w){const L=attsOf(o);if(!L.length)return '';
+  return `<div class="phs">${L.map((a,i)=>`<div class="ph1"><img ${String(a).startsWith('sb:')?'data-sb="'+esc(String(a).slice(3))+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="':'src="'+a+'"'} alt="صورة الوصل ${i+1}"><span class="phn num">${i+1}</span><button type="button" class="phx" onclick="${w==='q'?'qAttDel':'attDel'}(${i})" aria-label="حذف الصورة">✕</button></div>`).join('')}</div>`}
+function attPick(inp){const fs=[...(inp.files||[])];if(!fs.length)return;readF();
+  Promise.all(fs.map(attRead)).then(r=>{attSet(F,attsOf(F).concat(r.filter(Boolean)));inp.value='';render()})}
+function attDel(i){readF();const L=attsOf(F).slice();L.splice(i,1);attSet(F,L);render()}
 const FIELDN={amt:'المبلغ',date:'التاريخ',det:'البيان',party:'من سلّم المبلغ / المدفوع له',pid:'المشروع',cat:'البند',docNo:'رقم المستند',docType:'نوع المستند',kind:'النوع'};
 function entrySave(){if(!F.quick)readF();if(F.id&&!canEditE(S.entries.find(e=>e.id===F.id)))return toast(LOCK_MSG);
   if(!F.amt)return toast('اكتب المبلغ');if(!okDate(F.date))return toast('اختر التاريخ');if(F.date>today())return toast('لا يمكن اختيار تاريخ بعد اليوم');if(!F.pid)return toast('اختر المشروع');

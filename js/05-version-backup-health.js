@@ -1,6 +1,6 @@
 'use strict';
 /* ===== الإصدار ===== */
-var APP_V='1.9.37',APP_T='2026-12-04 15:00';
+var APP_V='1.9.38',APP_T='2026-12-05 21:00';
 function verDate(){const d=new Date(APP_T.replace(' ','T'));let h=d.getHours();const ap=h>=12?'م':'ص';h=h%12||12;return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' · '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap}
 var APP_NEWS_1917='عند استلام مبلغ: إذا سلّم المبلغ شخص غير الزبون، اضغط «سلّم المبلغ شخص آخر غير الزبون؟» واكتب اسمه|يظهر اسمه في الوصل ورسالة الواتساب والكشوف: «بالنيابة عن الزبون»';
 var APP_NEWS_1932='إضافة صورة الوصل: يمكن تصويره الآن، أو اختياره من الصور المحفوظة|إضافة اتفاقية مع الكادر مباشرة من صفحة المشروع، بدون إدخال مبلغ|صفحة الترحيب: مشكلة جديدة «كم دفعتَ للكهربائي حتى الآن؟»';
@@ -39,7 +39,9 @@ var APP_NEWS_LATEST='رقم التواصل والواتساب للاستفسار
 var APP_NEWS_1935='باقة «فريق» صارت 15 مشروعاً نشطاً، وباقة «مكتب» بلا حد للمشاريع|في شاشة الاشتراك تظهر لكل باقة سطران واضحان: عدد الموظفين وعدد المشاريع';
 var APP_NEWS_1936='الاتفاقيات مع الكادر: صار بالإمكان تعديل الاسم والمبلغ والتفاصيل وحذف الاتفاق، وتعديل أو حذف أي دفعة بالضغط عليها|أي رقم يُكتب بالأرقام العربية (٠-٩) في أي حقل يتحول تلقائياً إلى الأرقام الإنجليزية ويعمل';
 var APP_NEWS_1937='زر «الدعم الفني» بأعلى الشاشات الرئيسية بصف اسم المكتب ويفتح واتساب برسالة جاهزة تتضمن اسم المكتب|بند «الدعم الفني» أيضاً في قائمة «المزيد»';
+var APP_NEWS_1938='صار بالإمكان إضافة أكثر من صورة للوصل الواحد، بالتصوير أو من الصور المحفوظة، مع حذف أي صورة منها|تظهر كل الصور عند الضغط على «🧾 عرض» في الكشف وفي ملحق الصور ورابط الزبون';
 var APP_LOG=[
+ {v:'1.9.38',d:'2026-12-05',n:APP_NEWS_1938.split('|')},
  {v:'1.9.37',d:'2026-12-04',n:APP_NEWS_1937.split('|')},
  {v:'1.9.36',d:'2026-12-04',n:APP_NEWS_1936.split('|')},
  {v:'1.9.35',d:'2026-12-03',n:APP_NEWS_1935.split('|')},
@@ -197,7 +199,7 @@ function bkStatus(){const L=BK.list||[];const auto=L.find(b=>b.kind==='auto');co
 /* ===== إدخال سريع خطوة بخطوة ===== */
 let Q=null;
 function qStart(kind,pid){const recentP=()=>{const es=live(S.entries).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));const e=es.find(e=>P(e.pid)&&!P(e.pid).done);return e?e.pid:(activeProjects()[0]||{}).id||''};
-  Q={kind,step:0,amt:0,pid:pid||recentP(),det:'',att:'',note:'',by:'',oth:false,src:'الصندوق',date:today(),fixP:!!pid};go('quick')}
+  Q={kind,step:0,amt:0,pid:pid||recentP(),det:'',att:'',atts:[],note:'',by:'',oth:false,src:'الصندوق',date:today(),fixP:!!pid};go('quick')}
 function qSteps(){return Q.kind==='out'?['amt','pid','det','note','att']:['amt','pid','src']}
 const QT={amt:'المبلغ',pid:'المشروع',det:'على ماذا صرفت؟',att:'صورة الوصل',note:'ملاحظة',src:'طريقة الاستلام'};
 function qRecentDets(){const seen=new Set(),out=[];for(const e of live(S.entries).filter(e=>e.kind==='out').sort((a,b)=>(b.ts||0)-(a.ts||0))){const d=(e.det||'').trim();if(d&&!seen.has(d)){seen.add(d);out.push(d)}if(out.length>=8)break}return out}
@@ -210,7 +212,7 @@ VIEWS.quick=()=>{if(!Q)return VIEWS.home();const st=qSteps(),k=st[Q.step],isIn=Q
      <div class="qdate"><span>التاريخ</span>${dpk('q-date',Q.date)}</div>`}
   else if(k==='pid'){body=pgGrid({ps:qProjects(),cur:Q.pid,office:!isIn&&!pvSolo(),all:!!Q.all,fn:'qPick',allFn:'qAll'})}
   else if(k==='det'){body=qDetBody()}
-  else if(k==='att'){body=`<label class="qcam" onclick="attChoose('q-att')">${Q.att?`<img src="${Q.att}" alt="">`:'📷<b>صوّر الوصل</b><span>اختياري</span>'}</label><input id="q-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="qAtt(this)"><input id="q-att-lib" type="file" accept="image/*" hidden onchange="qAtt(this)">`}
+  else if(k==='att'){body=`${attThumbs({atts:Q.atts,att:Q.att},'q')}<label class="qcam ${(Q.atts||[]).length?'qcam2':''}" onclick="attChoose('q-att')">${(Q.atts||[]).length?'➕<b>إضافة صورة أخرى</b>':'📷<b>صوّر الوصل</b><span>اختياري</span>'}</label><input id="q-att-cam" type="file" accept="image/*" capture="environment" hidden onchange="qAtt(this)"><input id="q-att-lib" type="file" accept="image/*" multiple hidden onchange="qAtt(this)">`}
   else if(k==='note'){body=`<textarea id="q-note" class="qin" rows="3" placeholder="اختياري: أي تفصيل تريد تتذكره">${esc(Q.note)}</textarea>`}
   else if(k==='src'){const cc=C((P(Q.pid)||{}).cid)||{};body=`<div class="qlist">${[['الصندوق','💵 نقداً'],['حساب المصرف','🏦 تحويل للمصرف']].map(([v,t])=>`<button class="qopt ${Q.src===v?'on':''}" onclick="Q.src='${v}';qNext()"><b>${t}</b></button>`).join('')}</div>`}
   const req=k==='amt'||k==='pid';const p=P(Q.pid),c=p&&C(p.cid);
@@ -229,17 +231,18 @@ function qDateSet(){const v=`${$('#qd-y').value}-${String($('#qd-m').value).padS
   if(!okDate(v)||isNaN(Date.parse(v))||new Date(v+'T00:00:00').getDate()!==+$('#qd-d').value)return toast('التاريخ غير صحيح');if(v>today())return toast('لا يمكن اختيار تاريخ بعد اليوم');
   Q.date=v;closeSheet();render()}
 function qDate(b){Q.date=today(new Date(Date.now()-b*864e5));render()}
-function qAtt(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1000/Math.max(im.width,im.height));
-  const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);Q.att=cv.toDataURL('image/jpeg',.7);render()};im.src=r.result};r.readAsDataURL(f)}
+function qAtt(inp){const fs=[...(inp.files||[])];if(!fs.length)return;qRead();
+  Promise.all(fs.map(attRead)).then(r=>{Q.atts=(Q.atts||[]).concat(r.filter(Boolean));Q.att=Q.atts[0]||'';inp.value='';render()})}
+function qAttDel(i){qRead();const L=(Q.atts||[]).slice();L.splice(i,1);Q.atts=L;Q.att=L[0]||'';render()}
 function qNext(){qRead();const k=qSteps()[Q.step];if(k==='amt'&&!Q.amt)return toast('اكتب المبلغ');if(k==='pid'&&!Q.pid)return toast('اختر المشروع');
   if(Q.step>=qSteps().length-1)return qSave();Q.step++;if(qSteps()[Q.step]==='pid'&&Q.fixP&&Q.pid)Q.step++;render()}
 function qBack(){qRead();if(Q.step>0){Q.step--;if(qSteps()[Q.step]==='pid'&&Q.fixP&&Q.step>0)Q.step--}render()}
-function qSkip(){qRead();const k=qSteps()[Q.step];if(k==='det')Q.det='';if(k==='att')Q.att='';if(k==='note')Q.note='';if(Q.step>=qSteps().length-1)return qSave();Q.step++;render()}
+function qSkip(){qRead();const k=qSteps()[Q.step];if(k==='det')Q.det='';if(k==='att'){Q.att='';Q.atts=[]}if(k==='note')Q.note='';if(Q.step>=qSteps().length-1)return qSave();Q.step++;render()}
 function qBase(){const p=P(Q.pid),c=p&&C(p.cid);const isIn=Q.kind==='in';
-  return{id:null,kind:Q.kind,pid:Q.pid,amt:Q.amt,date:Q.date,det:Q.det||(isIn?'دفعة':''),cat:isIn||Q.pid==='office'?'':autoCat(Q.det),catSet:false,party:isIn&&c?(Q.oth&&Q.by?Q.by:cName(c)):'',docType:isIn?'دون مستند':(Q.att?'فاتورة':'دون مستند'),docNo:'',mat:'',qty:'',unit:'',src:Q.src,att:Q.att,note:Q.note,rcv:isIn?(S.me||''):undefined}}
+  return{id:null,kind:Q.kind,pid:Q.pid,amt:Q.amt,date:Q.date,det:Q.det||(isIn?'دفعة':''),cat:isIn||Q.pid==='office'?'':autoCat(Q.det),catSet:false,party:isIn&&c?(Q.oth&&Q.by?Q.by:cName(c)):'',docType:isIn?'دون مستند':((Q.atts||[]).length?'فاتورة':'دون مستند'),docNo:'',mat:'',qty:'',unit:'',src:Q.src,att:(Q.atts||[])[0]||'',atts:(Q.atts||[]).slice(),note:Q.note,rcv:isIn?(S.me||''):undefined}}
 function qSave(){qRead();if(Q.kind==='in'&&Q.oth&&!Q.by){Q.step=qSteps().indexOf('src');render();return toast('اكتب اسم الشخص الذي سلّم المبلغ')}if(!Q.amt){Q.step=0;render();return toast('اكتب المبلغ')}if(!Q.pid)return toast('اختر المشروع');
   F=Object.assign(qBase(),{quick:true});if(F.rcv===undefined)delete F.rcv;Q=null;entrySave()}
-function qFull(){qRead();const b=qBase();if(b.rcv===undefined)delete b.rcv;Q=null;go('entry',{kind:b.kind,pid:b.pid});Object.assign(F,b,{amt:b.amt||0,det:b.det==='دفعة'?'':b.det,docType:b.att?'فاتورة':F.docType});render()}
+function qFull(){qRead();const b=qBase();if(b.rcv===undefined)delete b.rcv;Q=null;go('entry',{kind:b.kind,pid:b.pid});Object.assign(F,b,{amt:b.amt||0,det:b.det==='دفعة'?'':b.det,docType:attsOf(b).length?'فاتورة':F.docType});render()}
 
 /* ===== تذكير كل 14 يوماً بتنزيل نسخة على الجوال ===== */
 const DL_EVERY=14;
@@ -276,10 +279,13 @@ async function admExport(){toast('جارٍ تجهيز النسخة الكامل�
 
 /* ===== صور الوصولات: تُرفع إلى مخزن السيرفر بدل حفظها داخل المبلغ ===== */
 async function attUpload(){if(MODE!=='cloud'||!navigator.onLine)return;
-  for(const e of S.entries){if(!e.att||!String(e.att).startsWith('data:')||e.del)continue;
-    try{const blob=await (await fetch(e.att)).blob();const path=ME.org+'/'+e.id+'-'+Date.now().toString(36)+'.jpg';
-      const{error}=await SB.storage.from('asas-receipts').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-      if(!error){e.att='sb:'+path;ATT[path]=null}}catch(err){}}}
+  for(const e of S.entries){if(e.del||!attPendAny(e))continue;const L=attsOf(e),N=[];let ch=false;
+    for(let i=0;i<L.length;i++){let a=L[i];
+      if(String(a).startsWith('data:')){try{const blob=await (await fetch(a)).blob();const path=ME.org+'/'+e.id+'-'+i+'-'+Date.now().toString(36)+'.jpg';
+        const{error}=await SB.storage.from('asas-receipts').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+        if(!error){a='sb:'+path;ATT[path]=null;ch=true}}catch(err){}}
+      N.push(a)}
+    if(ch){e.att=N[0]||'';if(Array.isArray(e.atts)||N.length>1)e.atts=N}}}
 const ATT={};
 async function attShow(){for(const im of document.querySelectorAll('img[data-sb]')){const p=im.dataset.sb;
   try{if(!ATT[p]){const{data}=await SB.storage.from('asas-receipts').createSignedUrl(p,3600);ATT[p]=data&&data.signedUrl}if(ATT[p])im.src=ATT[p]}catch(e){}}}
