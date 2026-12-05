@@ -128,7 +128,7 @@
 .rp-no{color:#9aa6b8}
 .rp-leg{margin:4px 0 8px;padding:5px 9px;border-radius:6px;background:#FFF8E1;border:1px dashed #E0A200;font-size:10.5px;color:#5a4a20;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp-ph{border:1px solid #D8DFEA;border-radius:8px;padding:8px;margin:0 0 10px;break-inside:avoid;text-align:center}
-.rp-ph img{display:block;margin:6px auto 0;width:100%;height:88mm;object-fit:contain;border-radius:4px}
+.rp-ph img{display:block;margin:6px auto 0;width:100%;height:80mm;object-fit:contain;border-radius:4px}
 .rp-c{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-start;font-size:11px;color:#3b4a63;text-align:right}
 .rp-n{display:inline-block;min-width:19px;height:19px;line-height:22px;border-radius:11px;background:#14294A;color:#fff;text-align:center;font-size:12px}
 #rp-lb{position:fixed;inset:0;z-index:2147483600;background:rgba(8,16,32,.82);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl}
@@ -297,5 +297,13 @@
 .rp-ph.rp-more{margin-top:-4px}
 .rp-k{font-weight:700;color:#14294A}
 /* 1.9.39 رقم صفحة الصورة بجانب «عرض» */
-.rp-m{flex-wrap:wrap}.rp-m .rp-pg{display:block;width:100%;text-align:center;font-size:8.5px;font-weight:700;color:#3b4a63;line-height:1.2;margin-top:1px}
+.rp-m.hp{width:100px;white-space:nowrap}
+.rp-m .rp-pg{font-weight:700}
 .rp-m .rp-pg:empty{display:none}
+
+/* 1.9.39 تفاصيل الوصل تحت الصورة */
+.rp-ph .rp-t{font-weight:800;color:#14294A;font-size:12px}
+.rp-ph .rp-d{display:flex;flex-wrap:wrap;gap:3px 14px;justify-content:flex-start;text-align:right;margin-top:8px;padding:7px 9px;background:#F3F6FB;border-radius:7px;font-size:11.5px;color:#3b4a63;border:1px solid #E3E8F0}
+.rp-ph .rp-kv i{font-style:normal;color:#6b778c;margin-inline-end:4px}.rp-ph .rp-kv b{color:#14294A}
+#rp-lb .rp-cap .rp-d{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px;font-size:12.5px;color:#3b4a63}
+#rp-lb .rp-cap .rp-d i{font-style:normal;color:#6b778c;margin-inline-end:4px}#rp-lb .rp-cap .rp-d b{color:#14294A}

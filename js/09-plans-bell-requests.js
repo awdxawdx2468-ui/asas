@@ -277,8 +277,10 @@ stSum=function(outs){const g={};for(const e of outs){const k=e.cat+'|'+(e.catx||
   return `<table class="t"><thead><tr><th>البند</th><th>المادة / العمل</th><th class="n">عدد الوصولات</th><th>الكمية</th><th>الفترة</th><th class="n">المبلغ (${OS()})</th><th class="n">النسبة</th>${ph?'<th class="rp-th">صورة الوصل</th>':''}</tr></thead><tbody>
   ${rows.map(r=>`<tr><td><span class="cat">${r.catx||CATN[r.cat]||''}</span></td><td><b>${esc(r.name)}</b></td><td class="n">${r.n}</td><td>${r.qty?'<span class="num">'+(+r.qty).toLocaleString('en-US')+'</span> '+esc(r.unit):'—'}</td><td class="mut" style="white-space:nowrap">${r.from===r.to?'<span class="num">'+r.from+'</span>':'<span class="num">'+r.from+'</span> إلى <span class="num">'+r.to+'</span>'}</td><td class="n r"><b>${fmt(r.amt)}</b></td><td class="n mut">${t?Math.round(r.amt/t*100):0}%</td>${ph?'<td class="rp-td">'+rpMark(r.pa,r.pb)+'</td>':''}</tr>`).join('')||'<tr><td colspan="7" class="mut">لا توجد مصروفات</td></tr>'}
   <tr class="tot"><td colspan="2">مجموع المصروفات</td><td class="n">${outs.length}</td><td></td><td></td><td class="n">${fmt(t)}</td><td class="n">100%</td>${ph?'<td></td>':''}</tr></tbody></table>${ph?RP_LEG:''}`};
-function rpItems(){return RP.list.map((e,i)=>{const L=attsOf(e),meta=`<span>${esc(e.det||'—')}</span><span class="num">${fmt(e.amt)} ${OS()}</span><span class="num">${e.date}</span>${e.docType&&e.docType!=='دون مستند'?`<span>${esc(e.docType)} <span class="num">${esc(e.docNo||'')}</span></span>`:''}`;
-  return L.map((a,j)=>`<div class="rp-ph${j?' rp-more':''}" data-n="${i+1}"><div class="rp-c"><b class="rp-n num">${i+1}</b>${L.length>1?`<span class="rp-k">صورة <span class="num">${j+1}</span> من <span class="num">${L.length}</span></span>`:''}${meta}</div><img src="${a}" alt="صورة الوصل ${i+1}"></div>`).join('')}).join('')}
+function rpItems(){return RP.list.map((e,i)=>{const L=attsOf(e);
+  const kv=(k,v)=>String(v||'').trim()?`<span class="rp-kv"><i>${k}</i><b>${v}</b></span>`:'';
+  const det=kv('البيان',esc(e.det||''))+kv('البند',esc(catLab(e)||''))+kv('المدفوع له',esc(e.party||''))+kv('المبلغ','<span class="num">'+fmt(e.amt)+' '+OS()+'</span>')+kv('التاريخ','<span class="num">'+e.date+'</span>')+(e.docType&&e.docType!=='دون مستند'?kv('المستند',esc(e.docType)+' <span class="num">'+esc(e.docNo||'')+'</span>'):'');
+  return L.map((a,j)=>`<div class="rp-ph${j?' rp-more':''}" data-n="${i+1}"><div class="rp-c"><b class="rp-n num">${i+1}</b><span class="rp-t">وصل رقم <span class="num">${i+1}</span></span>${L.length>1?`<span class="rp-k">صورة <span class="num">${j+1}</span> من <span class="num">${L.length}</span></span>`:''}</div><img src="${a}" alt="صورة الوصل ${i+1}"><div class="rp-d">${det}</div></div>`).join('')}).join('')}
 function rpAnnex(){if(!RP.list.length)return '';
   if(!STM.pa)return `<div class="rp-store" style="display:none">${rpItems()}</div>`;
   return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.reduce((n,e)=>n+attsOf(e).length,0)}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
@@ -288,12 +290,12 @@ for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=wi
 {const _dO=docOpen;docOpen=function(title,html,meta){if(RP.on&&RP.list.length)html+=rpAnnex();rpReset();RP.on=false;rpSB();const r=_dO.call(this,title,html,meta);try{rpPages()}catch(e){}return r}}
 /* 1.9.39: عند وجود ملحق الصور يُكتب بجانب «عرض» رقم الصفحة التي فيها الصورة */
 function rpPages(){const pg=[...document.querySelectorAll('#paper .apage')];if(!pg.length)return;const at=(n,last)=>{let r=0;for(let i=0;i<pg.length;i++){if(pg[i].querySelector('.rp-ph[data-n="'+n+'"]')){r=i+1;if(!last)return r}}return r};
-  document.querySelectorAll('#paper .rp-m').forEach(m=>{const a=at(+m.dataset.a),b=at(+m.dataset.b,true);const t=m.querySelector('.rp-pg');if(!t||!a)return;t.innerHTML=(b&&b!==a)?'ص <span class="num">'+a+'–'+b+'</span>':'ص <span class="num">'+a+'</span>'})}
+  document.querySelectorAll('#paper .rp-m').forEach(m=>{const a=at(+m.dataset.a),b=at(+m.dataset.b,true);const t=m.querySelector('.rp-pg');if(!t||!a)return;m.classList.add('hp');t.innerHTML=' · ص <span class="num">'+((b&&b!==a)?a+'–'+b:a)+'</span>'})}
 {const _rS=readSTM;readSTM=function(){_rS();const a=$('#st-ph');if(a)STM.pa=a.checked}}
 
 /* فتح الصورة عند الضغط على 📎 (في التطبيق وبرابط الكشف) */
 let RPV={a:1,b:1,n:1};
-function rpImg(n){const L=[...document.querySelectorAll(`#paper .rp-ph[data-n="${n}"]`)];return L.length?{srcs:L.map(ph=>ph.querySelector('img').src),cap:L[0].querySelector('.rp-c').innerHTML}:null}
+function rpImg(n){const L=[...document.querySelectorAll(`#paper .rp-ph[data-n="${n}"]`)];return L.length?{srcs:L.map(ph=>ph.querySelector('img').src),cap:L[0].querySelector('.rp-c').innerHTML+'<div class="rp-d">'+L[0].querySelector('.rp-d').innerHTML+'</div>'}:null}
 function rpShow(){const x=rpImg(RPV.n);if(!x)return;let w=$('#rp-lb');if(!w){w=document.createElement('div');w.id='rp-lb';w.onclick=e=>{if(e.target===w)rpClose()};document.body.appendChild(w)}
   const many=RPV.b>RPV.a;w.innerHTML=`<div class="rp-bx"><div class="rp-top"><b>🧾 صورة الوصل ${many?'<span class="num">'+RPV.n+'</span> من <span class="num">'+RPV.a+'–'+RPV.b+'</span>':''}</b><button onclick="rpClose()" aria-label="إغلاق">✕</button></div>
    <div class="rp-cap"><div class="rp-c">${x.cap}</div></div><div class="rp-imgs">${x.srcs.map((u,k)=>`<img src="${u}" alt="صورة الوصل">`).join('')}</div>
