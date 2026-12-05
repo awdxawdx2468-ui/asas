@@ -258,7 +258,7 @@ function showPeriod(pid,from,to){readSTM();if(!okDate(from)||!okDate(to))return 
 
 /* نافذة اختيار نوع الكشف: ثلاثة خيارات فقط */
 function stvBtn(fn){return `<button class="stv" onclick="${fn}">${pjIc('doc')}<span>عرض الكشف</span></button>`}
-function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);const np=es.filter(e=>e.kind==='out'&&e.att).length;
+function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);const np=es.filter(e=>e.kind==='out').reduce((n,e)=>n+attsOf(e).length,0);
   sheet(`<h3>كشف ${esc(c.name)} · ${esc(p.name)}</h3>
    <p class="note" style="margin:0">كل كشف يعرض كل وصل بسطر مع المجموع. اختر نوع الكشف:</p>
    ${np?`<label class="ck2"><input type="checkbox" id="st-ph" ${STM.ph?'checked':''}><span>أرفق صور الوصولات (<span class="num">${np}</span> صورة): يظهر عمود «صورة الوصل» بزر «🧾 عرض» لكل وصل</span></label>`:''}

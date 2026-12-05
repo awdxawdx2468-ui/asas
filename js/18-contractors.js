@@ -102,7 +102,7 @@ function stCw(pid,upTo){const L=cwRows(pid,upTo);if(!L.length)return '';
 {const _pc=paintCat;paintCat=function(){_pc();const T=cnT();const t=document.querySelector('#f-cats .cn-cw');if(t)t.classList.toggle('on',!!(T&&T.cw));if(T&&T.cw)document.querySelectorAll('#f-cats button:not(.cn-cw)').forEach(b=>b.classList.remove('on'))}}
 /* الدفع باتفاق لا وصل له: في «صرفت» السريع يُحفظ مباشرة بعد اختيار الشخص دون خطوة صورة الوصل */
 {const _qs=qSteps;qSteps=function(){return Q&&Q.kind==='out'&&Q.cw&&Q.pid!=='office'?['amt','pid','det']:_qs()}}
-{const _cs=cwSet;cwSet=function(w,n){_cs(w,n);if(w==='q'&&Q&&Q.kind==='out'&&Q.amt&&Q.pid){Q.att='';qSave()}}}
+{const _cs=cwSet;cwSet=function(w,n){_cs(w,n);if(w==='q'&&Q&&Q.kind==='out'&&Q.amt&&Q.pid){Q.att='';Q.atts=[];qSave()}}}
 
 /* ===== ربط دفعات سابقة بالشخص (صرفيات عادية سُجّلت قبل الاتفاق) =====
    لا يتغير أي مبلغ ولا صنف: يُضاف اسم الشخص (cw) إلى المصروف فقط، وتُوسَم الدفعة بـ cwl لتمييز فك الربط. */

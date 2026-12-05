@@ -291,3 +291,8 @@
 .brand>div:not(.logo):not(.spcol),.hdr>div:first-child{min-width:0}
 .brand h1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:19px}
 .brand p{line-height:1.5}
+
+/* 1.9.38 عدة صور للوصل الواحد */
+#rp-lb .rp-imgs{overflow:auto;min-height:0}
+.rp-ph.rp-more{margin-top:-4px}
+.rp-k{font-weight:700;color:#14294A}
