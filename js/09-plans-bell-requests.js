@@ -260,7 +260,7 @@ function bellDone(){try{localStorage.setItem(AB_SK(),String(Date.now()))}catch(e
 STM.ph=true;STM.pa=false;
 const RP={on:false,list:[],map:{}};
 function rpNo(e){if(!RP.on||!STM.ph||!e||!attsOf(e).length)return 0;if(RP.map[e.id])return RP.map[e.id];RP.list.push(e);return RP.map[e.id]=RP.list.length}
-function rpMark(a,b){if(!a)return '<span class="rp-no">—</span>';const r=b&&b!==a;return `<a class="rp-m" data-a="${a}" data-b="${b||a}">🧾 عرض <span class="num">${r?a+'–'+b:a}</span></a>`}
+function rpMark(a,b){if(!a)return '<span class="rp-no">—</span>';const r=b&&b!==a;return `<a class="rp-m" data-a="${a}" data-b="${b||a}">🧾 عرض <span class="num">${r?a+'–'+b:a}</span><span class="rp-pg"></span></a>`}
 const RP_LEG='<div class="rp-leg"><b>صورة الوصل</b>: اضغط على «🧾 عرض» لمشاهدة صورة الوصل.</div>';
 stOuts=function(outs,dense){let cum=0;const ns=outs.map(rpNo),ph=ns.some(Boolean);
   /* «المدفوع له» و«المستند» يظهران فقط إذا كتب المستخدم بياناتهما؛ والمستند = رقم فاتورة المحل المكتوب يدوياً (لا رقم النظام) */
@@ -283,8 +283,12 @@ function rpAnnex(){if(!RP.list.length)return '';
   if(!STM.pa)return `<div class="rp-store" style="display:none">${rpItems()}</div>`;
   return `<div class="pgbrk"></div><div class="ax-h"><b>ملحق: صور الوصولات</b><span><span class="num">${RP.list.reduce((n,e)=>n+attsOf(e).length,0)}</span> صورة · الرقم مطابق لعمود «صورة الوصل» في الكشف</span></div><div class="st-b">${rpItems()}</div>`}
 function rpReset(){RP.list=[];RP.map={}}
-for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=window[n];window[n]=function(){RP.on=true;rpReset();try{return f.apply(this,arguments)}finally{RP.on=false}}}
-{const _dO=docOpen;docOpen=function(title,html,meta){if(RP.on&&RP.list.length)html+=rpAnnex();rpReset();RP.on=false;rpSB();return _dO.call(this,title,html,meta)}}
+let RP_LAST=null;
+for(const n of ['showPayment','showFinal','showPeriod','payReqSend']){const f=window[n];window[n]=function(){RP.on=true;rpReset();if(n!=='payReqSend')RP_LAST={f:window[n],a:[].slice.call(arguments)};try{return f.apply(this,arguments)}finally{RP.on=false}}}
+{const _dO=docOpen;docOpen=function(title,html,meta){if(RP.on&&RP.list.length)html+=rpAnnex();rpReset();RP.on=false;rpSB();const r=_dO.call(this,title,html,meta);try{rpPages()}catch(e){}return r}}
+/* 1.9.39: عند وجود ملحق الصور يُكتب بجانب «عرض» رقم الصفحة التي فيها الصورة */
+function rpPages(){const pg=[...document.querySelectorAll('#paper .apage')];if(!pg.length)return;const at=(n,last)=>{let r=0;for(let i=0;i<pg.length;i++){if(pg[i].querySelector('.rp-ph[data-n="'+n+'"]')){r=i+1;if(!last)return r}}return r};
+  document.querySelectorAll('#paper .rp-m').forEach(m=>{const a=at(+m.dataset.a),b=at(+m.dataset.b,true);const t=m.querySelector('.rp-pg');if(!t||!a)return;t.innerHTML=(b&&b!==a)?'ص <span class="num">'+a+'–'+b+'</span>':'ص <span class="num">'+a+'</span>'})}
 {const _rS=readSTM;readSTM=function(){_rS();const a=$('#st-ph');if(a)STM.pa=a.checked}}
 
 /* فتح الصورة عند الضغط على 📎 (في التطبيق وبرابط الكشف) */
@@ -312,20 +316,26 @@ function rpSB(){if(!SB||SB.__rp)return;const o=SB.rpc.bind(SB);SB.rpc=async func
 let RPS=null;
 {const _sS=stSend;stSend=async function(pid){const hasR=!!document.querySelector('#paper .rp-m');if(!hasR&&!(MODE==='cloud'&&ME&&ME.org&&SB))return _sS.apply(this,arguments);
   const p=P(pid),c=C(p.cid)||{},k=calc(p);const title=DOCMETA.title||'كشف حساب';
-  sheet(`<h3>⏳ جارٍ تجهيز الكشف…</h3><p class="note">نجهّز ملف PDF ورابط الكشف، لحظات.</p>`);
+  /* إذا في صور وصولات: يُعاد فتح الكشف مع ملحق الصور حتى يكون كل شي بملف PDF واحد */
+  const pa0=STM.pa;let reopen=false;
+  if(hasR&&!STM.pa&&RP_LAST){STM.pa=true;try{RP_LAST.f.apply(null,RP_LAST.a);reopen=true}catch(e){STM.pa=pa0}await new Promise(r=>setTimeout(r,250))}
+  sheet(`<h3>⏳ جارٍ تجهيز الكشف…</h3><p class="note">نجهّز ملف PDF واحداً فيه الكشف${hasR?' وملحق صور الوصولات':''}، لحظات.</p>`);
+  try{await rpResolve()}catch(e){}
   let url='';const html=$('#paper').innerHTML;
   if(MODE==='cloud'&&ME&&ME.org&&SB){try{rpSB();const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:title+' · '+p.name,p_html:html});if(r.error)throw r.error;url=APP_URL+'?s='+r.data}catch(e){logErr&&logErr('share',e)}}
   else url=APP_URL+'?s=…';
   let f=null,pages=0;try{const r=await pagesToPdf();const name=pdfName();f=new File([r.blob],name,{type:'application/pdf'});pages=r.pages;PDFF={blob:r.blob,f,name,pages}}catch(e){}
-  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${f?'الكشف مرفق بملف PDF.\n':''}${url?(hasR?'🧾 لمشاهدة صور الوصولات اضغط على الرابط، ثم اضغط «🧾 عرض» بجانب أي بند:\n':'🔗 لعرض الكشف كاملاً بوضوح تام:\n')+url+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
-  RPS={t,f,c,url,pages,hasR};rpSendSheet()}}
+  const annex=hasR&&!!document.querySelector('#paper .rp-ph');
+  if(reopen)STM.pa=pa0;
+  const mk=u=>`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${f?'الكشف مرفق بملف PDF'+(annex?'، وفي آخره ملحق صور الوصولات (رقم الصفحة مكتوب بجانب «عرض»).':'.')+'\n':''}${u?'🔗 لعرض الكشف بالمتصفح'+(hasR?' والضغط على «🧾 عرض» لمشاهدة الصور':'')+':\n'+u+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
+  RPS={t:mk(''),mk,f,c,url,pages,hasR,annex};rpSendSheet()}}
 function rpSendSheet(){const x=RPS;sheet(`<h3>✓ الكشف جاهز للإرسال</h3>
-  <div class="rp-snd"><div class="${x.f?'':'off'}"><i>📄</i><div><b>الكشف بملف PDF</b><span>${x.f?(x.pages===1?'ورقة A4 واحدة':'<span class="num">'+x.pages+'</span> أوراق A4'):'تعذّر تجهيز الملف، سيُرسل الرابط فقط'}</span></div></div>
-  <div class="${x.url?'':'off'}"><i>🧾</i><div><b>${x.hasR?'رابط صور الوصولات':'رابط الكشف'}</b><span>${x.url?(x.hasR?'يفتح الكشف بالمتصفح، ويضغط الزبون «🧾 عرض» ليشاهد الوصل':'يفتح الكشف كاملاً بالمتصفح بوضوح تام'):'تعذّر إنشاء الرابط، تأكد من الإنترنت'}</span></div></div></div>
+  <div class="rp-snd"><div class="${x.f?'':'off'}"><i>📄</i><div><b>الكشف بملف PDF واحد</b><span>${x.f?(x.pages===1?'ورقة A4 واحدة':'<span class="num">'+x.pages+'</span> أوراق A4')+(x.annex?' · بآخره ملحق صور الوصولات':''):'تعذّر تجهيز الملف'}</span></div></div></div>
+  ${x.url?`<label class="ck2"><input type="checkbox" id="rp-lk"><span>🔗 أضف رابطاً لعرض الكشف بالمتصفح (اختياري)</span></label>`:''}
   <button class="btn wa" onclick="rpSendGo()">💬 إرسال بالواتساب</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
-function rpSendGo(){const x=RPS;if(!x)return;
-  if(x.f&&navigator.canShare&&navigator.canShare({files:[x.f],text:x.t})){navigator.share({files:[x.f],text:x.t}).then(()=>closeSheet(),e=>{if(e&&e.name==='AbortError')return;closeSheet();waOpen(x.c,x.t)})}
-  else{closeSheet();waOpen(x.c,x.t);if(x.f)setTimeout(()=>toast('أُرسل الرابط. لإرفاق ملف PDF استعمل «طباعة / PDF» ثم مشاركة'),600)}}
+function rpSendGo(){const x=RPS;if(!x)return;const lk=$('#rp-lk');const t=pfDates(x.mk(lk&&lk.checked?x.url:''));x.t=t;
+  if(x.f&&navigator.canShare&&navigator.canShare({files:[x.f],text:t})){navigator.share({files:[x.f],text:t}).then(()=>closeSheet(),e=>{if(e&&e.name==='AbortError')return;closeSheet();waOpen(x.c,t)})}
+  else{closeSheet();waOpen(x.c,t);if(x.f)setTimeout(()=>toast('أُرسلت الرسالة. لإرفاق ملف PDF استعمل «طباعة / PDF» ثم مشاركة'),600)}}
 
 /* ===== طلب ميزة جديدة (2026-11-22): مكتب سنوي 5 طلبات، فريق سنوي طلبان، بكل سنة مدفوعة. المرفوض لا يُحسب ===== */
 var FR={k:null,list:null,busy:false},FRA={list:null,f:'pending'};

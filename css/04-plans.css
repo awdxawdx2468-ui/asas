@@ -296,3 +296,6 @@
 #rp-lb .rp-imgs{overflow:auto;min-height:0}
 .rp-ph.rp-more{margin-top:-4px}
 .rp-k{font-weight:700;color:#14294A}
+/* 1.9.39 رقم صفحة الصورة بجانب «عرض» */
+.rp-m{flex-wrap:wrap}.rp-m .rp-pg{display:block;width:100%;text-align:center;font-size:8.5px;font-weight:700;color:#3b4a63;line-height:1.2;margin-top:1px}
+.rp-m .rp-pg:empty{display:none}
