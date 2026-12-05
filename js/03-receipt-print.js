@@ -122,7 +122,7 @@ function paginate(src,out){const M=DOCMETA;const pages=[];let page,body;const H=
     if(prev&&prev.classList.contains('st-h3')){prev.remove();newPage();curB().appendChild(prev)}else newPage()};
   const put=(n,inB)=>{(inB?curB():body).appendChild(n);if(fits())return;
     /* 1.9.40: بطاقة صورة الوصل تُصغَّر درجات لتملأ ما تبقى من الصفحة بدل ترك فراغ ونزولها لصفحة جديدة */
-    if(n.classList.contains('rp-ph')){const im=n.querySelector('img');if(im){for(const h of [150,130,110,92]){im.style.height=h+'mm';if(fits())return}im.style.height=''}}
+    if(n.classList.contains('rp-ph')){const im=n.querySelector('img');if(im){for(const h of [160,150,140,130]){im.style.height=h+'mm';if(fits())return}im.style.height=''}}
     n.remove();if(inB)brk();else newPage();(inB?curB():body).appendChild(n)};
   const putTable=t=>{const head=t.tHead,rows=[...t.tBodies[0].rows];let tb;
     const start=()=>{const nt=document.createElement('table');nt.className=t.className;nt.appendChild(head.cloneNode(true));tb=document.createElement('tbody');nt.appendChild(tb);curB().appendChild(nt);return nt};
