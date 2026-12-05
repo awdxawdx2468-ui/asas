@@ -64,10 +64,11 @@ VIEWS.team=()=>{if(AS||!CAN.admin)return VIEWS.home();const T=TEAM();const cl=MO
 
 /* ---- المزيد: أقسام مرتبة، بلا سطر صاحب الحساب ---- */
 const MS_GROUPS=[
+ ['الإدارة',['لوحة إدارة أسس']], /* حساب الإدارة فقط: أول بند في «المزيد» */
  ['العمل',['المشاريع المنتهية','الموظفون','صافي الأرباح']],
  ['الشركة والاشتراك',['هوية الشركة','الاشتراك','اطلب ميزة جديدة']],
  ['البيانات والحماية',['النسخ الاحتياطي','سلة المحذوفات','القفل بالبصمة / Face ID']],
- ['التطبيق',['كيف أثبّت التطبيق','لوحة إدارة أسس']]];
+ ['التطبيق',['كيف أثبّت التطبيق']]];
 {const _mMS=VIEWS.more;VIEWS.more=a=>{let h=_mMS(a);if(DEMO_AS)return h;
   try{const T=document.createElement('template');T.innerHTML=h;const w=T.content.querySelector('.wrap.menu');if(!w)return h;
     const lists=[...w.children].filter(x=>x.classList.contains('list'));if(!lists.length)return h;
