@@ -128,7 +128,7 @@
 .rp-no{color:#9aa6b8}
 .rp-leg{margin:4px 0 8px;padding:5px 9px;border-radius:6px;background:#FFF8E1;border:1px dashed #E0A200;font-size:10.5px;color:#5a4a20;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp-ph{border:1px solid #D8DFEA;border-radius:8px;padding:8px;margin:0 0 10px;break-inside:avoid;text-align:center}
-.rp-ph img{display:block;margin:6px auto 0;width:100%;height:135mm;object-fit:contain;border-radius:4px}
+.rp-ph img{display:block;margin:6px auto 0;width:100%;height:170mm;object-fit:contain;border-radius:4px}
 .rp-c{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:flex-start;font-size:11px;color:#3b4a63;text-align:right}
 .rp-n{display:inline-block;min-width:19px;height:19px;line-height:22px;border-radius:11px;background:#14294A;color:#fff;text-align:center;font-size:12px}
 #rp-lb{position:fixed;inset:0;z-index:2147483600;background:rgba(8,16,32,.82);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl}
@@ -324,3 +324,8 @@
 .rp-ph .rp-kv{flex-direction:column;gap:0;padding:4px 2px;font-size:11.5px}
 .rp-ph .rp-kv b{text-align:right}
 .rp-ph .rp-kv i{font-size:10px}
+
+/* صورة أكبر وبطاقة التفاصيل أضيق على اليسار */
+.rp-ph .rp-d{max-width:26%;flex:none;width:26%}
+.rp-ph .rp-t{font-size:11.5px}.rp-ph .rp-c{font-size:11px}
+.rp-ph .rp-kv{font-size:10.5px}.rp-ph .rp-kv i{font-size:9.5px}
