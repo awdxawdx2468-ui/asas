@@ -310,18 +310,18 @@ function rpSB(){if(!SB||SB.__rp)return;const o=SB.rpc.bind(SB);SB.rpc=async func
 
 /* إرسال الكشف بالواتساب: ملف PDF + رابط لمشاهدة صور الوصولات */
 let RPS=null;
-{const _sS=stSend;stSend=async function(pid){if(!document.querySelector('#paper .rp-m'))return _sS.apply(this,arguments);
+{const _sS=stSend;stSend=async function(pid){const hasR=!!document.querySelector('#paper .rp-m');if(!hasR&&!(MODE==='cloud'&&ME&&ME.org&&SB))return _sS.apply(this,arguments);
   const p=P(pid),c=C(p.cid)||{},k=calc(p);const title=DOCMETA.title||'كشف حساب';
-  sheet(`<h3>⏳ جارٍ تجهيز الكشف…</h3><p class="note">نجهّز ملف PDF ورابط صور الوصولات، لحظات.</p>`);
+  sheet(`<h3>⏳ جارٍ تجهيز الكشف…</h3><p class="note">نجهّز ملف PDF ورابط الكشف، لحظات.</p>`);
   let url='';const html=$('#paper').innerHTML;
   if(MODE==='cloud'&&ME&&ME.org&&SB){try{rpSB();const r=await SB.rpc('asas_share_create',{p_org:ME.org,p_pid:pid,p_title:title+' · '+p.name,p_html:html});if(r.error)throw r.error;url=APP_URL+'?s='+r.data}catch(e){logErr&&logErr('share',e)}}
   else url=APP_URL+'?s=…';
   let f=null,pages=0;try{const r=await pagesToPdf();const name=pdfName();f=new File([r.blob],name,{type:'application/pdf'});pages=r.pages;PDFF={blob:r.blob,f,name,pages}}catch(e){}
-  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${f?'الكشف مرفق بملف PDF.\n':''}${url?'🧾 لمشاهدة صور الوصولات اضغط على الرابط، ثم اضغط «🧾 عرض» بجانب أي بند:\n'+url+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
-  RPS={t,f,c,url,pages};rpSendSheet()}}
+  const t=`السلام عليكم ${cName(c)} المحترم،\n\n📄 *${title}*\n🏗️ ${p.name}\nرقم الكشف: ${DOCMETA.no||''} · ${DOCMETA.date||today()}\n\n${balWa(k.bal)}\n\n${f?'الكشف مرفق بملف PDF.\n':''}${url?(hasR?'🧾 لمشاهدة صور الوصولات اضغط على الرابط، ثم اضغط «🧾 عرض» بجانب أي بند:\n':'🔗 لعرض الكشف كاملاً بوضوح تام:\n')+url+'\n':''}\nمع التقدير، ${waSign()}\n— أُعدّ بنظام أسس`;
+  RPS={t,f,c,url,pages,hasR};rpSendSheet()}}
 function rpSendSheet(){const x=RPS;sheet(`<h3>✓ الكشف جاهز للإرسال</h3>
   <div class="rp-snd"><div class="${x.f?'':'off'}"><i>📄</i><div><b>الكشف بملف PDF</b><span>${x.f?(x.pages===1?'ورقة A4 واحدة':'<span class="num">'+x.pages+'</span> أوراق A4'):'تعذّر تجهيز الملف، سيُرسل الرابط فقط'}</span></div></div>
-  <div class="${x.url?'':'off'}"><i>🧾</i><div><b>رابط صور الوصولات</b><span>${x.url?'يفتح الكشف بالمتصفح، ويضغط الزبون «🧾 عرض» ليشاهد الوصل':'تعذّر إنشاء الرابط، تأكد من الإنترنت'}</span></div></div></div>
+  <div class="${x.url?'':'off'}"><i>🧾</i><div><b>${x.hasR?'رابط صور الوصولات':'رابط الكشف'}</b><span>${x.url?(x.hasR?'يفتح الكشف بالمتصفح، ويضغط الزبون «🧾 عرض» ليشاهد الوصل':'يفتح الكشف كاملاً بالمتصفح بوضوح تام'):'تعذّر إنشاء الرابط، تأكد من الإنترنت'}</span></div></div></div>
   <button class="btn wa" onclick="rpSendGo()">💬 إرسال بالواتساب</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
 function rpSendGo(){const x=RPS;if(!x)return;
   if(x.f&&navigator.canShare&&navigator.canShare({files:[x.f],text:x.t})){navigator.share({files:[x.f],text:x.t}).then(()=>closeSheet(),e=>{if(e&&e.name==='AbortError')return;closeSheet();waOpen(x.c,x.t)})}
