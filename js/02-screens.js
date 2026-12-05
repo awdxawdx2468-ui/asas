@@ -133,8 +133,8 @@ function attsOf(e){if(!e)return [];if(Array.isArray(e.atts)&&e.atts.length)retur
 function attSet(o,a){a=(a||[]).filter(Boolean);o.atts=a;o.att=a[0]||''}
 function attPendAny(e){return attsOf(e).some(a=>String(a).startsWith('data:'))}
 function attRead(f){return new Promise(res=>{const r=new FileReader();r.onerror=()=>res(null);r.onload=()=>{const im=new Image();im.onerror=()=>res(null);im.onload=()=>{
-  const sc=Math.min(1,1000/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;
-  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(f)})}
+  const sc=Math.min(1,1600/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*sc;cv.height=im.height*sc;
+  cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)})}
 function attThumbs(o,w){const L=attsOf(o);if(!L.length)return '';
   return `<div class="phs">${L.map((a,i)=>`<div class="ph1"><img ${String(a).startsWith('sb:')?'data-sb="'+esc(String(a).slice(3))+'" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="':'src="'+a+'"'} alt="صورة الوصل ${i+1}"><span class="phn num">${i+1}</span><button type="button" class="phx" onclick="${w==='q'?'qAttDel':'attDel'}(${i})" aria-label="حذف الصورة">✕</button></div>`).join('')}</div>`}
 function attPick(inp){const fs=[...(inp.files||[])];if(!fs.length)return;readF();

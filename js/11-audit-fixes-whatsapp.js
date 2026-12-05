@@ -4,8 +4,8 @@
        الآن تُجلب من السيرفر وتُضمَّن في الكشف نفسه (مصغّرة) قبل العرض والطباعة والإرسال. */
 const PF_IMG={};
 function pfShrink(blob){return new Promise(res=>{const u=URL.createObjectURL(blob);const im=new Image();
-  im.onload=()=>{const sc=Math.min(1,1400/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
-    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.72))};
+  im.onload=()=>{const sc=Math.min(1,1800/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.8))};
   im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 async function pfImg(path){if(PF_IMG[path])return PF_IMG[path];if(!SB)return null;
   try{const{data}=await SB.storage.from('asas-receipts').createSignedUrl(path,3600);if(!data||!data.signedUrl)return null;
@@ -42,7 +42,7 @@ function fdWelcome(){if(!S||!S.fd||!S.fd.no||!S.sub||!S.sub.until||S.sub.paid)re
 {const _isF=instSheet;instSheet=async function(fresh,tab){if(fresh&&MODE==='cloud'&&S&&!S.fd)try{await fdLoad()}catch(e){}return _isF(fresh,tab)}}
 {const _ih=instHtml;instHtml=function(){let h=_ih.apply(this,arguments);if(MODE==='cloud'&&ME&&ME.role!=='owner')h=h.replace('🎉 أهلاً بك! تجربتك المجانية بدأت','🎉 أهلاً بك في فريق العمل');return h}}
 /* صورة الوصل في ملحق PDF: تحافظ على نسبتها (html2canvas لا يدعم object-fit فكانت تتمطط) */
-{const st=document.createElement('style');st.textContent='.rp-ph img{width:auto!important;max-width:46%;height:80mm}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.rp-ph img{width:auto!important;max-width:64%;height:135mm}';document.head.appendChild(st)}
 
 /* ===== 1.9.19 إرسال الوصل للزبون صورةً بالواتساب (2026-11-24) =====
    زر «💬 إرسال الوصل للزبون بالواتساب» يرسل صورة الوصل نفسه (نسخة الزبون من ورقة الطباعة: شعار الشركة، الختم، التواقيع، رمز التحقق)
