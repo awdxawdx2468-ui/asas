@@ -13,15 +13,16 @@ async function pagesToImgs(name){await loadH2C();try{await document.fonts.ready}
   return out}
 /* ===== «إرسال للزبون»: مباشرة لقائمة مشاركة الواتساب بصورة الكشف، والصورة تُجهَّز بالخلفية أول ما يُفتح الكشف ===== */
 let STPRE=null,STI_TXT=0;
+const STI_IMG=false; /* 1.9.39: الإرسال صار PDF + رابط (الواتساب يضغط الصور فتضعف وضوح الكشف). false = إيقاف إرسال الكشف كصورة */
 function stiName(p){return ((DOCMETA.title||'كشف حساب')+' '+p.name).replace(/[\\/:*?"<>|]+/g,'-').trim()}
 function stiPrep(){const m=DOCMETA;if(!m||!m.pid||REQ)return null;const p=P(m.pid);if(!p)return null;
   if(STPRE&&STPRE.ref===m.ref)return STPRE;
   const o={ref:m.ref,pid:m.pid,done:false,files:null,imgs:null};
   o.p=Promise.resolve().then(()=>typeof rpResolve==='function'?rpResolve():0).catch(()=>{}).then(()=>pagesToImgs(stiName(p))).then(imgs=>{const files=imgs.map(x=>x.f).filter(Boolean);if(files.length===imgs.length&&navigator.canShare&&navigator.canShare({files})){o.imgs=imgs;o.files=files}o.done=true;return o},()=>{o.done=true;return o});
   STPRE=o;return o}
-{const _do=docOpen;docOpen=function(){const r=_do.apply(this,arguments);try{if(navigator.share&&navigator.canShare&&window.File)setTimeout(()=>{try{stiPrep()}catch(e){}},700)}catch(e){}return r}}
+{const _do=docOpen;docOpen=function(){const r=_do.apply(this,arguments);try{if(STI_IMG&&navigator.share&&navigator.canShare&&window.File)setTimeout(()=>{try{stiPrep()}catch(e){}},700)}catch(e){}return r}}
 {const _old=stSend;stSend=async function(pid){
-  if(STI_TXT||!(navigator.share&&navigator.canShare&&window.File)){STI_TXT=0;return _old.apply(this,arguments)}
+  if(!STI_IMG||STI_TXT||!(navigator.share&&navigator.canShare&&window.File)){STI_TXT=0;return _old.apply(this,arguments)}
   const p=P(pid),c=C(p.cid)||{};const n=waNum(c.phone);
   let o=stiPrep();if(!o)return _old.apply(this,arguments);
   if(!o.done)toast('جارٍ تجهيز صورة الكشف…');
