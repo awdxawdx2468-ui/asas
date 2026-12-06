@@ -1,7 +1,7 @@
 // أسس — عامل الخدمة: يحفظ واجهة التطبيق لتفتح بدون إنترنت. البيانات نفسها تُزامَن مع السيرفر من داخل التطبيق.
-const V = 'asas-v62';
+const V = 'asas-v63';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './css/01-base.css', './css/02-install-calc.css', './css/03-net-staff.css', './css/04-plans.css', './js/01-core.js', './js/02-screens.js', './js/03-receipt-print.js', './js/04-cloud.js', './js/05-version-backup-health.js', './js/06a-monthly-report.js', './js/06b-admin-unified.js', './js/06c-audit-fixes-1121.js', './js/07-install-edit-print.js', './js/08-net-staff-invite.js', './js/09-plans-bell-requests.js', './js/10-more-ui.js', './js/11-audit-fixes-whatsapp.js', './js/12-install-status.js', './js/13-text-numbers.js', './js/14-category-edit.js', './js/15-statement-image.js', './js/16-prior-balance.js', './js/17-admin-invite.js', './js/18-contractors.js', './js/19-error-health.js', './js/20-edit-all-numbers.js', './js/21-support-button.js',
+  './css/01-base.css', './css/02-install-calc.css', './css/03-net-staff.css', './css/04-plans.css', './js/00-sentry.js', './js/01-core.js', './js/02-screens.js', './js/03-receipt-print.js', './js/04-cloud.js', './js/05-version-backup-health.js', './js/06a-monthly-report.js', './js/06b-admin-unified.js', './js/06c-audit-fixes-1121.js', './js/07-install-edit-print.js', './js/08-net-staff-invite.js', './js/09-plans-bell-requests.js', './js/10-more-ui.js', './js/11-audit-fixes-whatsapp.js', './js/12-install-status.js', './js/13-text-numbers.js', './js/14-category-edit.js', './js/15-statement-image.js', './js/16-prior-balance.js', './js/17-admin-invite.js', './js/18-contractors.js', './js/19-error-health.js', './js/20-edit-all-numbers.js', './js/21-support-button.js',
   './icons/icon-192.png', './icons/icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 self.addEventListener('install', (e) => {
@@ -14,6 +14,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.hostname.endsWith('sentry-cdn.com') || u.hostname.endsWith('sentry.io')) return; // رصد الأخطاء يذهب للشبكة مباشرة ولا يُحفظ
   if (u.hostname.endsWith('supabase.co')) return; // طلبات البيانات تذهب للسيرفر مباشرة
   if (u.origin === location.origin && u.pathname.includes('/preview/')) return; // النسخة التجريبية لها عامل خدمة خاص
   if (u.origin === location.origin && u.pathname.includes('/welcome/')) return; // صفحة التعريف لا تُحفظ مكان التطبيق
