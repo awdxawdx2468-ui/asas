@@ -1,5 +1,5 @@
 /* ===== سجل الأخطاء وصحة النظام (1.9.34) ===== */
-var ERRS={n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
+var ERRS={ns:0,n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
 (function(){
   const seen={};
   /* تسجيل الخطأ: نفس الخطأ مرة بالدقيقة، وحد 20 بالجلسة، والشاشة تُسجَّل مع الرسالة */
@@ -17,7 +17,7 @@ var ERRS={n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
   window.errBadge=()=>ERRS.n?` <i class="eb num">${ERRS.n}</i>`:'';
   window.errLoad=async function(){
     if(ERRS.busy||typeof IS_ADMIN==='undefined'||!IS_ADMIN||typeof SB==='undefined')return;ERRS.busy=1;const was=ERRS.n+'|'+ERRS.items;
-    try{const{data,error}=await SB.rpc('asas_admin_errors');if(!error&&data){ERRS.n=+data.new||0;ERRS.fx=+data.fixed_7d||0;ERRS.items=data.items||[];ERRS.ok=1}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
+    try{const{data,error}=await SB.rpc('asas_admin_errors');if(!error&&data){ERRS.n=+data.new||0;ERRS.ns=+data.new_sentry||0;ERRS.fx=+data.fixed_7d||0;ERRS.items=data.items||[];ERRS.ok=1}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
     ERRS.busy=0;ERRS.tl=Date.now();
     if(was!==ERRS.n+'|'+ERRS.items&&typeof V!=='undefined'&&(V.v==='admin'||V.v==='health')&&!document.getElementById('layer').innerHTML)render()};
   window.errPanel=function(d){
@@ -49,4 +49,19 @@ var ERRS={n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
   if(typeof checkAdmin==='function'){const c0=checkAdmin;checkAdmin=async function(){await c0.apply(this,arguments);if(IS_ADMIN)errLoad().then(()=>setTimeout(errNoteShow,700))}}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof IS_ADMIN!=='undefined'&&IS_ADMIN&&Date.now()-ERRS.tl>300000)errLoad().then(errNoteShow)});
   setInterval(()=>{if(!document.hidden)errNoteShow()},4000);
+})();
+
+/* ===== أخطاء الموبايل القادمة من سنتري (1.9.44): خانة مستقلة داخل «صحة النظام»، وتُحتسب مع تنبيه الإدارة والشارة ===== */
+(function(){
+  const ep=window.errPanel,ef=window.errFix,efa=window.errFixAll;
+  window.errPanel=function(d){
+    if(ERRS.items===null||!ERRS.ok)return ep(d);
+    const all=ERRS.items,n=ERRS.n,ns=Math.min(+ERRS.ns||0,n);
+    const S=all.filter(x=>x.origin==='sentry'),A=all.filter(x=>x.origin!=='sentry');let a,b;
+    try{ERRS.items=A;ERRS.n=n-ns;a=ep(d);ERRS.items=S;ERRS.n=ns;b=ep(d)}finally{ERRS.items=all;ERRS.n=n}
+    b=b.replace('🐞 الأخطاء','📱 أخطاء الموبايل (سنتري)').replace('لا توجد أخطاء جديدة ✅','لا توجد أخطاء جديدة من أجهزة المستخدمين ✅');
+    return a+b};
+  window.errFix=function(id){const it=(ERRS.items||[]).find(x=>x.eid===id);if(it&&it.origin==='sentry')ERRS.ns=Math.max(0,(+ERRS.ns||0)-1);return ef(id)};
+  window.errFixAll=function(){return efa()};
+  
 })();
