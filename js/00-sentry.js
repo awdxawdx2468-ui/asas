@@ -49,3 +49,7 @@
     }catch(e){}
   };
 })();
+/* اختبار يدوي: 5 ضغطات خلال 4 ثوانٍ على رقم الإصدار في «المزيد» ترسل خطأ تجريبياً بلا بيانات */
+(function(){var n=0,t=0;window.sentryTap=function(){var now=Date.now();if(now-t>4000)n=0;t=now;if(++n<5)return;n=0;
+  var ok=false;try{if(window.Sentry&&Sentry.captureException){Sentry.captureException(new Error('Sentry live test'));ok=true}}catch(e){}
+  try{toast(ok?'أُرسل اختبار إلى نظام الرصد':'نظام الرصد غير متاح حالياً')}catch(e){}}})();
