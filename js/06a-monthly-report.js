@@ -119,7 +119,7 @@ VIEWS.admin=()=>{if(!ADM.orgs){admLoad();return `<header class="top short"><div 
    <div class="cats">${tab('all','الكل')}${tab('trial','تجريبي')}${tab('paid','مشترك')}${tab('end','منتهي')}${cnt.stop?tab('stop','موقوف'):''}</div>
    <div class="fld"><div class="bx"><label for="adm-q">بحث بالاسم أو الرقم</label><input id="adm-q" value="${esc(ADM.q)}" oninput="ADM.q=this.value;clearTimeout(ADM.t);ADM.t=setTimeout(()=>{render();const i=$('#adm-q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div></div>
    <div class="list">${list.map(o=>{const[st,c]=admState(o);return `<button class="li" onclick="admSheet('${o.id}')"><div class="ic">🏢</div><div class="mid"><div class="t">${esc(o.name)}</div>
-     <div class="s">${esc(o.owner)} · <span class="num">${esc(o.phone)}</span> · <span class="num">${o.projects||0}</span> مشروع · <span class="num">${o.entries}</span> مبلغ · ${o.members} ${o.members===1?'مستخدم':'مستخدمين'}<br>🕒 آخر دخول: ${o.last_login?agoTxt(o.last_login):'—'}${o.renew?'<br><b style="color:var(--yeld)">🔔 طلب تجديد · <span class="num">'+String(o.renew).slice(0,10)+'</span></b>':''}<br>💾 ${o.last_backup?'آخر نسخة <span class="num">'+bkWhen(o.last_backup).split(' · ')[0]+'</span> · '+o.backups+' نسخة':'<span style="color:var(--red)">لا توجد نسخة احتياطية</span>'}</div></div><span class="chip ${c}">${st}</span></button>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}</div>
+     <div class="s">${esc(o.owner)} · <span class="num">${esc(o.phone)}</span> · <span class="num">${o.projects||0}</span> مشروع · <span class="num">${o.entries}</span> حركة · ${o.members} ${o.members===1?'مستخدم':'مستخدمين'}<br>🕒 آخر دخول: ${o.last_login?agoTxt(o.last_login):'—'}${o.renew?'<br><b style="color:var(--yeld)">🔔 طلب تجديد · <span class="num">'+String(o.renew).slice(0,10)+'</span></b>':''}<br>💾 ${o.last_backup?'آخر نسخة <span class="num">'+bkWhen(o.last_backup).split(' · ')[0]+'</span> · '+o.backups+' نسخة':'<span style="color:var(--red)">لا توجد نسخة احتياطية</span>'}</div></div><span class="chip ${c}">${st}</span></button>`}).join('')||'<div class="empty">لا توجد نتائج</div>'}</div>
    <button class="btn ghost" onclick="ADM.orgs=null;render()">↻ تحديث</button>
   </div>`};
 const APP_URL='https://awdxawdx2468-ui.github.io/asas/';
@@ -158,7 +158,7 @@ function admSheet(id){const o=ADM.orgs.find(x=>x.id===id);if(!o)return;ADM.cur=i
     ${box('آخر إضافة مبلغ',ago(o.last_entry))}
     ${box('الزبائن','<span class="num">'+(o.clients||0)+'</span>')}
     ${box('المشاريع','<span class="num">'+(o.projects||0)+'</span>')}
-    ${box('المبالغ المسجّلة','<span class="num">'+(o.entries||0)+'</span>')}
+    ${box('عدد الحركات المسجلة','<span class="num">'+(o.entries||0)+'</span>')}
     ${box('المستخدمون','<span class="num">'+(o.members||0)+'</span>')}
     ${box('إجمالي ما دفعه','<span class="num">'+fmt(o.paid_total||0)+'</span> د.ع')}
     ${box('تاريخ التسجيل','<span class="num">'+o.created_at.slice(0,10)+'</span>')}
@@ -227,7 +227,7 @@ $('#adm-go').onclick=async e=>{e.target.disabled=true;e.target.textContent='لح
 function admBack(){if(ADM.cur)admSheet(ADM.cur);else closeSheet()}
 function admDelAsk(id){const o=ADM.orgs.find(x=>x.id===id);
   sheet(`<h3 style="color:var(--red)">🗑️ حذف الحساب نهائياً</h3>
-   <div class="trialbar end" style="display:block;line-height:1.9">سيُحذف <b>${esc(o.name)}</b> وكل بياناته: <span class="num">${o.clients||0}</span> زبون، <span class="num">${o.projects||0}</span> مشروع، <span class="num">${o.entries||0}</span> مبلغ، الصور، النسخ الاحتياطية، والمستخدمين (<span class="num">${o.members||0}</span>).<br><b>لا يمكن استرجاعه.</b> يبقى رقمه محجوزاً ولا يحصل على تجربة مجانية أخرى.</div>
+   <div class="trialbar end" style="display:block;line-height:1.9">سيُحذف <b>${esc(o.name)}</b> وكل بياناته: <span class="num">${o.clients||0}</span> زبون، <span class="num">${o.projects||0}</span> مشروع، <span class="num">${o.entries||0}</span> حركة، الصور، النسخ الاحتياطية، والمستخدمين (<span class="num">${o.members||0}</span>).<br><b>لا يمكن استرجاعه.</b> يبقى رقمه محجوزاً ولا يحصل على تجربة مجانية أخرى.</div>
    <div class="fld" style="box-shadow:none;background:var(--soft)"><div class="bx"><label for="adm-del">للتأكيد اكتب رقم هاتفه: <span class="num">${esc(o.phone)}</span></label><input id="adm-del" class="num" inputmode="tel" style="text-align:right" oninput="$('#adm-delgo').disabled=phoneKey(this.value)!=='${esc(phoneKey(o.phone))}'"></div></div>
    <button class="btn" id="adm-delgo" disabled style="background:var(--red);color:#fff" onclick="admDel('${id}')">حذف نهائي</button>
    <button class="btn ghost" onclick="admSheet('${id}')">رجوع</button>`)}
