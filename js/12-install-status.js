@@ -22,13 +22,13 @@ const ORG_AV={stop:'#8b95a7',end:'#B42318',soon:'#C98A00',paid:'#169C55',trial:'
 admOrgs=function(){const O=realOrgs();const all=ADM.orgs;ADM.f=ADM.f||'all';
   const isPaid=o=>o.paid_until&&o.paid_until>=o.trial_until;
   const F={all:()=>true,call:isCall,paid:o=>!o.suspended_at&&dLeft(o)>0&&isPaid(o),trial:o=>!o.suspended_at&&dLeft(o)>0&&!isPaid(o),soon:o=>akey(o)==='soon',end:o=>akey(o)==='end',dorm:isDorm,stop:o=>!!o.suspended_at,
-    used:o=>(o.entries||0)>0,noent:o=>!(o.entries>0),app:o=>insKey(o)==='app',web:o=>insKey(o)==='web',none:o=>insKey(o)==='none',new:o=>Date.now()-Date.parse(o.created_at)<7*864e5};
-  const chips=[['all','الكل'],['call','متابعة'],['paid','مشترك'],['trial','تجريبي'],['soon','ينتهي قريباً'],['end','منتهي'],['dorm','راكد'],['stop','موقوف'],['used','سجّل مبالغ'],['noent','بلا مبالغ']]
-    .concat(ADM.ins?[['app','📱 مثبّت'],['web','🌐 متصفح'],['none','⏳ لم يفتح']]:[]).concat(ADM.f==='new'?[['new','جدد هذا الأسبوع']]:[]);
+    used:o=>(o.entries||0)>0,noent:o=>!(o.entries>0),app:o=>insKey(o)==='app',web:o=>insKey(o)==='web',none:o=>insKey(o)==='none',new:o=>Date.now()-Date.parse(o.created_at)<7*864e5,new24:o=>Date.now()-Date.parse(o.created_at)<864e5,act:o=>!o.suspended_at&&dLeft(o)>0};
+  const chips=[['all','الكل'],['call','متابعة'],['paid','مشترك'],['trial','تجريبي'],['soon','ينتهي قريباً'],['end','منتهي'],['dorm','راكد'],['stop','موقوف'],['used','سجّل حركات'],['noent','بلا حركات']]
+    .concat(ADM.ins?[['app','📱 مثبّت'],['web','🌐 متصفح'],['none','⏳ لم يفتح']]:[]).concat(ADM.f==='new'?[['new','جدد هذا الأسبوع']]:[]).concat(ADM.f==='new24'?[['new24','جدد (24 ساعة)']]:[]).concat(ADM.f==='act'?[['act','الفعّالون الآن']]:[]);
   const cnt=k=>(k==='all'?all:O).filter(F[k]).length;
-  const so=[['pri','الأولوية'],['end','الأقرب انتهاءً'],['new','الأحدث تسجيلاً'],['ent','الأكثر مبالغ'],['paid','الأكثر دفعاً'],['idle','الأقدم نشاطاً']];
+  const so=[['pri','الأولوية'],['end','الأقرب انتهاءً'],['new','الأحدث تسجيلاً'],['ent','الأكثر حركات'],['paid','الأكثر دفعاً'],['idle','الأقدم نشاطاً'],['mem','الأكثر مستخدمين'],['proj','الأكثر مشاريع']];
   const pri=o=>({end:1,soon:0,stop:4,trial:2,paid:3})[akey(o)]-(o.renew?1:0);
-  const S_={pri:(a,b)=>pri(a)-pri(b)||dLeft(a)-dLeft(b),end:(a,b)=>dLeft(a)-dLeft(b),new:(a,b)=>String(b.created_at).localeCompare(String(a.created_at)),ent:(a,b)=>(b.entries||0)-(a.entries||0),paid:(a,b)=>(b.paid_total||0)-(a.paid_total||0),idle:(a,b)=>idleDays(b)-idleDays(a)};
+  const S_={pri:(a,b)=>pri(a)-pri(b)||dLeft(a)-dLeft(b),end:(a,b)=>dLeft(a)-dLeft(b),new:(a,b)=>String(b.created_at).localeCompare(String(a.created_at)),ent:(a,b)=>(b.entries||0)-(a.entries||0),paid:(a,b)=>(b.paid_total||0)-(a.paid_total||0),idle:(a,b)=>idleDays(b)-idleDays(a),mem:(a,b)=>(b.members||0)-(a.members||0),proj:(a,b)=>(b.projects||0)-(a.projects||0)};
   if(!F[ADM.f])ADM.f='all';
   const q=(ADM.q||'').trim();const list=(ADM.f==='all'?all:O).filter(F[ADM.f]).filter(o=>!q||(o.name+' '+o.owner+' '+o.phone).includes(q)).sort(S_[ADM.s]);
   const card=o=>{const k=akey(o),n=dLeft(o),end=[o.trial_until,o.paid_until].filter(Boolean).sort().pop(),fd=fdOf(o.id),ik=insKey(o);
@@ -36,7 +36,7 @@ admOrgs=function(){const O=realOrgs();const all=ADM.orgs;ADM.f=ADM.f||'all';
     return `<button class="oc" onclick="admSheet('${o.id}')"><span class="av" style="background:${ORG_AV[k]}">${ini}</span><div class="om">
       <div class="ot"><b>${esc(o.name)}</b>${ik==='app'?'<i title="مثبّت">📱</i>':ik==='web'?'<i title="متصفح فقط">🌐</i>':''}${fd?'<span class="fdb">🏅 مؤسس</span>':''}${isDorm(o)?'<span class="drb">💤 راكد</span>':''}</div>
       <div class="os">حتى <span class="num">${end?bkWhen(end).split(' · ')[0]:'—'}</span>${n>0?' · <span class="num">'+n+'</span> يوماً':''}</div>
-      <div class="os">🕒 آخر دخول: ${o.last_login?agoTxt(o.last_login):'لم يدخل بعد'} · <span class="num">${o.entries||0}</span> مبلغ</div>
+      <div class="os">🕒 آخر دخول: ${o.last_login?agoTxt(o.last_login):'لم يدخل بعد'} · <span class="num">${o.entries||0}</span> حركة</div>
       ${o.renew?'<div class="os" style="color:var(--yeld);font-weight:700">🔔 طلب تجديد · <span class="num">'+bkWhen(o.renew).split(' · ')[0]+'</span></div>':''}</div>
       <span class="ost" style="color:${AK_C[k]};background:${AK_C[k]}1a">${ch}</span><em>‹</em></button>`};
   return fdTiles()+`<div class="cats oc-f">${chips.map(([k,t])=>`<button class="${ADM.f===k?'on':''}" onclick="ADM.f='${k}';render()">${t} <span class="num">${cnt(k)}</span></button>`).join('')}</div>
@@ -60,7 +60,7 @@ function grpSheet(k){GRP=k;const O=realOrgs();let h='';
   if(k==='fd'){const F=ADM.fd;const list=(ADM.orgs||[]).filter(o=>fdOf(o.id)).sort((a,b)=>fdOf(a.id).no-fdOf(b.id).no);const left=F?Math.max(0,F.max-F.n):0;
     h=`<h3>🏅 المؤسسون</h3><p class="note" style="margin:0 0 8px">باقٍ <b class="num">${left}</b> مقعداً من <span class="num">${F?F.max:50}</span> · المسجّلون <b class="num">${list.length}</b></p>
      ${list.map(o=>{const f=fdOf(o.id),days=Math.floor((Date.now()-Date.parse(o.created_at))/864e5),idle=!f.used&&!(o.entries>0);
-       return grpRow(o,`مؤسس رقم <span class="num">${f.no}</span> · ${idle?`<b style="color:var(--red)">⚠️ لم يسجّل أي مبلغ بعد${days>0?' (سجّل '+agoTxt(o.created_at)+')':''}</b>`:`<span class="num">${o.entries||0}</span> مبلغ`}${ADM.ins?' · '+insBadge(insKey(o)):''}`)}).join('')||'<div class="empty">لا يوجد مؤسسون بعد</div>'}`}
+       return grpRow(o,`مؤسس رقم <span class="num">${f.no}</span> · ${idle?`<b style="color:var(--red)">⚠️ لم يسجّل أي مبلغ بعد${days>0?' (سجّل '+agoTxt(o.created_at)+')':''}</b>`:`<span class="num">${o.entries||0}</span> حركة`}${ADM.ins?' · '+insBadge(insKey(o)):''}`)}).join('')||'<div class="empty">لا يوجد مؤسسون بعد</div>'}`}
   else{const c={app:[],web:[],none:[]};O.forEach(o=>{const kk=insKey(o);if(kk)c[kk].push(o)});
     const tb=(t,l)=>`<button class="${k===t?'on':''}" onclick="grpSheet('${t}')">${l} <span class="num">${c[t].length}</span></button>`;
     h=`<h3>📲 تثبيت التطبيق</h3>${ADM.ins?'':'<div class="srvnote">يعمل بعد «ارفع»: يبدأ التسجيل من أول فتح للتطبيق بعد التحديث.</div>'}
