@@ -326,7 +326,7 @@ memberSheet=function(id){const m=id?MEMBERS.find(x=>x.user_id===id):null;
    <div id="siform">${siForm()}</div>
    <button class="btn" onclick="memberSave('${id}')"><span class="ck">✓</span> حفظ</button>
    <div class="fld"><div class="bx"><label for="m-pw">كلمة سر جديدة</label><input id="m-pw" class="num" style="text-align:right" placeholder="6 أحرف على الأقل"></div></div>
-   <button class="btn ghost" onclick="const p=$('#m-pw').value;if(p.length<6)return toast('كلمة السر 6 أحرف على الأقل');memberAct('password','${id}',{password:p})">تغيير كلمة السر</button>
+   <button class="btn ghost" onclick="const p=$('#m-pw').value;if(pwWeak(p))return toast(PW_MSG);memberAct('password','${id}',{password:p})">تغيير كلمة السر</button>
    <button class="btn ghost" onclick="memberAct('update','${id}',{active:${!m.active}})">${m.active?'إيقاف الدخول مؤقتاً':'إعادة التفعيل'}</button>
    <button class="btn ghost" onclick="closeSheet();go('staff','${id}')">💼 العهدة</button>
    <button class="btn del" onclick="if(custOf('${id}').left)return toast('لديه عهدة متبقية '+fmt(custOf('${id}').left)+' ${OS()}. سجّل «استلمت الباقي» أولاً');ask('حذف ${esc(m.name)} نهائياً؟ لن يتمكّن من الدخول بعد الآن، وتبقى المبالغ التي سجّلها.','حذف المستخدم',()=>memberAct('remove','${id}'))">حذف المستخدم</button>`)};
@@ -369,7 +369,7 @@ function joinPaint(){const i=JOIN.info;$('#layer').innerHTML='';
     <button class="btn y" ${JOIN.busy?'disabled':''} onclick="joinGo()">${JOIN.busy?'يرجى الانتظار…':'تفعيل الحساب والدخول'}</button>
     <p class="note">يمكنك بعدها الدخول بالرقم وكلمة السر نفسيهما من أي جهاز، فاحتفظ بهما.</p>`}</div></div>`}
 async function joinGo(){if(JOIN.busy)return;const a=$('#j-pw').value,b=$('#j-pw2').value;const pe=$('#j-ph');if(pe){JOIN.ph=pe.value;if(!normPhone(pe.value,ccOf('j-ph'))){JOIN.err=phErr('j-ph');return joinPaint()}}
-  if(a.length<6){JOIN.err='كلمة السر 6 أحرف على الأقل';return joinPaint()}if(a!==b){JOIN.err='كلمتا السر غير متطابقتين';return joinPaint()}
+  if(pwWeak(a)){JOIN.err=PW_MSG;return joinPaint()}if(a!==b){JOIN.err='كلمتا السر غير متطابقتين';return joinPaint()}
   JOIN.busy=true;JOIN.err='';joinPaint();
   try{const r=await joinCall({action:'accept',code:JOIN.code,password:a,phone:pe?phoneDisp(normPhone(pe.value,ccOf('j-ph'))):''});const ph=normPhone(r.phone);
     const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:a});if(error)throw new Error('تم تفعيل الحساب ✓ سجّل الدخول برقمك وكلمة السر');await pwaKeyMake(ph+'@asas.app',a);
