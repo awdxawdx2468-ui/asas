@@ -155,7 +155,7 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    ${up?`<div class="fld"><div class="bx"><label for="a-name">اسمك</label><input id="a-name" autocomplete="name" placeholder="م. علي الطامي"></div></div>
    <div class="fld"><div class="bx"><label for="a-co">اسم شركتك أو مكتبك (اختياري)</label><input id="a-co" placeholder="شركة الطامي للبناء"></div></div>`:''}
    <div class="fld"><div class="bx"><label for="a-ph">رقم الموبايل</label><input id="a-ph" class="num" inputmode="tel" autocomplete="username" placeholder="${ccPh(CCSEL['a-ph']||ccMem()||'964')}" style="text-align:right"></div>${ccPick('a-ph')}</div>
-   <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'8 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
+   <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
    ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}

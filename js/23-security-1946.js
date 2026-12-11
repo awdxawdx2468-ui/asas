@@ -1,13 +1,8 @@
 /* 1.9.46 — الأمان: سياسة كلمة السر + التحقق بخطوتين (TOTP، اختياري) + بوابة الدخول */
 
-/* ---------- كلمة السر: 8 أحرف على الأقل وغير شائعة ---------- */
-const PW_MSG='كلمة السر 8 أحرف أو أرقام على الأقل، ويجب ألّا تكون سهلة التخمين (مثل 12345678).';
-const PW_COMMON=['12345678','123456789','1234567890','87654321','987654321','11111111','00000000','12341234','password','password1','qwertyui','qwerty123','iloveyou','abcd1234','asas1234','asasasas','07701234','07801234','07901234'];
-function pwWeak(p){p=String(p||'');if(p.length<8||p.length>72)return true;
-  if(/^(.)\1+$/.test(p))return true;            /* حرف واحد مكرر */
-  const l=p.toLowerCase();if(PW_COMMON.indexOf(l)>-1)return true;
-  let seq=true;for(let i=1;i<l.length;i++){if(l.charCodeAt(i)-l.charCodeAt(i-1)!==1){seq=false;break}}if(seq)return true; /* أرقام أو حروف متتالية */
-  return false}
+/* ---------- كلمة السر: 6 أحرف على الأقل (والأطول مسموح) ---------- */
+const PW_MSG='كلمة السر 6 أحرف على الأقل';
+function pwWeak(p){p=String(p||'');return p.length<6}
 
 /* ---------- التحقق بخطوتين ---------- */
 const MFA={fid:null,res:null,busy:false};

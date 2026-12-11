@@ -325,7 +325,7 @@ memberSheet=function(id){const m=id?MEMBERS.find(x=>x.user_id===id):null;
   sheet(`<h3>${esc(m.name)}</h3><p class="note"><span class="num">${esc(m.phone||'')}</span></p>
    <div id="siform">${siForm()}</div>
    <button class="btn" onclick="memberSave('${id}')"><span class="ck">✓</span> حفظ</button>
-   <div class="fld"><div class="bx"><label for="m-pw">كلمة سر جديدة</label><input id="m-pw" class="num" style="text-align:right" placeholder="8 أحرف على الأقل"></div></div>
+   <div class="fld"><div class="bx"><label for="m-pw">كلمة سر جديدة</label><input id="m-pw" class="num" style="text-align:right" placeholder="6 أحرف على الأقل"></div></div>
    <button class="btn ghost" onclick="const p=$('#m-pw').value;if(pwWeak(p))return toast(PW_MSG);memberAct('password','${id}',{password:p})">تغيير كلمة السر</button>
    <button class="btn ghost" onclick="memberAct('update','${id}',{active:${!m.active}})">${m.active?'إيقاف الدخول مؤقتاً':'إعادة التفعيل'}</button>
    <button class="btn ghost" onclick="closeSheet();go('staff','${id}')">💼 العهدة</button>
@@ -363,7 +363,7 @@ function joinPaint(){const i=JOIN.info;$('#layer').innerHTML='';
    <div class="wrap auth-card">${!i&&!JOIN.err?'<div class="empty">يرجى الانتظار…</div>':!i?`<div class="auth-err">${esc(JOIN.err)}</div><button class="btn ghost" onclick="location.href=location.pathname">فتح صفحة الدخول</button>`:`
     <div class="sijoin"><div>أهلاً <b>${esc(i.name)}</b></div><div>${i.by?esc(i.by)+' يدعوك':'تمت دعوتك'} للانضمام بصفة: <b>${esc(i.title)}</b></div></div>
     ${i.phone?`<div class="fld"><div class="bx"><label>رقم الموبايل</label><input class="num" value="${esc(i.phone)}" disabled style="text-align:right" dir="ltr"></div><span class="mut">🔒</span></div>`:`<div class="fld"><div class="bx"><label for="j-ph">رقم موبايلك</label><input id="j-ph" class="num" inputmode="tel" autocomplete="tel" placeholder="${ccPh(CCSEL['j-ph']||'964')}" style="text-align:right" value="${esc(JOIN.ph||'')}"></div>${ccPick('j-ph')}</div>`}
-    <div class="fld"><div class="bx"><label for="j-pw">اختر كلمة سر</label><input id="j-pw" type="password" autocomplete="new-password" placeholder="8 أحرف أو أرقام على الأقل"></div></div>
+    <div class="fld"><div class="bx"><label for="j-pw">اختر كلمة سر</label><input id="j-pw" type="password" autocomplete="new-password" placeholder="6 أحرف أو أرقام على الأقل"></div></div>
     <div class="fld"><div class="bx"><label for="j-pw2">أعد كتابة كلمة السر</label><input id="j-pw2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')joinGo()"></div></div>
     ${JOIN.err?`<div class="auth-err">${esc(JOIN.err)}</div>`:''}
     <button class="btn y" ${JOIN.busy?'disabled':''} onclick="joinGo()">${JOIN.busy?'يرجى الانتظار…':'تفعيل الحساب والدخول'}</button>
