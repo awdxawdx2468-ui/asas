@@ -155,7 +155,7 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    ${up?`<div class="fld"><div class="bx"><label for="a-name">اسمك</label><input id="a-name" autocomplete="name" placeholder="م. علي الطامي"></div></div>
    <div class="fld"><div class="bx"><label for="a-co">اسم شركتك أو مكتبك (اختياري)</label><input id="a-co" placeholder="شركة الطامي للبناء"></div></div>`:''}
    <div class="fld"><div class="bx"><label for="a-ph">رقم الموبايل</label><input id="a-ph" class="num" inputmode="tel" autocomplete="username" placeholder="${ccPh(CCSEL['a-ph']||ccMem()||'964')}" style="text-align:right"></div>${ccPick('a-ph')}</div>
-   <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
+   <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'8 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
    ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}
@@ -166,7 +166,7 @@ function helmet(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64
 async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=normPhone($('#a-ph').value,ccOf('a-ph')),pw=$('#a-pw').value;
   const name=up?$('#a-name').value.trim():'',co=up?$('#a-co').value.trim():'';
   const keep={ph:$('#a-ph').value,name,co};
-  if(up&&!name)return authErr('اكتب اسمك',keep);if(!ph)return authErr(phErr('a-ph'),keep);if(pw.length<6)return authErr('كلمة السر 6 أحرف على الأقل',keep);
+  if(up&&!name)return authErr('اكتب اسمك',keep);if(!ph)return authErr(phErr('a-ph'),keep);if(!pw)return authErr('اكتب كلمة السر',keep);if(up&&pwWeak(pw))return authErr(PW_MSG,keep);
   AUTH.busy=true;AUTH.err='';render();refill(keep);
   try{if(up){const r=await fetch(CLOUD.url+'/functions/v1/asas-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:J({phone:phoneDisp(ph),password:pw,name,company:co})});
       const j=await r.json().catch(()=>({}));if(!r.ok&&j.error!=='taken')throw new Error(j.msg||'تعذّر إنشاء الحساب');if(j.error==='taken'){AUTH.tab='in';throw new Error(j.msg)}}
@@ -239,6 +239,7 @@ VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضا
     ${li("go('trash')",'🗑️','سلة المحذوفات',n+' عنصر'+(CAN.del?' قابل للاسترجاع':''))}
     ${li("go('backups')",'💾','النسخ الاحتياطي',CAN.admin?'كل النسخ في مكان واحد: على هاتفك، والسحابية، والخارجية':'تنزيل نسخة من بياناتك على هاتفك')}
     ${li('bioToggle()','🔐','القفل بالبصمة / Face ID',bioKey()?'مفعّل على هذا الجهاز · اضغط للإلغاء':'غير مفعّل · اضغط للتفعيل')}
+    ${li('mfaOpen()','🛡️','التحقق بخطوتين','حماية إضافية برمز من تطبيق المصادقة عند الدخول')}
     ${IS_ADMIN?li("go('admin')",'🛠️','لوحة إدارة أسس','المكاتب المسجّلة وتفعيل الاشتراكات','hl'):''}
     ${CAN.admin?li('subSheet()','⭐','الاشتراك',subLabel()):''}
    </div>

@@ -65,15 +65,15 @@ function memberSheet(id){const m=id?MEMBERS.find(x=>x.user_id===id):null;
    <button class="btn" onclick="memberAdd()"><span class="ck">✓</span> إضافة</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`);
   sheet(`<h3>${esc(m.name)}</h3><p class="note"><span class="num">${esc(m.phone||'')}</span></p>${roleSel(m.is_engineer?'engineer':m.role)}
    <button class="btn" onclick="memberAct('update','${id}',{role:$('#m-role').value})"><span class="ck">✓</span> حفظ الصلاحية</button>
-   <div class="fld"><div class="bx"><label for="m-pw">كلمة سر جديدة</label><input id="m-pw" class="num" style="text-align:right" placeholder="6 أحرف على الأقل"></div></div>
-   <button class="btn ghost" onclick="const p=$('#m-pw').value;if(p.length<6)return toast('كلمة السر 6 أحرف على الأقل');memberAct('password','${id}',{password:p})">تغيير كلمة السر</button>
+   <div class="fld"><div class="bx"><label for="m-pw">كلمة سر جديدة</label><input id="m-pw" class="num" style="text-align:right" placeholder="8 أحرف على الأقل"></div></div>
+   <button class="btn ghost" onclick="const p=$('#m-pw').value;if(pwWeak(p))return toast(PW_MSG);memberAct('password','${id}',{password:p})">تغيير كلمة السر</button>
    <button class="btn ghost" onclick="memberAct('update','${id}',{active:${!m.active}})">${m.active?'إيقاف الدخول مؤقتاً':'إعادة التفعيل'}</button>
    <button class="btn ghost" onclick="closeSheet();go('staff','${id}')">💼 العهدة والمشاريع</button>
    <button class="btn del" onclick="if(custOf('${id}').left)return toast('لديه عهدة متبقية '+fmt(custOf('${id}').left)+' ${OS()}. سجّل «استلمت الباقي» أولاً');ask('حذف ${esc(m.name)} نهائياً؟ لن يتمكّن من الدخول بعد الآن، وتبقى المبالغ التي سجّلها.','حذف المستخدم',()=>memberAct('remove','${id}'))">حذف المستخدم</button>`)}
 async function callMember(body){const{data,error}=await SB.functions.invoke('asas-member',{body:Object.assign({org_id:ME.org},body)});
   if(error){let msg='تعذّر التنفيذ، تأكد من الإنترنت';try{const j=await error.context.json();if(j.msg)msg=j.msg}catch(e){}throw new Error(msg)}return data}
 async function memberAdd(){const name=$('#m-name').value.trim(),ph=normPhone($('#m-ph').value,ccOf('m-ph')),pw=$('#m-pw').value.trim(),role=$('#m-role').value;
-  if(!name)return toast('اكتب الاسم');if(!ph)return toast(phErr('m-ph'));if(pw.length<6)return toast('كلمة السر 6 أحرف على الأقل');
+  if(!name)return toast('اكتب الاسم');if(!ph)return toast(phErr('m-ph'));if(pwWeak(pw))return toast(PW_MSG);
   try{await callMember({action:'add',name,phone:phoneDisp(ph),password:pw,role});closeSheet();toast('تمت إضافة '+name+' ✓');
     sheet(`<h3>تمت إضافة ${esc(name)} ✓</h3><p class="note">أرسل له هذه المعلومات ليتمكّن من الدخول:</p><div class="card" style="padding:14px;line-height:2">الرقم: <b class="num" dir="ltr">${phoneDisp(ph)}</b><br>كلمة السر: <b class="num">${esc(pw)}</b></div><button class="btn" onclick="closeSheet()">تم</button>`);loadMembers()}
   catch(e){toast(e.message)}}
