@@ -120,7 +120,10 @@ function paginate(src,out){const M=DOCMETA;const pages=[];let page,body;const H=
   const curB=()=>{let b=body.lastElementChild;if(!b||!b.classList.contains('st-b')){b=document.createElement('div');b.className='st-b';body.appendChild(b)}return b};
   const brk=()=>{const b=body.lastElementChild;const prev=b&&b.classList.contains('st-b')?b.lastElementChild:null;
     if(prev&&prev.classList.contains('st-h3')){prev.remove();newPage();curB().appendChild(prev)}else newPage()};
-  const put=(n,inB)=>{(inB?curB():body).appendChild(n);if(fits())return;n.remove();if(inB)brk();else newPage();(inB?curB():body).appendChild(n)};
+  const put=(n,inB)=>{(inB?curB():body).appendChild(n);if(fits())return;
+    /* 1.9.40: بطاقة صورة الوصل تُصغَّر درجات لتملأ ما تبقى من الصفحة بدل ترك فراغ ونزولها لصفحة جديدة */
+    if(n.classList.contains('rp-ph')){const im=n.querySelector('img');if(im){for(const h of [160,150,140,130]){im.style.height=h+'mm';if(fits())return}im.style.height=''}}
+    n.remove();if(inB)brk();else newPage();(inB?curB():body).appendChild(n)};
   const putTable=t=>{const head=t.tHead,rows=[...t.tBodies[0].rows];let tb;
     const start=()=>{const nt=document.createElement('table');nt.className=t.className;nt.appendChild(head.cloneNode(true));tb=document.createElement('tbody');nt.appendChild(tb);curB().appendChild(nt);return nt};
     let nt=start();
@@ -258,7 +261,7 @@ function showPeriod(pid,from,to){readSTM();if(!okDate(from)||!okDate(to))return 
 
 /* نافذة اختيار نوع الكشف: ثلاثة خيارات فقط */
 function stvBtn(fn){return `<button class="stv" onclick="${fn}">${pjIc('doc')}<span>عرض الكشف</span></button>`}
-function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);const np=es.filter(e=>e.kind==='out'&&e.att).length;
+function showStatement(pid){const p=P(pid),c=C(p.cid)||{},L=pays(p),k=calc(p);const es=entriesOf(pid);const np=es.filter(e=>e.kind==='out').reduce((n,e)=>n+attsOf(e).length,0);
   sheet(`<h3>كشف ${esc(c.name)} · ${esc(p.name)}</h3>
    <p class="note" style="margin:0">كل كشف يعرض كل وصل بسطر مع المجموع. اختر نوع الكشف:</p>
    ${np?`<label class="ck2"><input type="checkbox" id="st-ph" ${STM.ph?'checked':''}><span>أرفق صور الوصولات (<span class="num">${np}</span> صورة): يظهر عمود «صورة الوصل» بزر «🧾 عرض» لكل وصل</span></label>`:''}

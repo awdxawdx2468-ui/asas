@@ -44,7 +44,7 @@ admSheet=function(id,tab){const o=ADM.orgs.find(x=>x.id===id);if(!o)return;if(AD
     ${box('آخر دخول',ago(o.last_login))}
     ${box('آخر إضافة مبلغ',ago(o.last_entry))}
     ${box('الزبائن','<span class="num">'+(o.clients||0)+'</span>')}
-    ${box('المبالغ المسجّلة','<span class="num">'+(o.entries||0)+'</span>')}
+    ${box('عدد الحركات المسجلة','<span class="num">'+(o.entries||0)+'</span>')}
     ${box('إجمالي ما دفعه','<span class="num">'+fmt(o.paid_total||0)+'</span> د.ع')}
     ${box('تاريخ التسجيل','<span class="num">'+o.created_at.slice(0,10)+'</span>')}</div>
    ${U.p&&U.pr>=U.p*.8||U.used>=U.u?`<div class="okbox" style="background:#FFF6DC;color:#7A5300">📈 قرّب من حد باقته${U.trial?' (التجربة بحدود باقة فريق)':''}. فرصة تعرض عليه ${U.pl==='فرد'?'باقة فريق':U.pl==='فريق'?'باقة مكتب':'مهندس إضافي'}.</div>`:''}

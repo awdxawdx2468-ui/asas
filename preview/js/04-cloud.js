@@ -166,7 +166,7 @@ function helmet(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64
 async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=normPhone($('#a-ph').value,ccOf('a-ph')),pw=$('#a-pw').value;
   const name=up?$('#a-name').value.trim():'',co=up?$('#a-co').value.trim():'';
   const keep={ph:$('#a-ph').value,name,co};
-  if(up&&!name)return authErr('اكتب اسمك',keep);if(!ph)return authErr(phErr('a-ph'),keep);if(pw.length<6)return authErr('كلمة السر 6 أحرف على الأقل',keep);
+  if(up&&!name)return authErr('اكتب اسمك',keep);if(!ph)return authErr(phErr('a-ph'),keep);if(!pw)return authErr('اكتب كلمة السر',keep);if(up&&pwWeak(pw))return authErr(PW_MSG,keep);
   AUTH.busy=true;AUTH.err='';render();refill(keep);
   try{if(up){const r=await fetch(CLOUD.url+'/functions/v1/asas-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:J({phone:phoneDisp(ph),password:pw,name,company:co})});
       const j=await r.json().catch(()=>({}));if(!r.ok&&j.error!=='taken')throw new Error(j.msg||'تعذّر إنشاء الحساب');if(j.error==='taken'){AUTH.tab='in';throw new Error(j.msg)}}
@@ -239,6 +239,7 @@ VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضا
     ${li("go('trash')",'🗑️','سلة المحذوفات',n+' عنصر'+(CAN.del?' قابل للاسترجاع':''))}
     ${li("go('backups')",'💾','النسخ الاحتياطي',CAN.admin?'كل النسخ في مكان واحد: على هاتفك، والسحابية، والخارجية':'تنزيل نسخة من بياناتك على هاتفك')}
     ${li('bioToggle()','🔐','القفل بالبصمة / Face ID',bioKey()?'مفعّل على هذا الجهاز · اضغط للإلغاء':'غير مفعّل · اضغط للتفعيل')}
+    ${li('mfaOpen()','🛡️','التحقق بخطوتين','حماية إضافية برمز من تطبيق المصادقة عند الدخول')}
     ${IS_ADMIN?li("go('admin')",'🛠️','لوحة إدارة أسس','المكاتب المسجّلة وتفعيل الاشتراكات','hl'):''}
     ${CAN.admin?li('subSheet()','⭐','الاشتراك',subLabel()):''}
    </div>
