@@ -158,7 +158,7 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
-   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}
+   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك، باستثناء فريق الدعم الفني في أسس عند الحاجة إلى حل مشكلة تقنية في حسابك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}
    <button class="btn ghost" onclick="startDemo()">جرّب دون حساب (بيانات تجريبية)</button>
   </div>
   <p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>${verLine()}</div>`};
