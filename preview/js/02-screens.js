@@ -198,7 +198,7 @@ VIEWS.more=()=>`<header class="top short"><div class="hdr"><div><h1>المزيد
    </div>
    <div class="list"><button class="li" onclick="ask('مسح كل البيانات وإعادة البيانات التجريبية؟','نعم، أعد التجربة',()=>{S=demo();save();go('home')})"><div class="ic">↺</div><div class="mid"><div class="t">إعادة البيانات التجريبية</div><div class="s">للتجربة فقط</div></div></button>
    <button class="li" onclick="ask('ابدأ دفتراً فارغاً بهوية شركتك؟ ستُحذف البيانات التجريبية.','ابدأ فارغاً',()=>{const co=S.co;S=demo();S.clients=[];S.projects=[];S.entries=[];S.seq={in:0,out:0,st:0};S.demo=false;S.co=co;save();go('settings')})"><div class="ic">✨</div><div class="mid"><div class="t">ابدأ دفتراً فارغاً</div><div class="s">احذف البيانات التجريبية</div></div></button></div>
-   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></p>
+   <p class="note" style="text-align:center">${PLATFORM.footer}${subTail()}</p>
   </div>`;
 VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="hdr"><div><h1>هوية الشركة</h1><p>تظهر في التطبيق وعلى كل الكشوف</p></div><button class="back" onclick="go('more')">→</button></div></header>
   <div class="wrap" style="margin-top:14px">
