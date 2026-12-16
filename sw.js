@@ -18,6 +18,7 @@ self.addEventListener('fetch', (e) => {
   if (u.hostname.endsWith('supabase.co')) return; // طلبات البيانات تذهب للسيرفر مباشرة
   if (u.origin === location.origin && u.pathname.includes('/preview/')) return; // النسخة التجريبية لها عامل خدمة خاص
   if (u.origin === location.origin && u.pathname.includes('/welcome/')) return; // صفحة التعريف لا تُحفظ مكان التطبيق
+  if (u.origin === location.origin && u.pathname.includes('/privacy/')) return; // سياسة الخصوصية صفحة مستقلة
   const isPage = r.mode === 'navigate';
   if (isPage || u.origin === location.origin) {
     // الشبكة أولاً حتى تصل التحديثات فوراً، والنسخة المحفوظة عند انقطاع الإنترنت
