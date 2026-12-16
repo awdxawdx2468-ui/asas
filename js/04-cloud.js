@@ -158,10 +158,10 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
-   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.</p>`:`<p class="note">نسيت كلمة السر؟ تواصل معنا على <b class="num">${PLATFORM.phone}</b>. ويطلبها المساعد من صاحب الحساب.</p>`}
+   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.</p>`:`<p class="note">نسيت كلمة السر؟ ${isPlay()?'تواصل مع إدارة أسس.':`تواصل معنا على <b class="num">${PLATFORM.phone}</b>.`} ويطلبها المساعد من صاحب الحساب.</p>`}
    <button class="btn ghost" onclick="startDemo()">جرّب دون حساب (بيانات تجريبية)</button>
   </div>
-  <p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>${verLine()}</div>`};
+  ${isPlay()?'':`<p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>`}${verLine()}</div>`};
 function helmet(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M10 42a22 22 0 0 1 44 0z" fill="#F5B800"/><path d="M27 20h10v22H27z" fill="#E0A200"/><rect x="6" y="41" width="52" height="7" rx="3.5" fill="#F5B800"/></svg>`}
 async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=normPhone($('#a-ph').value,ccOf('a-ph')),pw=$('#a-pw').value;
   const name=up?$('#a-name').value.trim():'',co=up?$('#a-co').value.trim():'';
@@ -216,7 +216,7 @@ async function logout(){if(pendingCount()){await push();if(pendingCount())return
 async function doLogout(){pwaKeyClear();await poolRelease();try{localStorage.removeItem(cacheKey())}catch(e){}idbDel(cacheKey());await SB.auth.signOut().catch(()=>{});MODE='demo';ME=null;S=null;IS_ADMIN=false;ADM.orgs=null;BK.list=null;setCan();AUTH={tab:'in',busy:false,err:''};go('login')}
 
 /* --- الصلاحيات في الواجهة --- */
-const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف. للاشتراك: '+PLATFORM.contact;
+const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?' تواصل مع إدارة أسس للاشتراك.':' للاشتراك: '+PLATFORM.contact);
 const guard=(fn,need,msg)=>function(){if(!CAN[need])return toast(subEnded()?ENDMSG:msg);return fn.apply(this,arguments)};
 const _trialLeft=trialLeft;trialLeft=function(){const n=subLeft();return n===null?_trialLeft():Math.max(0,n)};
 const SUPPORT_NOTE='بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.';
@@ -247,7 +247,7 @@ VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضا
    <button class="btn logout" onclick="logout()">🚪 تسجيل الخروج</button>
    ${MODE==='cloud'?`<p class="note privnote">🔒 ${SUPPORT_NOTE}</p>`:''}
    ${verLine()}
-   <p class="note" style="text-align:center">${PLATFORM.footer} · للاشتراك: <span class="num">${PLATFORM.contact}</span></p>
+   <p class="note" style="text-align:center">${PLATFORM.footer}${subTail()}</p>
   </div>`};
 const _settings=VIEWS.settings;
 VIEWS.settings=()=>{let h=_settings();if(MODE==='cloud')h=h.replace(/<div class="fld"><div class="bx"><label for="s-me">[\s\S]*?<\/div><\/div>/,'');return h};

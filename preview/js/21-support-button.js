@@ -6,7 +6,7 @@ function supportMsg(){let co='';try{co=(S.co.short||S.co.name||'')}catch(e){}let
 function supportUrl(){return 'https://wa.me/'+waNum(PLATFORM.contact)+'?text='+encodeURIComponent(supportMsg())}
 function supportPill(){return `<a class="spt" href="${supportUrl()}" target="_blank" rel="noopener" aria-label="الدعم الفني عبر واتساب"><b>${SUPPORT_IC}<span>الدعم الفني</span></b><small>اضغط للمراسلة</small></a>`}
 MAINTABS.forEach(k=>{const f=VIEWS[k];if(!f)return;VIEWS[k]=function(a){let h=f.apply(this,arguments);
-  if(typeof h!=='string')return h;const m=h.match(/<header class="top[^"]*">/);if(!m)return h;
+  if(typeof h!=='string'||isPlay())return h;const m=h.match(/<header class="top[^"]*">/);if(!m)return h;
   const hs=h.indexOf(m[0]),he=h.indexOf('</header>',hs);if(he<0)return h;
   const bi=h.indexOf('<button class="ib',hs);
   if(bi>=0&&bi<he){const be=h.indexOf('</button>',bi)+9;h=h.slice(0,bi)+'<div class="spcol">'+h.slice(bi,be)+supportPill()+'</div>'+h.slice(be)}
