@@ -200,7 +200,7 @@ async function ntfSave(){const v={tg_token:$('#tg-t').value.trim(),tg_chat:$('#t
   if(v.tg_on&&(!v.tg_token||!v.tg_chat))return toast('أدخل رمز البوت والمعرّف أولاً');if(v.wa_on&&(!v.wa_phone||!v.wa_key))return toast('أدخل الرقم والرمز أولاً');
   if(await setSave('notify',v,(v.tg_on||v.wa_on)?'فُعّلت الإشعارات ✓':'أُوقفت الإشعارات'))ntfSheet()}
 
-const AUD_L={view:'👁 مشاهدة الحساب',activate:'تفعيل / تجديد',info:'تعديل بيانات',expiry:'ضبط تاريخ الانتهاء',extend:'تمديد مجاني',suspend:'إيقاف',resume:'تشغيل',cancel:'إلغاء التفعيل',password:'كلمة مرور مؤقتة',note:'ملاحظة',delete:'حذف حساب',pay_edit:'تعديل دفعة',pay_del:'حذف دفعة',settings_set:'تغيير الإعدادات',drive_token:'رمز Google Drive'};
+const AUD_L={viewas_on:'👁 تفعيل مشاهدة الحسابات',viewas_off:'🚫 إيقاف مشاهدة الحسابات',view:'👁 مشاهدة الحساب',activate:'تفعيل / تجديد',info:'تعديل بيانات',expiry:'ضبط تاريخ الانتهاء',extend:'تمديد مجاني',suspend:'إيقاف',resume:'تشغيل',cancel:'إلغاء التفعيل',password:'كلمة مرور مؤقتة',note:'ملاحظة',delete:'حذف حساب',pay_edit:'تعديل دفعة',pay_del:'حذف دفعة',settings_set:'تغيير الإعدادات',drive_token:'رمز Google Drive'};
 async function auditSheet(){sheet(shd('🧾 سجل النشاط','آخر العمليات التي أجريتها على المكاتب والإعدادات.')+`<div id="aud" class="list"><div class="empty">جارٍ التحميل…</div></div>${backB}`);
   if(!ADM.v6){$('#aud').innerHTML=`<div class="empty">🧾 ${NEEDSRV}.<br><small>بعدها يُسجَّل هنا كل تفعيل أو تمديد أو إيقاف أو تعديل دفعة أو إعداد مع وقته.</small></div>`;return}
   const d=await admTry({action:'audit'});const L=d&&d.audit;const el=$('#aud');if(!el)return;
