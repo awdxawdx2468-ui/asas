@@ -210,7 +210,7 @@ VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="h
    <div class="row2"><label class="photo" for="s-logo">${c.logo?`<img src="${c.logo}" alt="">`:defLogo(48)}<br>شعار الشركة</label><label class="photo" for="s-stamp">${c.stamp?`<img src="${c.stamp}" alt="">`:'🔵'}<br>صورة الختم</label></div>
    <input id="s-logo" type="file" accept="image/*" hidden onchange="imgPick(this,'logo')"><input id="s-stamp" type="file" accept="image/*" hidden onchange="imgPick(this,'stamp')">
    <button class="btn" onclick="setSave()"><span class="ck">✓</span> حفظ</button>
-   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.contact}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
+   <p class="note">سطر «${PLATFORM.footer}${subTail()}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
   </div>`};
 function setSave(){const g=id=>$('#'+id).value.trim();Object.assign(S.co,{eng:g('s-eng'),name:g('s-name'),short:g('s-short'),city:g('s-city'),phone:g('s-phone'),stampText:g('s-stt'),order:$('#s-ord').value,cur:$('#s-cur').value,alertPct:Math.min(90,Math.max(1,+g('s-ap')||20))});S.me=g('s-me')||S.me;save();toast('تم الحفظ ✓');go('more')}
 function imgPick(inp,key){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/Math.max(im.width,im.height));

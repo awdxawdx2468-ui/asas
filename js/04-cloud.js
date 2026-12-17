@@ -216,7 +216,7 @@ async function logout(){if(pendingCount()){await push();if(pendingCount())return
 async function doLogout(){pwaKeyClear();await poolRelease();try{localStorage.removeItem(cacheKey())}catch(e){}idbDel(cacheKey());await SB.auth.signOut().catch(()=>{});MODE='demo';ME=null;S=null;IS_ADMIN=false;ADM.orgs=null;BK.list=null;setCan();AUTH={tab:'in',busy:false,err:''};go('login')}
 
 /* --- الصلاحيات في الواجهة --- */
-const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?' تواصل مع إدارة أسس للاشتراك.':' للاشتراك: '+PLATFORM.contact);
+const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?'':' للاشتراك: '+PLATFORM.contact);
 const guard=(fn,need,msg)=>function(){if(!CAN[need])return toast(subEnded()?ENDMSG:msg);return fn.apply(this,arguments)};
 const _trialLeft=trialLeft;trialLeft=function(){const n=subLeft();return n===null?_trialLeft():Math.max(0,n)};
 const SUPPORT_NOTE='بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.';

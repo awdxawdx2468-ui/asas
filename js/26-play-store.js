@@ -1,12 +1,17 @@
 'use strict';
 /* ===== 1.9.51: نسخة Google Play ===== */
 
-/* 1) نسخة المتجر: الاشتراك بلا أسعار ولا دفع (سياسة الدفع في Google Play) */
-{const _sub=subSheet;subSheet=function(){if(!isPlay())return _sub.apply(this,arguments);
-  const n=typeof subLeft==='function'?subLeft():null;
-  sheet(`<h3>⭐ الاشتراك</h3>${n!==null&&S&&S.sub?`<div class="trialbar ${n<=0?'end':''}"><span>${subLabel()}${S.sub.until?' · ينتهي <span class="num">'+String(S.sub.until).slice(0,10)+'</span>':''}</span></div>`:''}
-   <p class="note" style="line-height:1.9;margin:10px 0">للاشتراك أو تجديد الاشتراك تواصل مع إدارة أسس.</p>
-   <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}}
+/* 1) نسخة المتجر (1.9.52): لا شاشة اشتراك إطلاقاً، ولا كلمة «اشتراك» بالقوائم ولا توجيه للدفع (سياسة الدفع في Google Play) */
+{const _sub=subSheet;subSheet=function(){if(isPlay())return;return _sub.apply(this,arguments)}}
+{const _r=remind;remind=function(){if(isPlay())return;return _r.apply(this,arguments)}}
+{const _tb=trialBar;trialBar=function(){_tb.apply(this,arguments);if(!isPlay())return;const d=document.getElementById('trialbar');if(!d||/موقوف/.test(d.textContent))return;
+  if(!d.classList.contains('end'))return d.remove();d.innerHTML='<span>انتهت مدة الاستخدام. الحساب للعرض فقط</span>'}}
+{const _a=abSys;abSys=function(){return isPlay()?[]:_a.apply(this,arguments)}}
+{const _f=fdWelcome;fdWelcome=function(){return isPlay()?'':_f.apply(this,arguments)}}
+{const _m=VIEWS.more;VIEWS.more=function(){let h=_m.apply(this,arguments);if(!isPlay()||typeof h!=='string')return h;
+  h=h.replace(/<button class="li"[^>]*onclick="subSheet\(\)"[^>]*>[\s\S]*?<\/button>/g,'').replace('الشركة والاشتراك','الشركة');
+  if(!(typeof FR!=='undefined'&&FR.k&&+FR.k.quota))h=h.replace(/<button class="li"[^>]*onclick="go\('feat'\)"[^>]*>[\s\S]*?<\/button>/g,'');
+  return h}}
 
 /* 2) حذف الحساب من داخل التطبيق (شرط Google Play) */
 function delAcctOpen(){const own=ME&&ME.role==='owner';
