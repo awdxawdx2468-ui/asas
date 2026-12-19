@@ -227,7 +227,8 @@ function restore(t,id){const x=S[t].find(r=>r.id===id);if(t==='projects'&&!x.don
 
 /* ---- نوافذ منبثقة ---- */
 function sheet(html){$('#layer').innerHTML=`<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog">${html}</div></div>`}
-function closeSheet(){$('#layer').innerHTML=''}
+var PG_RET=null;
+function closeSheet(){PG_RET=null;$('#layer').innerHTML=''}
 let askCb=null;
 function ask(msg,yes,cb){askCb=cb;sheet(`<h3>${esc(msg)}</h3><button class="btn" onclick="closeSheet();askCb&&askCb()">${esc(yes)}</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
 let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
@@ -258,7 +259,7 @@ function projectSheet(id,cid){if(!id&&projFull())return limitSheet();const p=id?
 function feeT(t){$('#p-ft').value=t;$('#ft-pct').classList.toggle('on',t==='pct');$('#ft-fixed').classList.toggle('on',t==='fixed');$('#p-feel').textContent=t==='pct'?'النسبة %':'المبلغ ('+OS()+')';$('#p-fee').value=t==='pct'?10:''}
 function projectSave(id){const n=$('#p-name').value.trim();if(!n)return toast('اكتب اسم المشروع');const ft=$('#p-ft').value;
   const d={cid:$('#p-cid').value,name:n,desc:$('#p-desc').value.trim(),loc:$('#p-loc').value.trim(),feeType:ft,feeVal:ft==='pct'?+$('#p-fee').value.replace(/[^\d.]/g,'')||0:parseAmt($('#p-fee').value)};
-  if(id){Object.assign(P(id),d);save();closeSheet();render()}else{const p=Object.assign({id:uid(),start:today()},d);S.projects.push(p);save();closeSheet();go('project',p.id)}}
+  if(id){Object.assign(P(id),d);save();closeSheet();render()}else{const p=Object.assign({id:uid(),start:today()},d);S.projects.push(p);save();const rt=PG_RET;closeSheet();if(rt)pgReturn(rt,p.id);else go('project',p.id)}}
 function projectDel(id){P(id).del={at:today(),by:S.me};save();closeSheet();go('home')}
 function backupSheet(){sheet(`<h3>النسخ الاحتياطي</h3><p class="note">في هذه النسخة التجريبية تُحفظ البيانات في متصفحك فقط. انسخ النص أدناه واحفظه، أو الصق نسخة سابقة لاستيرادها. مع ربط السحابة ستُؤخذ نسخة يومية تلقائياً لكل مهندس.</p>
   <textarea id="bk" style="width:100%;height:150px;border-radius:12px;border:1px solid var(--line);padding:10px;direction:ltr;font-size:11px">${esc(JSON.stringify(S))}</textarea>
