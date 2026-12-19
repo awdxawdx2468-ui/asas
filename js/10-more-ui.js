@@ -193,9 +193,12 @@ function pgGrid(o){const ps=pgOrder(o.ps),n=ps.length,many=n>PG_TOP&&!o.all;let 
   const rest=many?ps.filter(p=>!top.includes(p)):[];
   const off=o.office?`<button class="pgt off ${o.cur==='office'?'on':''}" data-q="المكتب" onclick="${o.fn}('office')"><b>🏢 المكتب</b><span>يُخصم من الأتعاب، ولا يظهر للزبون</span></button>`:'';
   return `<div class="pgw">${n>PG_SEARCH?`<input class="pgs" type="search" enterkeyhint="search" placeholder="🔍 ابحث باسم الزبون أو المشروع" oninput="pgFilter(this)">`:''}
-   <div class="pgrid">${off}${top.map(p=>pgTile(p,o.cur,o.fn)).join('')}${rest.map(p=>pgTile(p,o.cur,o.fn,1)).join('')}</div>${n?'':'<div class="empty">أضف مشروعاً أولاً</div>'}
+   <div class="pgrid">${off}${top.map(p=>pgTile(p,o.cur,o.fn)).join('')}${rest.map(p=>pgTile(p,o.cur,o.fn,1)).join('')}</div>${n?'':(CAN.del?`<div class="empty"><p style="margin:0 0 12px">لا توجد مشاريع بعد.</p><button class="btn" onclick="pgAddProj('${o.fn}')">＋ إضافة مشروع</button></div>`:'<div class="empty">لا توجد مشاريع مسندة لك. اطلب من المهندس إضافة مشروع.</div>')}
    <div class="pgnone" hidden>لا توجد نتيجة</div>
    ${many?`<button class="pgall" onclick="${o.allFn}()">عرض كل المشاريع (<span class="num">${n}</span>)</button>`:''}</div>`}
+/* 1.9.53: زر «إضافة مشروع» عند عدم وجود مشاريع؛ بعد الحفظ نرجع لنفس الخطوة والمشروع الجديد مختار */
+function pgAddProj(fn){if(fn==='pgSet')readF();else if(typeof qRead==='function'&&Q)qRead();PG_RET=fn;projectSheet(null)}
+function pgReturn(fn,id){if(fn==='qPick'){Q.pid=id;render()}else{F.pid=id;render()}}
 /* البحث يشمل كل المشاريع حتى غير الظاهرة */
 function pgFilter(inp){const t=inp.value.trim().toLowerCase(),w=inp.parentNode;let k=0;
   w.querySelectorAll('.pgt').forEach(b=>{const ok=t?b.dataset.q.includes(t):!b.classList.contains('pgx');b.hidden=!ok;if(ok)k++});
