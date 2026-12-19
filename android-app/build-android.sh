@@ -29,7 +29,8 @@ for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
 done
 rm -f android/app/src/main/res/mipmap-anydpi-v26/*.xml
 if [ -n "${RELEASE_CODE:-}" ]; then
-  sed -i "s/versionCode 1/versionCode ${RELEASE_CODE}/; s/versionName \"1.0\"/versionName \"1.9.51.${RELEASE_CODE}\"/" android/app/build.gradle
+  APP_V=$(grep -o "var APP_V='[0-9.]*'" ../js/05-version-backup-health.js | grep -o "[0-9][0-9.]*")
+  sed -i "s/versionCode 1/versionCode ${RELEASE_CODE}/; s/versionName \"1.0\"/versionName \"${APP_V}\"/" android/app/build.gradle
   grep -n "versionCode\|versionName" android/app/build.gradle
 fi
 npx cap sync android
