@@ -118,7 +118,7 @@ function readF(){const g=id=>{const el=$('#'+id);return el?el.value:undefined};
   F.docType=g('f-dt');F.docNo=g('f-dn').trim();F.src=g('f-src');F.note=g('f-note').trim();if($('#f-rcv'))F.rcv=g('f-rcv').trim();
   if($('#f-mat')){F.mat=g('f-mat').trim();F.qty=g('f-qty').trim();F.unit=g('f-unit').trim()}}
 function entryBind(){const a=$('#f-amt');if(!a)return;
-  a.addEventListener('input',()=>{const n=parseAmt(a.value);a.value=n?fmt(n):'';$('#f-words').textContent=n?words(n)+' '+OW()+'':'اكتب المبلغ'});
+  a.addEventListener('input',()=>{const n=amtIn(a.value);a.value=n?fmt(n):'';$('#f-words').textContent=n?words(n)+' '+OW()+'':'اكتب المبلغ'});
   const d=$('#f-det');if(d&&F.kind==='out')d.addEventListener('input',()=>{if(!F.catSet){F.cat=d.value?autoCat(d.value):'';paintCat()}});
   document.querySelectorAll('.wrap input').forEach(el=>el.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(ev.ctrlKey||ev.metaKey)return entrySave();
     const all=[...document.querySelectorAll('.wrap input:not([type=file]),.wrap select')];const i=all.indexOf(el);if(all[i+1])all[i+1].focus()}}));
