@@ -12,7 +12,7 @@ function preDraw(){const ps=preProjects(PRE.cid);const p=P(PRE.pid)||ps[0];
   const how=p.feeType==='pct'?`نسبة <b class="num">${+p.feeVal||0}%</b> من هذا المبلغ`:'أتعابك المقطوعة لا تتغير بهذا المبلغ، وتُعدَّل من «تعديل المشروع» إن لزم';
   sheet(`<h3>إضافة رصيد سابق</h3><p class="note" style="margin:0">مبلغ استلمته من الزبون قبل استعمال النظام، ليبدأ حسابه صحيحاً.</p>
    <div class="fld"><div class="ic">🏠</div><div class="bx"><label for="pre-p">الزبون / المشروع</label><select id="pre-p" onchange="preRead();preDraw()">${ps.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc((C(x.cid)||{}).name||'')} · ${esc(x.name)}</option>`).join('')}</select></div><span class="mut">▾</span></div>
-   <div class="card amtcard"><label for="pre-amt">مبلغ الرصيد السابق</label><input id="pre-amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${PRE.amt?fmt(PRE.amt):''}" style="color:var(--green)" oninput="const n=parseAmt(this.value);this.value=n?fmt(n):'';$('#pre-w').textContent=n?words(n)+' '+OW():'اكتب المبلغ'">
+   <div class="card amtcard"><label for="pre-amt">مبلغ الرصيد السابق</label><input id="pre-amt" inputmode="numeric" autocomplete="off" placeholder="0" value="${PRE.amt?fmt(PRE.amt):''}" style="color:var(--green)" oninput="const n=amtIn(this.value);this.value=n?fmt(n):'';$('#pre-w').textContent=n?words(n)+' '+OW():'اكتب المبلغ'">
     <div class="w" id="pre-w">${PRE.amt?words(PRE.amt)+' '+OW():'اكتب المبلغ'}</div></div>
    <div class="fld"><div class="bx dprow"><label>تاريخ الاستلام</label>${dpk('pre-d',PRE.date||today())}</div></div>
    <div class="stopt"><b>هل أُخذت أتعابك من هذا المبلغ؟</b>

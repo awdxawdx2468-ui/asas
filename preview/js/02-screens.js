@@ -118,7 +118,7 @@ function readF(){const g=id=>{const el=$('#'+id);return el?el.value:undefined};
   F.docType=g('f-dt');F.docNo=g('f-dn').trim();F.src=g('f-src');F.note=g('f-note').trim();if($('#f-rcv'))F.rcv=g('f-rcv').trim();
   if($('#f-mat')){F.mat=g('f-mat').trim();F.qty=g('f-qty').trim();F.unit=g('f-unit').trim()}}
 function entryBind(){const a=$('#f-amt');if(!a)return;
-  a.addEventListener('input',()=>{const n=parseAmt(a.value);a.value=n?fmt(n):'';$('#f-words').textContent=n?words(n)+' '+OW()+'':'اكتب المبلغ'});
+  a.addEventListener('input',()=>{const n=amtIn(a.value);a.value=n?fmt(n):'';$('#f-words').textContent=n?words(n)+' '+OW()+'':'اكتب المبلغ'});
   const d=$('#f-det');if(d&&F.kind==='out')d.addEventListener('input',()=>{if(!F.catSet){F.cat=d.value?autoCat(d.value):'';paintCat()}});
   document.querySelectorAll('.wrap input').forEach(el=>el.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(ev.ctrlKey||ev.metaKey)return entrySave();
     const all=[...document.querySelectorAll('.wrap input:not([type=file]),.wrap select')];const i=all.indexOf(el);if(all[i+1])all[i+1].focus()}}));
@@ -210,7 +210,7 @@ VIEWS.settings=()=>{const c=S.co;return `<header class="top short"><div class="h
    <div class="row2"><label class="photo" for="s-logo">${c.logo?`<img src="${c.logo}" alt="">`:defLogo(48)}<br>شعار الشركة</label><label class="photo" for="s-stamp">${c.stamp?`<img src="${c.stamp}" alt="">`:'🔵'}<br>صورة الختم</label></div>
    <input id="s-logo" type="file" accept="image/*" hidden onchange="imgPick(this,'logo')"><input id="s-stamp" type="file" accept="image/*" hidden onchange="imgPick(this,'stamp')">
    <button class="btn" onclick="setSave()"><span class="ck">✓</span> حفظ</button>
-   <p class="note">سطر «${PLATFORM.footer} · للاشتراك: ${PLATFORM.contact}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
+   <p class="note">سطر «${PLATFORM.footer}${subTail()}» يظهر صغيراً أسفل كل كشف ولا يمكن حذفه.</p>
   </div>`};
 function setSave(){const g=id=>$('#'+id).value.trim();Object.assign(S.co,{eng:g('s-eng'),name:g('s-name'),short:g('s-short'),city:g('s-city'),phone:g('s-phone'),stampText:g('s-stt'),order:$('#s-ord').value,cur:$('#s-cur').value,alertPct:Math.min(90,Math.max(1,+g('s-ap')||20))});S.me=g('s-me')||S.me;save();toast('تم الحفظ ✓');go('more')}
 function imgPick(inp,key){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/Math.max(im.width,im.height));
@@ -227,7 +227,8 @@ function restore(t,id){const x=S[t].find(r=>r.id===id);if(t==='projects'&&!x.don
 
 /* ---- نوافذ منبثقة ---- */
 function sheet(html){$('#layer').innerHTML=`<div class="scrim" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog">${html}</div></div>`}
-function closeSheet(){$('#layer').innerHTML=''}
+var PG_RET=null;
+function closeSheet(){PG_RET=null;$('#layer').innerHTML=''}
 let askCb=null;
 function ask(msg,yes,cb){askCb=cb;sheet(`<h3>${esc(msg)}</h3><button class="btn" onclick="closeSheet();askCb&&askCb()">${esc(yes)}</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)}
 let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
@@ -258,7 +259,7 @@ function projectSheet(id,cid){if(!id&&projFull())return limitSheet();const p=id?
 function feeT(t){$('#p-ft').value=t;$('#ft-pct').classList.toggle('on',t==='pct');$('#ft-fixed').classList.toggle('on',t==='fixed');$('#p-feel').textContent=t==='pct'?'النسبة %':'المبلغ ('+OS()+')';$('#p-fee').value=t==='pct'?10:''}
 function projectSave(id){const n=$('#p-name').value.trim();if(!n)return toast('اكتب اسم المشروع');const ft=$('#p-ft').value;
   const d={cid:$('#p-cid').value,name:n,desc:$('#p-desc').value.trim(),loc:$('#p-loc').value.trim(),feeType:ft,feeVal:ft==='pct'?+$('#p-fee').value.replace(/[^\d.]/g,'')||0:parseAmt($('#p-fee').value)};
-  if(id){Object.assign(P(id),d);save();closeSheet();render()}else{const p=Object.assign({id:uid(),start:today()},d);S.projects.push(p);save();closeSheet();go('project',p.id)}}
+  if(id){Object.assign(P(id),d);save();closeSheet();render()}else{const p=Object.assign({id:uid(),start:today()},d);S.projects.push(p);save();const rt=PG_RET;closeSheet();if(rt)pgReturn(rt,p.id);else go('project',p.id)}}
 function projectDel(id){P(id).del={at:today(),by:S.me};save();closeSheet();go('home')}
 function backupSheet(){sheet(`<h3>النسخ الاحتياطي</h3><p class="note">في هذه النسخة التجريبية تُحفظ البيانات في متصفحك فقط. انسخ النص أدناه واحفظه، أو الصق نسخة سابقة لاستيرادها. مع ربط السحابة ستُؤخذ نسخة يومية تلقائياً لكل مهندس.</p>
   <textarea id="bk" style="width:100%;height:150px;border-radius:12px;border:1px solid var(--line);padding:10px;direction:ltr;font-size:11px">${esc(JSON.stringify(S))}</textarea>

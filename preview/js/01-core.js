@@ -12,7 +12,7 @@ const PROJ_LIM={'فرد':5,'فريق':15,'مكتب':0};
 const curPlan=()=>S.sub&&S.sub.paid&&PROJ_LIM[S.sub.plan]!==undefined?S.sub.plan:'فريق';
 const activeProjects=()=>live(S.projects).filter(p=>!p.done);
 function projFull(){if(MODE!=='cloud'||IS_ADMIN)return false;const l=PROJ_LIM[curPlan()];return !!l&&activeProjects().length>=l}
-function limitSheet(){const pl=curPlan(),l=PROJ_LIM[pl];sheet(`<h3>بلغت الحد الأقصى للمشاريع</h3><p class="note">تسمح ${S.sub&&S.sub.paid?'باقة «'+pl+'»':'الفترة التجريبية'} بـ <b class="num">${l}</b> مشروعاً نشطاً. لإضافة مشروع جديد يمكنك إنهاء مشروع مكتمل، أو الترقية إلى باقة أعلى.<br>تبقى المشاريع المنتهية محفوظة ومتاحة للعرض وطباعة الكشوف.</p><button class="btn y" onclick="closeSheet();subSheet()">عرض الباقات</button><button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
+function limitSheet(){const pl=curPlan(),l=PROJ_LIM[pl];sheet(`<h3>بلغت الحد الأقصى للمشاريع</h3><p class="note">تسمح ${S.sub&&S.sub.paid?'باقة «'+pl+'»':'الفترة التجريبية'} بـ <b class="num">${l}</b> مشروعاً نشطاً. لإضافة مشروع جديد يمكنك إنهاء مشروع مكتمل'+(isPlay()?'.':'، أو الترقية إلى باقة أعلى.')+'<br>تبقى المشاريع المنتهية محفوظة ومتاحة للعرض وطباعة الكشوف.</p>${isPlay()?'':'<button class="btn y" onclick="closeSheet();subSheet()">عرض الباقات</button>'}<button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
 function projectDone(id,on){const p=P(id);if(!on&&projFull())return limitSheet();if(on)p.done={at:today(),by:S.me};else delete p.done;save();closeSheet();render();toast(on?'تم إنهاء المشروع ✓':'أُعيد فتح المشروع ✓')}
 /* 1.9.51: نسخة متجر Google Play (تطبيق أندرويد المغلَّف): تخفي الأسعار وطريقة الدفع وأرقام الاشتراك والدعم */
 function isPlay(){try{const C=window.Capacitor;return!!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}}
@@ -44,17 +44,19 @@ function dpkPut(id,v){const i=$('#'+id);if(!i)return;const w=i.closest('.dpk'),s
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const AR2EN=s=>String(s==null?'':s).replace(/[٠-٩۰-۹٬٫]/g,c=>{const i='٠١٢٣٤٥٦٧٨٩'.indexOf(c);if(i>-1)return i;const j='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);if(j>-1)return j;return c==='٬'?',':'.'});
 const parseAmt=s=>+AR2EN(s).replace(/[^\d.]/g,'')||0;
+/* حقل المبلغ: 12 رقماً كحد أقصى (نفس حد لوحة الأرقام في التسجيل السريع) */
+const amtIn=s=>parseAmt(AR2EN(s).replace(/[^\d.]/g,'').replace(/^0+/,'').slice(0,12));
 
 /* تفقيط المبالغ بالعربية */
 const ONES=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
 const TENS=['','عشرة','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
 const HUN=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
-const SCALE=[null,['ألف','ألفان','آلاف'],['مليون','مليونان','ملايين'],['مليار','ملياران','مليارات']];
+const SCALE=[null,['ألف','ألفان','آلاف'],['مليون','مليونان','ملايين'],['مليار','ملياران','مليارات'],['ترليون','ترليونان','ترليونات']];
 function w999(n){const h=Math.floor(n/100),r=n%100,p=[];if(h)p.push(HUN[h]);
   if(r){if(r<10)p.push(ONES[r]);else if(r===10)p.push('عشرة');else if(r===11)p.push('أحد عشر');else if(r===12)p.push('اثنا عشر');
     else if(r<20)p.push(ONES[r-10]+' عشر');else{const u=r%10,t=Math.floor(r/10);p.push(u?ONES[u]+' و'+TENS[t]:TENS[t])}}
   return p.join(' و')}
-function words(n){n=Math.round(Math.abs(n));if(!n)return 'صفر';const parts=[];let i=0;
+function words(n){n=Math.round(Math.abs(n));if(!n)return 'صفر';if(!(n<1e15))return 'مبلغ كبير جداً';const parts=[];let i=0;
   while(n>0){const g=n%1000;if(g){let s;if(i===0)s=w999(g);else{const[one,two,few]=SCALE[i];
     s=g===1?one:g===2?two:(g<=10?w999(g)+' '+few:w999(g)+' '+one)}parts.unshift(s)}n=Math.floor(n/1000);i++}
   return parts.join(' و')}
