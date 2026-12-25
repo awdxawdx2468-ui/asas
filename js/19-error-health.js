@@ -3,8 +3,23 @@ var ERRS={ns:0,n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
 (function(){
   const seen={};
   /* تسجيل الخطأ: نفس الخطأ مرة بالدقيقة، وحد 20 بالجلسة، والشاشة تُسجَّل مع الرسالة */
+  /* 1.9.58: الأخطاء المهمة فقط = توقف شاشة، أو مبلغ لم يُحفظ، أو انقطاع السيرفر عن عدة طلبات معاً. غير ذلك يُهمل بصمت */
+  const reqT=[];
+  window.errImportant=function(msg,src){
+    const m=String(msg||''),s=String(src||'');
+    if(s==='outage')return true;
+    if(/^فشل طلب \(5\d\d\)/.test(m))return /asas_entries/.test(m);
+    if(/^تعذّر الاتصال بالخادم/.test(m))return false;
+    if(s==='request')return false;
+    if(/^(share|pdf|rcimg)$/.test(s))return false;
+    if(/^تعذّر تحميل ملف/.test(m)||/Script error/.test(m)&&!/الشاشة/.test(m))return false;
+    if(/Failed to fetch|NetworkError|Load failed|AbortError|ResizeObserver|timeout|offline/i.test(m))return false;
+    return true};
   window.logErr=function(msg,src){
     if(typeof MODE==='undefined'||MODE!=='cloud'||typeof ME==='undefined'||!ME||!ME.org)return;
+    if(String(src)==='request'){const t=Date.now();reqT.push(t);while(reqT.length&&t-reqT[0]>60000)reqT.shift();
+      if(reqT.length>=5){reqT.length=0;msg='الخادم لا يستجيب: فشلت عدة طلبات معاً';src='outage'}}
+    if(!window.errImportant(msg,src))return;
     const m=String(msg||'').slice(0,500),s=String(src||'').slice(0,300),k=m.slice(0,120)+'|'+s.slice(0,60),now=Date.now();
     if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
     if(ERRN>=20)return;ERRN++;
@@ -17,7 +32,8 @@ var ERRS={ns:0,n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
   window.errBadge=()=>ERRS.n?` <i class="eb num">${ERRS.n}</i>`:'';
   window.errLoad=async function(){
     if(ERRS.busy||typeof IS_ADMIN==='undefined'||!IS_ADMIN||typeof SB==='undefined')return;ERRS.busy=1;const was=ERRS.n+'|'+ERRS.items;
-    try{const{data,error}=await SB.rpc('asas_admin_errors');if(!error&&data){ERRS.n=+data.new||0;ERRS.ns=+data.new_sentry||0;ERRS.fx=+data.fixed_7d||0;ERRS.items=data.items||[];ERRS.ok=1}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
+    try{const{data,error}=await SB.rpc('asas_admin_errors');if(!error&&data){ERRS.n=+data.new||0;ERRS.ns=+data.new_sentry||0;ERRS.fx=+data.fixed_7d||0;ERRS.items=data.items||[];ERRS.ok=1;
+      {const a=ERRS.items.length;ERRS.items=ERRS.items.filter(x=>errImportant(x.msg,x.src));const d=a-ERRS.items.length;if(d){ERRS.n=Math.max(ERRS.items.length,ERRS.n-d);ERRS.ns=Math.min(ERRS.ns,ERRS.n)}}}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
     ERRS.busy=0;ERRS.tl=Date.now();
     if(was!==ERRS.n+'|'+ERRS.items&&typeof V!=='undefined'&&(V.v==='admin'||V.v==='health')&&!document.getElementById('layer').innerHTML)render()};
   window.errPanel=function(d){

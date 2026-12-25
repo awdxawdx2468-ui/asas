@@ -245,7 +245,7 @@ const fresh2=(x,d)=>x&&Date.now()-Date.parse(x)<d*864e5;
 function bkToolSheet(){const d=HL.d||{};const rc=d.restore_check,dr=d.drive;if(!HL.d)hlLoad().then(()=>{if($('#bkt'))bkToolSheet()});
   const row=(ic,ok,t,sub,fn)=>`<button class="li" ${fn?`onclick="${fn}"`:''}><div class="ic">${ic}</div><div class="mid"><div class="t">${t}</div><div class="s" style="white-space:normal">${sub}</div></div><b class="${ok===true?'ok':ok===false?'no':'na'} bkm">${ok===true?'✓':ok===false?'✕':'—'}</b></button>`;
   sheet(`<div id="bkt"></div>`+shd('💾 النسخ الاحتياطي','كل طبقات الحماية بمكان واحد.')+`<div class="list">
-   ${row('☁️',d.last_backup?fresh2(d.last_backup,2.2):null,'نسخة يومية على السيرفر','كل مكتب، تُحفظ 30 يوماً'+(d.last_backup?' · آخرها '+agoTxt(d.last_backup):''))}
+   ${row('☁️',d.last_backup?(fresh2(d.last_backup,2.2)||!!(d.offsite&&d.offsite.ok&&fresh2(d.offsite.at,2.2))):null,'نسخة يومية على السيرفر','تُؤخذ للمكاتب التي تغيّرت بياناتها، وتُحفظ 30 يوماً'+(d.last_backup?' · آخرها '+agoTxt(d.last_backup):''))}
    ${row('🔐',d.offsite?(d.offsite.ok&&fresh2(d.offsite.at,2.2)):null,'نسخة ليلية مشفّرة (GitHub)','تُحفظ 90 يوماً'+(d.offsite?' · آخرها '+agoTxt(d.offsite.at):''))}
    ${row('🔁',rc?(rc.ok&&fresh2(rc.at,35)):null,'فحص الاسترجاع الشهري',rc?(rc.ok?'آخر فحص ناجح '+agoTxt(rc.at):'<b style="color:var(--red)">فشل آخر فحص</b> · '+agoTxt(rc.at)):'أول كل شهر يتأكد تلقائياً إن النسخة تنفتح وكاملة · يبدأ بعد «ارفع»')}
    ${row('🚨',d.uptime?d.uptime.ok:null,'تنبيه توقف الموقع',d.uptime?(d.uptime.ok?'الموقع شغّال · آخر فحص '+agoTxt(d.uptime.at):'<b style="color:var(--red)">الموقع كان واقف</b> · '+agoTxt(d.uptime.at)):'اضغط للتفاصيل','upSheet()')}
