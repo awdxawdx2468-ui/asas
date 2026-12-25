@@ -392,7 +392,8 @@ table.t th:first-child{border-radius:0 8px 8px 0}table.t th:last-child{border-ra
 .bellcol{display:flex;flex-direction:column;align-items:center;gap:7px;margin-inline-start:auto}.bellcol .ib{margin:0}
 .sync{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap;line-height:1}
 .sync i{width:7px;height:7px;border-radius:50%;background:#9AA6B8;flex:none}
-.sync.ok i{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}.sync.wait i{background:#F2B705}.sync.off i{background:#FF6B6B}.sync.demo i{background:#C9D2E0}
+.sync.ok i{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}.sync.wait i{background:#F2B705}.sync.off i{background:#FF6B6B}.sync.demo i{background:#C9D2E0}.sync.rej{color:#FFB4B4;cursor:pointer}.sync.rej i{background:#FF6B6B}
+.netbar.rej button{align-self:flex-start;margin-top:4px;border:0;border-radius:10px;background:#B4231A;color:#fff;font:700 13px inherit;font-family:inherit;padding:7px 14px;cursor:pointer}
 .sync.inhdr{align-self:center;margin-inline-start:auto}
 .li.hl{background:var(--cream)}.li.off{opacity:.55}
 body.ro .fab,body.ro .fabw,body.ro .acts,body.ro .addp,body.ro button.btn.y,body.ro .chip.n,body.ro #ent-save{display:none!important}

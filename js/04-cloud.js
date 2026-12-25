@@ -82,27 +82,45 @@ function schedPush(){clearTimeout(SYNC.t);SYNC.t=setTimeout(push,350)}
 function dirty(){const out={};for(const t in TBL){out[t]=S[t].filter(r=>J(r)!==BASE[t][r.id])}
   out.co=CAN.admin&&J(S.co)!==BASE.co;return out}
 function pendingCount(){const d=dirty();return d.clients.length+d.projects.length+d.entries.length+(d.co?1:0)}
-async function push(){if(MODE!=='cloud')return;if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;let bad=false,denied=false,net=false;
+/* 1.9.55: ما يرفضه السيرفر لا يُحذف من الجهاز أبداً ولا يوقف حفظ غيره؛ يبقى ظاهراً «لم يُحفظ» حتى يُحفظ أو يحذفه المستخدم بنفسه */
+const isReject=e=>!!e&&!isNetErr(e)&&(/^(22|23)|^42501$|^P0001$/.test(String(e.code||''))||/project limit|not allowed|only the owner|row-level|check constraint/i.test(e.message||''));
+function rejWhy(e,r){const m=String(e.message||'');if(/project limit/i.test(m))return 'وصلتَ إلى حد المشاريع في باقتك';if(r&&typeof attPendAny==='function'&&attPendAny(r))return 'صورة الوصل لم تُرفع بعد، وسنعيد المحاولة';
+  if(e.code==='42501'||/not allowed|only the owner|row-level/i.test(m))return 'ليست لديك صلاحية لهذا التعديل';return 'السيرفر لم يقبل هذه البيانات'}
+function rejCount(){if(!SYNC.rej||!S)return 0;const d=dirty();let n=0;for(const t in TBL)n+=d[t].filter(r=>SYNC.rej[t+':'+r.id]).length;return n}
+async function push(){if(MODE!=='cloud')return;if(SYNC.busy){SYNC.again=true;return}SYNC.busy=true;let bad=false,denied=false,net=false,lim=false,fresh=0;const old=SYNC.rej||{},rej=Object.assign({},old);
   try{const d=dirty();if(d.clients.length+d.projects.length+d.entries.length||d.co){const{data:ss}=await withTO(SB.auth.getSession(),10000);if(!ss||!ss.session)throw new Error('network: no session')}
     await attUpload();
     for(const t in TBL){if(!d[t].length)continue;const sent={};
       const rows=d[t].map(r=>{const s=J(r);sent[r.id]=s;return{org_id:ME.org,id:r.id,data:r}});
-      for(let i=0;i<rows.length;i+=200){const part=rows.slice(i,i+200);
-        const{data,error}=await SB.from(TBL[t]).upsert(part,{onConflict:'org_id,id'}).select('id,data,updated_at');
-        if(error){bad=true;if(isNetErr(error))net=true;if(/project limit/i.test(error.message)){SYNC.lim=true;denied=true}else if(error.code==='42501'||/not allowed|only the owner|row-level/i.test(error.message))denied=true;continue}
-        for(const row of data){const loc=S[t].find(r=>r.id===row.id);
+      const up=async part=>{const{data,error}=await SB.from(TBL[t]).upsert(part,{onConflict:'org_id,id'}).select('id,data,updated_at');
+        if(error){if(isReject(error)&&part.length>1){for(const one of part)await up([one]);return}
+          bad=true;if(isNetErr(error))net=true;
+          if(isReject(error)){const k=t+':'+part[0].id;rej[k]=rejWhy(error,part[0].data);if(!old[k]){fresh++;if(/project limit/i.test(error.message))lim=true;else if(error.code==='42501'||/not allowed|only the owner|row-level/i.test(error.message))denied=true}}
+          return}
+        for(const row of data){delete rej[t+':'+row.id];const loc=S[t].find(r=>r.id===row.id);
           if(!loc){BASE[t][row.id]=J(row.data);continue}
           const same=J(loc)===sent[row.id];
           if(t==='entries'&&row.data.no&&loc.no!==row.data.no)loc.no=row.data.no; // رقم السند يحدده السيرفر
-          BASE[t][row.id]=same?J(loc):sent[row.id]}}}
+          BASE[t][row.id]=same?J(loc):sent[row.id]}};
+      for(let i=0;i<rows.length;i+=200)await up(rows.slice(i,i+200))}
     if(d.co){const s=J(S.co);const{error}=await SB.from('asas_orgs').update({co:S.co,name:S.co.short||S.co.name||'مكتب'}).eq('id',ME.org);if(error){bad=true;if(isNetErr(error))net=true}else BASE.co=s}
   }catch(e){bad=true;net=true}
-  SYNC.busy=false;SYNC.st=bad?(net||navigator.onLine===false?'off':'err'):'ok';
+  SYNC.rej=rej;SYNC.busy=false;SYNC.st=bad?(net||navigator.onLine===false?'off':'err'):'ok';
   persist();
   syncBadge();
-  if(denied){if(SYNC.lim){SYNC.lim=false;limitSheet()}else toast('ليست لديك صلاحية لهذا التعديل');await pull(true);render()}
+  if(fresh){if(lim)limitSheet();else toast(denied?'⚠️ لم يُحفظ على السيرفر: ليست لديك صلاحية. ما سجّلته باقٍ على جهازك':'⚠️ لم يُحفظ على السيرفر. ما سجّلته باقٍ على جهازك');await pull();if(idle())render()}
   if(!bad)poolFill();
   if(SYNC.again){SYNC.again=false;schedPush()}else if(bad)setTimeout(schedPush,net?10000:15000)}
+function rejSheet(){const d=dirty();const L=[];for(const t in TBL)for(const r of d[t])if(SYNC.rej&&SYNC.rej[t+':'+r.id])L.push([t,r,SYNC.rej[t+':'+r.id]]);
+  if(!L.length){closeSheet();return}
+  const nm=(t,r)=>t==='entries'?(r.kind==='in'?'استلام ':'صرف ')+fmt(r.amt)+' '+OS():t==='projects'?'مشروع: '+esc(r.name||''):'زبون: '+esc(r.name||'');
+  const sub=(t,r)=>t==='entries'?String(r.date||'').split('-').reverse().join('/')+((P(r.pid)||{}).name?' · '+esc(P(r.pid).name):'')+(r.det?' · '+esc(r.det):''):'';
+  sheet(`<h3>⚠️ لم يُحفظ على السيرفر</h3><p class="note">هذه العمليات باقية على هذا الجهاز فقط. لا تخرج من الحساب ولا تحذف التطبيق قبل حفظها.</p>
+   <div class="list">${L.map(([t,r,why])=>`<div class="li"><div class="mid"><div class="t" style="white-space:normal">${nm(t,r)}</div><div class="s" style="white-space:normal">${sub(t,r)}<br><span style="color:var(--red)">${why}</span></div></div><button class="btn sm ghost" style="width:auto;flex:none" onclick="rejDrop('${t}','${r.id}')">حذف</button></div>`).join('')}</div>
+   <button class="btn y" onclick="closeSheet();push().then(()=>{if(!rejCount())toast('تم الحفظ على السيرفر ✓');render()})">🔄 أعد المحاولة</button><button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}
+function rejDrop(t,id){const had=BASE[t][id]!==undefined;
+  ask(had?'التراجع عن هذا التعديل والعودة إلى النسخة المحفوظة على السيرفر؟':'حذف هذه العملية من الجهاز نهائياً؟ لم تُحفظ على السيرفر ولا يمكن استرجاعها.','نعم، احذف',()=>{
+    const i=S[t].findIndex(r=>r.id===id);if(i>=0){if(had)S[t][i]=JSON.parse(BASE[t][id]);else S[t].splice(i,1)}delete SYNC.rej[t+':'+id];if(!pendingCount()){SYNC.st='ok';NET.off=false;NET.n=0}persist();syncBadge();render()})}
 async function pageAll(q){const out=[];for(let from=0;;from+=1000){const{data,error}=await q().range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 async function pull(force){if(MODE!=='cloud')return false;
   try{const{data:org,error:oe}=await SB.from('asas_orgs').select('co,created_at,trial_until,paid_until,plan,extra_eng,extra_asst,suspended_at').eq('id',ME.org).single();if(oe)throw oe;
@@ -132,14 +150,16 @@ function netWatch(){if(MODE!=='cloud')return;const off=isOff(),n=pendingCount();
   else if(!off&&!n&&NET.had){NET.had=false;if(idle())render()}
   if(n)NET.had=true;netBar()}
 const NET={off:false,n:0,had:false};
-function netBar(){const w=$('#app .wrap');let d=$('#netbar');const show=MODE==='cloud'&&['home','project','quick'].includes(V.v)&&isOff();
+function netBar(){const w=$('#app .wrap');let d=$('#netbar');const off=isOff(),r=MODE==='cloud'?rejCount():0;const show=MODE==='cloud'&&['home','project','quick'].includes(V.v)&&(off||r);
   if(!show){if(d)d.remove();return}if(!w)return;const n=pendingCount();
-  if(!d){d=document.createElement('div');d.id='netbar';d.className='netbar';w.prepend(d)}
+  if(!d){d=document.createElement('div');d.id='netbar';w.prepend(d)}d.className='netbar'+(r&&!off?' rej':'');
+  if(r&&!off){d.innerHTML=`<b>⚠️ لم يُحفظ على السيرفر: <span class="num">${r}</span></b><span>ما سجّلته باقٍ على جهازك ولم يصل إلى السيرفر بعد.</span><button type="button" onclick="rejSheet()">عرض التفاصيل</button>`;return}
   d.innerHTML=`<b>📴 أنت الآن غير متصل بالإنترنت</b><span>سجّل مبالغك كالمعتاد — تُحفظ على جهازك وتُرفع إلى السيرفر تلقائياً فور عودة الاتصال.</span>${n?`<span class="nb-n">⏳ بانتظار الحفظ على السيرفر: <b class="num">${n}</b></span>`:''}`}
 function syncBadge(){netWatch();const b=$('#sync');if(!b)return;const n=MODE==='cloud'?pendingCount():0;
-  const st=MODE!=='cloud'?'demo':isOff()?'off':n?'wait':'ok';b.className='sync '+st+(b.classList.contains('inhdr')?' inhdr':'');
-  b.innerHTML='<i></i>'+(st==='demo'?'تجريبي':st==='ok'?'متزامن':st==='off'?'دون إنترنت'+(n?' ('+n+')':''):'يحفظ…');
-  b.title=st==='demo'?'تجربة · البيانات على هذا الجهاز فقط':st==='ok'?'كل شيء محفوظ على السيرفر':st==='off'?'دون إنترنت · ستُحفظ عند الاتصال':'جارٍ الحفظ على السيرفر…'}
+  const rj=MODE==='cloud'?rejCount():0;const st=MODE!=='cloud'?'demo':isOff()?'off':rj?'rej':n?'wait':'ok';b.className='sync '+st+(b.classList.contains('inhdr')?' inhdr':'');
+  b.innerHTML='<i></i>'+(st==='demo'?'تجريبي':st==='ok'?'متزامن':st==='off'?'دون إنترنت'+(n?' ('+n+')':''):st==='rej'?'لم يُحفظ ('+rj+')':SYNC.st==='err'?'لم يُحفظ بعد ('+n+')':'يحفظ…');
+  b.onclick=st==='rej'?rejSheet:null;
+  b.title=st==='demo'?'تجربة · البيانات على هذا الجهاز فقط':st==='ok'?'كل شيء محفوظ على السيرفر':st==='off'?'دون إنترنت · ستُحفظ عند الاتصال':st==='rej'?'لم يُحفظ على السيرفر · اضغط للتفاصيل':'جارٍ الحفظ على السيرفر…'}
 window.addEventListener('online',()=>{if(MODE==='cloud'){SYNC.st=pendingCount()?'wait':'ok';syncBadge();refresh()}});
 window.addEventListener('offline',()=>{if(MODE==='cloud'){SYNC.st='off';syncBadge()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
