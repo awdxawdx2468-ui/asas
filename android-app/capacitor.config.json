@@ -1,0 +1,8 @@
+{
+  "appId": "iq.asas.app",
+  "appName": "أسس - Asas",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14294A"
+  }
+}

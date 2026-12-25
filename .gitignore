@@ -1,0 +1,10 @@
+# أسرار: لا تُرفع أبداً إلى GitHub
+.env
+.env.*
+*.pem
+*.key
+*service_role*
+secrets/
+node_modules/
+*.log
+.DS_Store
