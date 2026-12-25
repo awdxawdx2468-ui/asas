@@ -158,7 +158,7 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
-   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.</p>`:`<p class="note">نسيت كلمة السر؟ ${isPlay()?'تواصل مع إدارة أسس.':`تواصل معنا على <b class="num">${PLATFORM.phone}</b>.`} ويطلبها المساعد من صاحب الحساب.</p>`}
+   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ ${isPlay()?'تواصل مع إدارة أسس.':`تواصل معنا على <b class="num">${PLATFORM.phone}</b>.`} ويطلبها المساعد من صاحب الحساب.</p>`}
    <button class="btn ghost" onclick="startDemo()">جرّب دون حساب (بيانات تجريبية)</button>
   </div>
   ${isPlay()?'':`<p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>`}${verLine()}</div>`};
@@ -219,7 +219,7 @@ async function doLogout(){pwaKeyClear();await poolRelease();try{localStorage.rem
 const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?'':' للاشتراك: '+PLATFORM.contact);
 const guard=(fn,need,msg)=>function(){if(!CAN[need])return toast(subEnded()?ENDMSG:msg);return fn.apply(this,arguments)};
 const _trialLeft=trialLeft;trialLeft=function(){const n=subLeft();return n===null?_trialLeft():Math.max(0,n)};
-const SUPPORT_NOTE='بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك. ويمكن لفريق الدعم الفني في أسس الاطلاع على حسابك للصيانة وتصحيح الأخطاء ومساعدتك في حل المشكلات وتجنّبها، دون أي تعديل على بياناتك.';
+const SUPPORT_NOTE='بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.';
 const RO='حسابك للمشاهدة فقط',NODEL='الحذف والاسترجاع لصاحب الحساب فقط',NOADM='هذا لصاحب الحساب فقط';
 clientSheet=guard(clientSheet,'edit',RO);projectSheet=guard(projectSheet,'edit',RO);entrySave=guard(entrySave,'edit',RO);
 clientDel=guard(clientDel,'del',NODEL);projectDel=guard(projectDel,'del',NODEL);entryDel=guard(entryDel,'del',NODEL);restore=guard(restore,'del',NODEL);
