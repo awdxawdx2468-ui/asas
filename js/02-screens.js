@@ -13,7 +13,7 @@ VIEWS.home=()=>{const t=cashTotals();const ps=activeProjects();
      <div class="mini"><span>أتعابي من كل المشاريع</span><b class="amt">${fmt(t.fees)}</b></div></div></section>
    <div class="acts"><button class="act in" onclick="qStart('in')"><span>استلمت مبلغ</span><i>↓</i></button>
      <button class="act out" onclick="qStart('out')"><span>صرفت مبلغ</span><i>↑</i></button></div>
-   ${S.demo?`<div class="trial"><span>نسخة تجريبية مجانية · باقٍ ${trialLeft()} يوماً</span><b>بيانات تجريبية</b></div>`:''}
+   ${S.demo&&!isPlay()?`<div class="trial"><span>نسخة تجريبية مجانية · باقٍ ${trialLeft()} يوماً</span><b>بيانات تجريبية</b></div>`:''}
    ${typeof dlRemind==='function'?dlRemind():''}
    ${needSec()}
    <div class="sec"><h2>مشاريع زبائنك</h2><button class="link" onclick="go('clients')">عرض الكل</button></div>
@@ -254,7 +254,7 @@ function projectSheet(id,cid){if(!id&&projFull())return limitSheet();const p=id?
     <div class="fld" style="box-shadow:none;background:var(--soft)"><div class="bx"><label for="p-fee" id="p-feel">${p.feeType==='pct'?'النسبة %':'المبلغ ('+OS()+')'}</label><input id="p-fee" inputmode="numeric" class="num" style="text-align:right" value="${p.feeType==='pct'?p.feeVal:fmt(p.feeVal)}"></div></div>
     <input type="hidden" id="p-ft" value="${p.feeType}"></div>
    <button class="btn" onclick="projectSave('${id||''}')"><span class="ck">✓</span> حفظ المشروع</button>
-   ${id?(p.done?`<button class="btn ghost" onclick="projectDone('${id}',false)">إعادة فتح المشروع</button>`:`<button class="btn ghost" onclick="projectDone('${id}',true)">✔ إنهاء المشروع (لا يُحسب ضمن حد الباقة)</button>`):''}
+   ${id?(p.done?`<button class="btn ghost" onclick="projectDone('${id}',false)">إعادة فتح المشروع</button>`:`<button class="btn ghost" onclick="projectDone('${id}',true)">✔ إنهاء المشروع${isPlay()?'':' (لا يُحسب ضمن حد الباقة)'}</button>`):''}
    ${id?`<button class="btn del" onclick="projectDel('${id}')">🗑️ حذف المشروع</button>`:''}`)}
 function feeT(t){$('#p-ft').value=t;$('#ft-pct').classList.toggle('on',t==='pct');$('#ft-fixed').classList.toggle('on',t==='fixed');$('#p-feel').textContent=t==='pct'?'النسبة %':'المبلغ ('+OS()+')';$('#p-fee').value=t==='pct'?10:''}
 function projectSave(id){const n=$('#p-name').value.trim();if(!n)return toast('اكتب اسم المشروع');const ft=$('#p-ft').value;

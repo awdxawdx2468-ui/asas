@@ -66,3 +66,20 @@ function gmCopyAll(){const L=gmList();if(!L.length)return toast('لا توجد �
 TOOLS.push(['gm','📧','إيميلات مختبري Google Play','انسخ كل إيميلات مستخدمي أندرويد بزر واحد']);
 {const _t=toolOpen;toolOpen=function(k){if(k==='gm')return gmSheet();return _t.apply(this,arguments)}}
 {const st=document.createElement('style');st.textContent='.gmc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#eef5ff;border:1.5px solid #9cc0f0;border-radius:16px;padding:10px 12px;margin:10px 0}.gmc.ok{background:#f0faf4;border-color:#8fd3ab}.gmc .ic{flex:none;width:36px;height:36px;border-radius:12px;background:#dbe9fb;display:flex;align-items:center;justify-content:center;font-size:20px}.gmc.ok .ic{background:#dcf3e5}.gmc .tx{flex:1;min-width:0}.gmc b{display:block;font-size:15px;line-height:1.4}.gmc small{display:block;opacity:.75;font-size:12.5px;line-height:1.6}.gmc input{flex:1 1 100%;box-sizing:border-box;border:1.5px solid #b9cde8;border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;text-align:left;background:#fff}.gmc .bt{flex:1 1 100%;display:flex;align-items:center;gap:12px}.gmc button{flex:1;background:#1a73e8;color:#fff;border:0;border-radius:12px;padding:10px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}.gmc.ok button{flex:1 1 100%;background:#22a45d}.gmc a{opacity:.75;font-size:13.5px;cursor:pointer;text-decoration:underline;padding:6px}';document.head.appendChild(st)}
+
+/* ===== 1.9.60: نسخة المتجر (Google Play ثم Apple لاحقاً): لا اشتراك ولا خصم ولا عرض ولا باقة ولا تثبيت في أي شاشة. رابط الويب لا يتأثر. ===== */
+{const _is=instSheet;instSheet=function(){if(isPlay())return;return _is.apply(this,arguments)}}
+{const _ia=instAuto;instAuto=function(){if(isPlay())return;return _ia.apply(this,arguments)}}
+{const _tb2=tabbar;tabbar=function(){const h=_tb2.apply(this,arguments);return(isPlay()&&typeof h==='string')?h.replace(/<button class="tab inst"[\s\S]*?<\/button>/,''):h}}
+{const _m2=VIEWS.more;VIEWS.more=function(){let h=_m2.apply(this,arguments);if(!isPlay()||typeof h!=='string')return h;
+  return h.replace(/<button class="li[^"]*"[^>]*onclick="instSheet\(\)"[^>]*>[\s\S]*?<\/button>/g,'')}}
+{const _pl=pvLock;pvLock=function(what){if(!isPlay())return _pl.apply(this,arguments);sheet(`<h3>🔒 ${what}</h3><p class="note">هذه الميزة غير متاحة في حسابك الحالي.</p><button class="btn ghost" onclick="closeSheet()">إغلاق</button>`)}}
+/* «ما الجديد؟»: تُحذف منه أسطر الاشتراك والباقات والخصم والتثبيت */
+const PLAY_HIDE=/اشتراك|الاشتراك|اشترك|باقة|الباقة|باقات|الباقات|المؤسس|خصم|مجاناً|مجانية|تثبيت|أثبّت|ماستر|الأسعار|سعر|العرض|عرض المؤسسين/;
+{const _vn=verNews;verNews=function(f){if(!isPlay())return _vn.apply(this,arguments);const o=APP_LOG;
+  try{APP_LOG=o.map(x=>({...x,n:x.n.filter(t=>!PLAY_HIDE.test(t))})).filter(x=>x.n.length);return _vn.apply(this,arguments)}finally{APP_LOG=o}}}
+
+/* 1.9.60: الوضع التجريبي: شريط أصفر دائم بزر «خروج / تسجيل الدخول» (كل النسخ) */
+{const _r3=render;render=function(){_r3.apply(this,arguments);try{
+  if(MODE==='cloud'||V.v==='login'||DEMO_AS||document.getElementById('demobar'))return;const a=document.getElementById('app');if(!a)return;
+  a.insertAdjacentHTML('afterbegin','<div class="demobar" id="demobar"><span>أنت في الوضع التجريبي</span><button onclick="toLogin()">🚪 خروج / تسجيل الدخول</button></div>')}catch(e){}}}

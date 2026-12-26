@@ -410,3 +410,7 @@ body.nodel .btn.del{display:none!important}
 .ph1 .phn{position:absolute;bottom:4px;inset-inline-end:4px;min-width:20px;height:20px;border-radius:10px;background:rgba(255,255,255,.92);color:#14294A;font-size:11px;font-weight:700;line-height:20px;text-align:center;padding:0 5px}
 .qcam.qcam2{min-height:96px;font-size:30px}
 .phs+.qcam{margin-top:2px}
+
+/* 1.9.60: شريط الوضع التجريبي: خروج واضح */
+.demobar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFC727;color:#0E1F4D;padding:10px 14px;font-weight:700;font-size:14.5px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.demobar button{border:0;border-radius:12px;background:#0E1F4D;color:#fff;font:inherit;font-size:14px;padding:9px 14px;white-space:nowrap}
