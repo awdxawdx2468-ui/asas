@@ -23,7 +23,7 @@ function preSave(){preRead();if(!PRE.amt)return toast('اكتب المبلغ');i
   if(PRE.ft!==0&&PRE.ft!==1)return toast('اختر: هل أُخذت أتعابك من هذا المبلغ؟');
   const p=P(PRE.pid),c=C(p.cid)||{};
   S.entries.push({id:uid(),pid:p.id,kind:'in',date:PRE.date,amt:PRE.amt,det:'رصيد سابق',cat:'',party:cName(c),docType:'دون مستند',docNo:'',no:'',src:'الصندوق',note:'',ts:Date.now(),by:S.me,log:[],pre:1,ft:PRE.ft});
-  const pid=p.id;PRE=null;save();closeSheet();toast('تمت إضافة الرصيد السابق ✓');go('project',pid)}
+  const pid=p.id,stay=PRE.stay;PRE=null;save();closeSheet();toast('تمت إضافة الرصيد السابق ✓');if(stay)render();else go('project',pid)}
 
 /* نقاط الدخول: صفحة المشروع، بطاقة الزبون، وإضافة مبلغ (استلمت) */
 const _pjPB=VIEWS.project;VIEWS.project=id=>{let h=_pjPB(id);const p=P(id);if(p&&!p.done&&!AS&&CAN.inn!==false){const endB=/<button class="pd-end"[^>]*>[^<]*<\/button>/;const hasEnd=endB.test(h);h=h.replace(endB,'');
@@ -33,3 +33,14 @@ const _clPB=VIEWS.clients;VIEWS.clients=()=>{let h=_clPB();if(AS||CAN.inn===fals
 const _qPB=VIEWS.quick;VIEWS.quick=()=>{let h=_qPB();if(Q&&Q.kind==='in'&&qSteps()[Q.step]==='amt'&&!AS&&CAN.inn!==false)h=h.replace('<div class="qfoot">',`<button class="link prel" onclick="preSheet(${Q.fixP&&Q.pid?`'${Q.pid}'`:'null'})">+ هل هذا رصيد سابق لزبون؟</button><div class="qfoot">`);return h};
 /* وصل الاستلام لا يُصدر للرصيد السابق */
 const _enPB=VIEWS.entry;VIEWS.entry=(a={})=>{let h=_enPB(a);if(F&&F.pre)h=h.replace(/<div class="row2"><button class="btn ghost" onclick="showReceipt[\s\S]*?<\/div>/,'<div class="note" style="text-align:center">رصيد سابق · '+(F.ft?'أُخذت أتعابك منه':'تُحسب عليه أتعابك')+'</div>');return h};
+
+/* نافذة تلقائية بعد حفظ أول مشروع لزبون جديد: هل لديك رصيد سابق؟ (مرة واحدة لكل زبون) */
+function preAsk(pid,stay){const p=P(pid),c=p&&C(p.cid);if(!c||AS||CAN.inn===false||c.preAsked)return;
+  if(live(S.projects).filter(x=>x.cid===c.id).length!==1)return;
+  c.preAsked=1;save();
+  sheet(`<h3>هل لديك رصيد سابق من هذا الزبون؟</h3>
+   <p class="note" style="margin:0">المبلغ الذي استلمته من الزبون قبل استعمالك «أسس» وما زال عندك الآن. أضفه حتى يكون حساب القاصة مضبوطاً، ويكون لكل زبون رصيده الخاص.</p>
+   <button class="btn y" onclick="PRE_STAY=${stay?1:0};preSheet('${pid}','${c.id}');PRE.stay=PRE_STAY">نعم، أضيفه</button>
+   <button class="btn ghost" onclick="closeSheet()">لا يوجد</button>`)}
+var PRE_STAY=0;
+const _psPB=projectSave;projectSave=function(id){const n0=S.projects.length,rt=PG_RET;_psPB(id);if(!id&&S.projects.length>n0)preAsk(S.projects[S.projects.length-1].id,!!rt)};
