@@ -169,7 +169,7 @@ setInterval(()=>{if(document.visibilityState==='visible')refresh()},45000);
 function authTab(){try{if(localStorage.getItem('asas_known'))return 'in';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k==='asas-auth'||k.startsWith('asas_c_'))return 'in'}}catch(e){}return 'up'}
 let AUTH={tab:authTab(),busy:false,err:''};
 VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
-  <div class="auth-top"><div class="auth-logo">${helmet(64)}</div><h1>أسس</h1><p class="tag">حسابات مشاريعك وزبائنك بمكان واحد</p><div class="hook">مبلغٌ واحد تنسى تسجيله قد يكلّفك اشتراك سنة كاملة.<br><b>أسس هو الأساس المتين لحساباتك.</b></div></div>
+  <div class="auth-top"><div class="auth-logo">${helmet(64)}</div><h1>أسس</h1><p class="tag">حسابات مشاريعك وزبائنك بمكان واحد</p><div class="hook">${isPlay()?'':'مبلغٌ واحد تنسى تسجيله قد يكلّفك اشتراك سنة كاملة.<br>'}<b>أسس هو الأساس المتين لحساباتك.</b></div></div>
   <div class="wrap auth-card">
    <div class="seg"><button class="${up?'':'on'}" onclick="AUTH.tab='in';AUTH.err='';render()">تسجيل دخول</button><button class="${up?'on':''}" onclick="AUTH.tab='up';AUTH.err='';render()">حساب جديد</button></div>
    ${up?`<div class="fld"><div class="bx"><label for="a-name">اسمك</label><input id="a-name" autocomplete="name" placeholder="م. علي الطامي"></div></div>
@@ -178,22 +178,25 @@ VIEWS.login=()=>{const up=AUTH.tab==='up';return `<div class="auth">
    <div class="fld"><div class="bx"><label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'6 أحرف أو أرقام على الأقل':''}" onkeydown="if(event.key==='Enter')authGo()"></div></div>
    ${AUTH.err?`<div class="auth-err">${esc(AUTH.err)}</div>`:''}
    <button class="btn y" ${AUTH.busy?'disabled':''} onclick="authGo()">${AUTH.busy?'لحظة…':up?'إنشاء الحساب':'دخول'}</button>
-   ${up?`<p class="note">تبدأ بفترة تجريبية مجانية ${PLATFORM.trialDays} يوماً. بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<p class="note">نسيت كلمة السر؟ ${isPlay()?'تواصل مع إدارة أسس.':`تواصل معنا على <b class="num">${PLATFORM.phone}</b>.`} ويطلبها المساعد من صاحب الحساب.</p>`}
+   ${up?`<p class="note">${isPlay()?'':'تبدأ بفترة تجريبية مجانية '+PLATFORM.trialDays+' يوماً. '}بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.</p>`:`<button class="btn ghost" onclick="forgotPw()">🔑 نسيت كلمة السر؟</button><p class="note">اضغط الزر لمراسلة إدارة أسس على واتساب، وسنرسل لك كلمة سر مؤقتة على الرقم المسجّل في الحساب. ويطلبها المساعد من صاحب الحساب.</p>`}
    <button class="btn ghost" onclick="startDemo()">جرّب دون حساب (بيانات تجريبية)</button>
   </div>
   ${isPlay()?'':`<p class="note" style="text-align:center;font-size:14px">للمساعدة: <b class="num">${PLATFORM.contact}</b></p>`}${verLine()}</div>`};
 function helmet(sz){return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64"><path d="M10 42a22 22 0 0 1 44 0z" fill="#F5B800"/><path d="M27 20h10v22H27z" fill="#E0A200"/><rect x="6" y="41" width="52" height="7" rx="3.5" fill="#F5B800"/></svg>`}
+function forgotPw(){const e=document.getElementById('a-ph'),p=e?String(e.value||'').trim():'';
+  const m='السلام عليكم، نسيت كلمة السر في نظام أسس.\nاسمي: \nرقم حسابي: '+p;
+  window.open('https://wa.me/964'+PLATFORM.contact.replace(/^0/,'')+'?text='+encodeURIComponent(m),'_blank')}
 async function authGo(){if(AUTH.busy)return;const up=AUTH.tab==='up';const ph=normPhone($('#a-ph').value,ccOf('a-ph')),pw=$('#a-pw').value;
   const name=up?$('#a-name').value.trim():'',co=up?$('#a-co').value.trim():'';
   const keep={ph:$('#a-ph').value,name,co};
   if(up&&!name)return authErr('اكتب اسمك',keep);if(!ph)return authErr(phErr('a-ph'),keep);if(!pw)return authErr('اكتب كلمة السر',keep);if(up&&pwWeak(pw))return authErr(PW_MSG,keep);
-  AUTH.busy=true;AUTH.err='';render();refill(keep);
+  AUTH.busy=true;AUTH.err='';render();refill(keep);let taken=false;
   try{if(up){const r=await fetch(CLOUD.url+'/functions/v1/asas-signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key},body:J({phone:phoneDisp(ph),password:pw,name,company:co})});
-      const j=await r.json().catch(()=>({}));if(!r.ok&&j.error!=='taken')throw new Error(j.msg||'تعذّر إنشاء الحساب');if(j.error==='taken'){AUTH.tab='in';throw new Error(j.msg)}}
+      const j=await r.json().catch(()=>({}));if(!r.ok&&j.error!=='taken')throw new Error(j.msg||'تعذّر إنشاء الحساب');if(j.error==='taken')taken=true}
     const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:pw});
-    if(error)throw new Error(/invalid/i.test(error.message)?'الرقم أو كلمة السر غير صحيحة':'تعذّر الدخول، تأكد من الإنترنت');
+    if(error){if(taken&&/invalid/i.test(error.message)){AUTH.tab='in';throw new Error('هذا الرقم مسجّل مسبقاً، وكلمة السر غير صحيحة. إذا نسيتها اضغط «نسيت كلمة السر؟»')}throw new Error(/invalid/i.test(error.message)?'الرقم أو كلمة السر غير صحيحة':'تعذّر الدخول، تأكد من الإنترنت')}
     await pwaKeyMake(ph+'@asas.app',pw);
-    AUTH.busy=false;if(up)try{localStorage.setItem('asas_inst_due','1')}catch(e){}await enterCloud();pwaKeyShow();toast(up?'أهلاً بك في أسس ✓':'تم الدخول ✓')}
+    AUTH.busy=false;if(up&&!taken)try{localStorage.setItem('asas_inst_due','1')}catch(e){}await enterCloud();pwaKeyShow();toast(up&&!taken?'أهلاً بك في أسس ✓':'تم الدخول ✓')}
   catch(e){AUTH.busy=false;authErr(e.message==='Failed to fetch'?'تعذّر الاتصال، تأكد من الإنترنت':e.message,keep)}}
 /* 1.9.29: آيفون — المتصفح والتطبيق المثبّت على الشاشة الرئيسية لكلٍّ منهما ذاكرة منفصلة.
    عند الدخول من Safari نفتح جلسة ثانية مستقلة ونضع مفتاحها في رابط الصفحة، فيحفظه الآيفون عند «إضافة إلى الشاشة الرئيسية»،
@@ -236,7 +239,7 @@ async function logout(){if(pendingCount()){await push();if(pendingCount())return
 async function doLogout(){pwaKeyClear();await poolRelease();try{localStorage.removeItem(cacheKey())}catch(e){}idbDel(cacheKey());await SB.auth.signOut().catch(()=>{});MODE='demo';ME=null;S=null;IS_ADMIN=false;ADM.orgs=null;BK.list=null;setCan();AUTH={tab:'in',busy:false,err:''};go('login')}
 
 /* --- الصلاحيات في الواجهة --- */
-const ENDMSG='انتهت الفترة التجريبية. بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?'':' للاشتراك: '+PLATFORM.contact);
+const ENDMSG=(isPlay()?'انتهت مدة الاستخدام.':'انتهت الفترة التجريبية.')+' بياناتك محفوظة ويمكنك عرضها وطباعة الكشوف.'+(isPlay()?'':' للاشتراك: '+PLATFORM.contact);
 const guard=(fn,need,msg)=>function(){if(!CAN[need])return toast(subEnded()?ENDMSG:msg);return fn.apply(this,arguments)};
 const _trialLeft=trialLeft;trialLeft=function(){const n=subLeft();return n===null?_trialLeft():Math.max(0,n)};
 const SUPPORT_NOTE='بياناتك محفوظة على السيرفر ولا يطّلع عليها أحد غيرك وغير فريق عملك.';
@@ -248,7 +251,7 @@ const _go=go;go=function(v,a){if(v==='entry'&&!CAN.edit&&!(a&&a.id))return toast
 
 /* --- شاشة المزيد --- */
 const _more=VIEWS.more;
-VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضافة المهندسين المساعدين تأتي مع ربط السحابة (المرحلة القادمة)')"`,'onclick="toLogin()"').replace('قريباً · مع حساب الفريق','تتطلب حساباً على السيرفر').replace('<div class="list">',`<div class="list"><button class="li hl" onclick="toLogin()"><div class="ic">☁️</div><div class="mid"><div class="t">أنشئ حساباً واحفظ بياناتك على السيرفر</div><div class="s">البيانات الحالية تجريبية ومحفوظة على هذا الجهاز فقط</div></div></button></div><div class="list">`);
+VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضافة المهندسين المساعدين تأتي مع ربط السحابة (المرحلة القادمة)')"`,'onclick="toLogin()"').replace('قريباً · مع حساب الفريق','تتطلب حساباً على السيرفر').replace('<div class="list">',`<div class="list"><button class="li hl" onclick="toLogin()"><div class="ic">☁️</div><div class="mid"><div class="t">أنشئ حساباً واحفظ بياناتك على السيرفر</div><div class="s">البيانات الحالية تجريبية ومحفوظة على هذا الجهاز فقط</div></div></button></div><div class="list">`).replace('<p class="note" style="text-align:center">','<button class="btn logout" onclick="toLogin()">🚪 تسجيل الدخول</button>'+verLine()+'<p class="note" style="text-align:center">');
   const n=S.entries.filter(e=>e.del).length+S.projects.filter(p=>p.del).length+S.clients.filter(c=>c.del).length;
   const li=(on,ic,t,s,cls='')=>`<button class="li ${cls}" onclick="${on}"><div class="ic">${ic}</div><div class="mid"><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
   return `<header class="top short"><div class="hdr"><div><h1>المزيد</h1><p>${esc(S.co.name||S.co.short||'')}</p></div></div></header>

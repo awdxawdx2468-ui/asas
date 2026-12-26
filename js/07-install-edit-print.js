@@ -117,7 +117,7 @@ clientDel=function(id){const c=C(id);if(!c)return;const ps=live(S.projects).filt
     const d={at:today(),by:S.me};c.del=d;for(const p of ps)p.del=Object.assign({w:id},d);save();toast('تم حذف الزبون ✓');if(V.v==='project')go('clients');else render()})};
 restore=(function(o){return function(t,id){if(t!=='clients')return o(t,id);const c=C(id);if(!c)return;delete c.del;let left=0;
   for(const p of S.projects.filter(p=>p.cid===id&&p.del&&p.del.w===id)){if(!p.done&&projFull()){left++;continue}delete p.del}
-  save();toast(left?'تمت استعادة الزبون ✓ وبقي '+left+' مشروع بالسلة لأن الباقة ممتلئة':'تم الاسترجاع ✓');render()}})(restore);
+  save();toast(left?'تمت استعادة الزبون ✓ وبقي '+left+' مشروع بالسلة '+(isPlay()?'لأن الحد الأقصى للمشاريع ممتلئ':'لأن الباقة ممتلئة'):'تم الاسترجاع ✓');render()}})(restore);
 VIEWS.project=(function(o){return function(id){let h=o(id);if(CAN.edit&&/class="li"/.test(h))h=h.replace(/(<div class="pj-sec"><h2>الحركات<\/h2>[\s\S]*?<\/div>)/,'$1<p class="emhint">اضغط على أي حركة لتعديلها أو حذفها</p>');return h}})(VIEWS.project);
 
 /* ===== v1.8.8: الطباعة مثل مندوبي — التطبيق يصنع ملف PDF بحجم A4 كامل ويرسله للطابعة ===== */

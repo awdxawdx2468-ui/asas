@@ -216,17 +216,17 @@ projectDone=function(id,on){const p=P(id);if(!p)return;if(!CAN.del)return toast(
   if(on){sheet(`<h3>إنهاء المشروع</h3><p class="note" style="margin:0">${esc(c.name||'')} · ${esc(p.name)}</p>
     <div class="pd-sum"><div><span>المقبوض من الزبون</span><b class="num pdg">${fmt(k.inn)}</b></div><div><span>المصروف</span><b class="num pdr">${fmt(k.out)}</b></div><div><span>أتعاب المهندس</span><b class="num">${fmt(k.fee)}</b></div></div>
     ${pdBalBox(k)}
-    <div class="pd-after"><b>بعد الإنهاء:</b><ul><li>ينتقل إلى قائمة «المشاريع المنتهية» ويخرج من القائمة الرئيسية.</li><li>لا يُحسب ضمن حد الباقة.</li><li>تُقفل حساباته: عرض وطباعة فقط، بدون إضافة أو تعديل.</li><li>الكشف النهائي متاح للطباعة بأي وقت، ويمكن إعادة فتحه.</li></ul></div>
+    <div class="pd-after"><b>بعد الإنهاء:</b><ul><li>ينتقل إلى قائمة «المشاريع المنتهية» ويخرج من القائمة الرئيسية.</li>${isPlay()?'':'<li>لا يُحسب ضمن حد الباقة.</li>'}<li>تُقفل حساباته: عرض وطباعة فقط، بدون إضافة أو تعديل.</li><li>الكشف النهائي متاح للطباعة بأي وقت، ويمكن إعادة فتحه.</li></ul></div>
     <button class="btn" onclick="pdDo('${id}')"><span class="ck">✓</span> تأكيد إنهاء المشروع</button>
     <button class="btn ghost" onclick="closeSheet();showFinal('${id}')">📄 عرض الكشف النهائي أولاً</button>
     <button class="btn ghost" onclick="closeSheet()">إلغاء</button>`);return}
   if(projFull())return limitSheet();
-  sheet(`<h3>إعادة فتح المشروع</h3><p class="note">${esc(c.name||'')} · ${esc(p.name)}<br>يعود المشروع إلى القائمة الرئيسية، ويُحسب ضمن حد الباقة، ويمكن إضافة المبالغ وتعديلها من جديد.</p>
+  sheet(`<h3>إعادة فتح المشروع</h3><p class="note">${esc(c.name||'')} · ${esc(p.name)}<br>يعود المشروع إلى القائمة الرئيسية، ${isPlay()?'ويمكن':'ويُحسب ضمن حد الباقة، ويمكن'} إضافة المبالغ وتعديلها من جديد.</p>
     <button class="btn" onclick="pdOpen('${id}')">↺ إعادة فتح المشروع</button><button class="btn ghost" onclick="closeSheet()">إلغاء</button>`)};
 function pdDo(id){const p=P(id);p.done={at:today(),by:S.me,bal:calc(p).bal};save();closeSheet();go('project',id);toast('تم إنهاء المشروع ✓ ونُقل إلى المشاريع المنتهية')}
 function pdOpen(id){if(projFull())return limitSheet();const p=P(id);delete p.done;save();closeSheet();go('project',id);toast('أُعيد فتح المشروع ✓')}
 VIEWS.done=()=>{const ps=doneProjects();
-  return `<header class="top short"><div class="hdr"><div><h1>المشاريع المنتهية</h1><p><span class="num">${ps.length}</span> مشروع · لا تُحسب ضمن حد الباقة</p></div><button class="back" aria-label="رجوع" onclick="go('home')">→</button></div></header>
+  return `<header class="top short"><div class="hdr"><div><h1>المشاريع المنتهية</h1><p><span class="num">${ps.length}</span> مشروع${isPlay()?'':' · لا تُحسب ضمن حد الباقة'}</p></div><button class="back" aria-label="رجوع" onclick="go('home')">→</button></div></header>
   <div class="wrap" style="margin-top:14px">
    <div class="hint">✔ حسابات هذه المشاريع مقفلة للعرض والطباعة فقط. اطبع الكشف النهائي بأي وقت، أو أعد فتح المشروع لإضافة مبالغ.</div>
    ${ps.map(p=>{const c=C(p.cid)||{},k=calc(p);return `<section class="pd-card"><button class="pd-top" onclick="go('project','${p.id}')"><div class="av">${esc((c.name||'?').trim()[0])}</div>
@@ -237,7 +237,7 @@ function pdLink(){const n=doneProjects().length;return n?`<button class="pd-link
 {const _qS=qStart;qStart=function(kind,pid){if(pid&&P(pid)&&P(pid).done)return toast('المشروع منتهٍ. أعد فتحه لإضافة مبالغ');return _qS(kind,pid)}}
 {const _eS=entrySave;entrySave=function(){if(F&&F.pid&&P(F.pid)&&P(F.pid).done)return toast('المشروع منتهٍ. أعد فتحه للتعديل');return _eS.apply(this,arguments)}}
 {const _mPD=VIEWS.more;VIEWS.more=a=>{const h=_mPD(a);if(typeof AS!=='undefined'&&AS)return h;const n=doneProjects().length;
-  return h.replace('<div class="list">',`<div class="list"><button class="li" onclick="go('done')"><div class="ic">✔</div><div class="mid"><div class="t">المشاريع المنتهية</div><div class="s"><span class="num">${n}</span> مشروع · لا تُحسب ضمن حد الباقة</div></div></button>`)}}
+  return h.replace('<div class="list">',`<div class="list"><button class="li" onclick="go('done')"><div class="ic">✔</div><div class="mid"><div class="t">المشاريع المنتهية</div><div class="s"><span class="num">${n}</span> مشروع${isPlay()?'':' · لا تُحسب ضمن حد الباقة'}</div></div></button>`)}}
 
 /* ===== دعوة الفريق برابط واتساب + المسمى + الصلاحيات ===== */
 const SI_TITLES=['مهندس','محاسب','فورمن','سكرتير','غيره'];
