@@ -268,6 +268,7 @@ VIEWS.more=()=>{if(MODE!=='cloud')return _more().replace(`onclick="toast('إضا
     ${CAN.admin?li('subSheet()','⭐','الاشتراك',subLabel()):''}
    </div>
    <button class="btn logout" onclick="logout()">🚪 تسجيل الخروج</button>
+   <p class="note" style="text-align:center"><a href="privacy/" target="_blank" rel="noopener" style="color:inherit">🔒 سياسة الخصوصية</a></p>
    ${MODE==='cloud'?`<p class="note privnote">🔒 ${SUPPORT_NOTE}</p>`:''}
    ${verLine()}
    <p class="note" style="text-align:center">${PLATFORM.footer}${subTail()}</p>
