@@ -192,3 +192,18 @@ details.stopt summary{cursor:pointer;list-style:none}details.stopt summary::-web
 .ahd .ib{flex:none}
 .lk{border:0;background:none;padding:0 4px;font:inherit;font-weight:800;color:var(--navy);text-decoration:underline}
 .spick .cats{margin-top:8px}.spick .cats button{font-size:14.5px;padding:8px 14px}
+/* 1.9.64: تعريف ← تثبيت ← تسجيل */
+.ifv .auth-top h1{font-size:28px;line-height:1.35;text-wrap:balance}
+.ifv .auth-logo img{width:64px;height:64px;object-fit:contain;border-radius:14px;background:#fff}
+.if-c{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(20,41,74,.07);display:flex;flex-direction:column;gap:8px}
+.if-c h2{margin:0;font-size:18px;line-height:1.5}.if-c p{margin:0;font-size:15px;line-height:1.8;color:#4A5A73}.if-c p b{color:var(--navy)}
+.if-c .btn,.ifv .btn{text-decoration:none;text-align:center}
+.if-p{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.if-p li{display:flex;gap:12px;align-items:center}.if-p i{flex:none;width:44px;height:44px;border-radius:13px;background:var(--soft);color:var(--navy);display:grid;place-items:center}
+.if-p svg{width:24px;height:24px}.if-p b{display:block;font-size:15.5px;line-height:1.5}.if-p span{font-size:14px;line-height:1.6;color:#4A5A73}
+.if-h>b{font-size:16px}.if-h span{font-size:14.5px;line-height:1.8;color:#4A5A73}.if-h span b{color:var(--navy)}
+.if-ls{display:flex;justify-content:center;flex-wrap:wrap;gap:0 18px}
+.if-l{border:0;background:none;color:var(--navy2);font:700 14.5px var(--f);min-height:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#B9C4D6}
+.if-o{margin:0;padding-inline-start:22px;font-size:15px;line-height:2.1}
+.if-d{text-align:center;align-items:center}.if-ph svg{width:172px;height:128px}
+.if-code{text-align:center;margin:0}.if-code b{font-size:16px;color:var(--navy);user-select:all}
