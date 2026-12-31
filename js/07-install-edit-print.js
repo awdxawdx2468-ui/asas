@@ -60,7 +60,7 @@ function instHtml(){const d=IGS[IG.tab],me=devKind(),inst=isInstalled(),here=IG.
   <div class="ig-same"><b>💡 نفس الحساب على كل أجهزتك</b>سجّل الدخول برقم موبايلك وكلمة السر نفسها على الموبايل والحاسبة. تظهر الديون والكشوف والزبائن نفسها على جميع الأجهزة، وأي مبلغ تسجّله بالموبايل يظهر على الحاسبة خلال دقيقة.</div>
   <button class="btn y" onclick="closeSheet()">تمام، فهمت</button></div>`}
 async function instNow(){const e=window.__bip;if(!e)return instRefresh();try{e.prompt();const r=await e.userChoice;window.__bip=null;if(r&&r.outcome==='accepted'){try{localStorage.setItem('asas_inst','1')}catch(x){}closeSheet();toast('جارٍ التثبيت… ✓')}else instRefresh()}catch(x){instRefresh()}}
-function instCopy(){const ok=()=>toast('تم نسخ الرابط ✓');try{navigator.clipboard.writeText(APP_URL).then(ok,fb)}catch(e){fb()}
+function instCopy(){const ok=()=>toast('تم نسخ الرابط ✓');try{navigator.clipboard.writeText(APP_URL).then(ok,fb).catch(()=>{})}catch(e){fb()}
   function fb(){const t=document.createElement('textarea');t.value=APP_URL;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){toast(APP_URL)}t.remove()}}
 /* يطلع الشرح تلقائياً أول ما يسوّي المهندس حساب (بداية التجربة)، وأول دخول على أي جهاز غير مثبّت عليه */
 function instAuto(n){n=n||0;if(isInstalled()||MODE!=='cloud')return;let due='',shown='';try{due=localStorage.getItem('asas_inst_due')||'';shown=localStorage.getItem('asas_inst_shown')||''}catch(e){}

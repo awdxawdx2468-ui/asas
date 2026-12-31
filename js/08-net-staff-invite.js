@@ -345,7 +345,7 @@ async function inviteSend(){const name=$('#m-name').value.trim(),raw=$('#m-ph').
      <button class="btn wa" onclick="waOpen('${ph}',${esc(J(inviteMsg(iv)))})">💬 فتح الواتساب مرة أخرى</button>
      <button class="btn ghost" onclick="siCopy(${esc(J(SI_URL(iv.code)))})">نسخ الرابط فقط</button><button class="btn ghost" onclick="closeSheet()">تم</button>`);loadMembers()}
   catch(er){if(bt){bt.disabled=false;bt.textContent='💬 إرسال الدعوة بالواتساب'}toast(er.message)}}
-function siCopy(t){try{navigator.clipboard.writeText(t).then(()=>toast('تم نسخ الرابط ✓'),()=>toast(t))}catch(e){toast(t)}}
+function siCopy(t){safeCopy(t,'تم نسخ الرابط ✓')}
 async function inviteResend(code){const iv=INVITES.find(x=>x.code===code);if(!iv)return;
   try{await callMember({action:'resend',code});waOpen(iv.phone,inviteMsg({code,name:iv.name,title:iv.title||(iv.is_engineer?'مهندس':'مساعد'),all:true}));toast('تم تجديد صلاحية الرابط 7 أيام ✓');loadMembers()}catch(e){toast(e.message)}}
 async function inviteCancel(code){try{await callMember({action:'cancel',code});toast('تم إلغاء الدعوة ✓');loadMembers()}catch(e){toast(e.message)}}

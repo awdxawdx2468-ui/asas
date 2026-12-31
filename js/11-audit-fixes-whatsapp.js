@@ -67,7 +67,7 @@ async function rciMake(e){const k=rciKey(e);const o=RCI[e.id];if(o&&o.k===k)retu
   RCI[e.id]={k,p,x:null};p.catch(()=>{if(RCI[e.id]&&RCI[e.id].p===p)delete RCI[e.id]});return p}
 function rciReady(e){const o=RCI[e.id];return o&&o.k===rciKey(e)&&o.x&&o.x.f?o.x:null}
 function rciShare(e,c,x){const cap=rciCap(e);const d={files:[x.f],text:cap};const ok=navigator.canShare(d);
-  return navigator.share(ok?d:{files:[x.f]}).then(()=>{closeSheet();if(!ok){try{navigator.clipboard&&navigator.clipboard.writeText(cap)}catch(_){}}},err=>{if(err&&err.name==='AbortError')return;closeSheet();waOpen(c,rcptText(e))})}
+  return navigator.share(ok?d:{files:[x.f]}).then(()=>{closeSheet();if(!ok){try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(()=>{})}catch(_){}}},err=>{if(err&&err.name==='AbortError')return;closeSheet();waOpen(c,rcptText(e))})}
 function rciSheet(id){const e=S.entries.find(x=>x.id===id);const x=e&&rciReady(e);if(!x)return;const u=URL.createObjectURL(x.blob);
   sheet(`<h3>✓ صورة الوصل جاهزة</h3><img src="${u}" alt="" style="display:block;width:100%;border:1px solid var(--line,#e3e8f0);border-radius:12px;margin:2px 0 10px;background:#fff">
    <p class="note" style="margin:0 0 10px">تُرسل صورة الوصل ومعها: «وصل استلام رقم <b class="num">${esc(e.no||'')}</b> بمبلغ <b class="num">${fmt(e.amt)}</b> ${OS()}». اختر الواتساب ثم اسم الزبون.</p>

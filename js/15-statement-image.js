@@ -35,8 +35,8 @@ function stiPrep(){const m=DOCMETA;if(!m||!m.pid||REQ)return null;const p=P(m.pi
     if(!url)return _old.apply(this,arguments);
     cap+='\n\n🧾 لمشاهدة صور الوصولات اضغط على الرابط ثم «🧾 عرض» بجانب أي بند:\n'+url}
   const d={files:o.files,text:cap};const ok=navigator.canShare(d);
-  if(n){try{navigator.clipboard.writeText('+'+n).then(()=>toast('تم نسخ رقم الزبون'),()=>{})}catch(e){}}else toast('لا يوجد رقم للزبون');
-  try{await navigator.share(ok?d:{files:o.files});if(!ok){try{navigator.clipboard&&navigator.clipboard.writeText(cap)}catch(_){}}}
+  if(n){try{navigator.clipboard.writeText('+'+n).then(()=>toast('تم نسخ رقم الزبون'),()=>{}).catch(()=>{})}catch(e){}}else toast('لا يوجد رقم للزبون');
+  try{await navigator.share(ok?d:{files:o.files});if(!ok){try{navigator.clipboard&&navigator.clipboard.writeText(cap).catch(()=>{})}catch(_){}}}
   catch(err){if(err&&err.name==='AbortError')return;
     if(err&&err.name==='NotAllowedError'){toast('الصورة جاهزة، اضغط «إرسال للزبون» مرة ثانية');return}
     toast('تعذّر فتح المشاركة، سيُرسل الكشف نصاً');setTimeout(()=>{STI_TXT=1;stSend(pid)},400)}}}
