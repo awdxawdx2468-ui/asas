@@ -13,6 +13,7 @@ var ERRS={ns:0,n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
     if(s==='request')return false;
     if(/^(share|pdf|rcimg)$/.test(s))return false;
     if(/^تعذّر تحميل ملف/.test(m)||/Script error/.test(m)&&!/الشاشة/.test(m))return false;
+    if(/permission denied|NotAllowedError|Write permission/i.test(m))return false;
     if(/Failed to fetch|NetworkError|Load failed|AbortError|ResizeObserver|timeout|offline/i.test(m))return false;
     return true};
   window.logErr=function(msg,src){
@@ -33,7 +34,7 @@ var ERRS={ns:0,n:0,items:null,fx:0,ok:0,busy:0,shown:0,tl:0,tn:0};
   window.errLoad=async function(){
     if(ERRS.busy||typeof IS_ADMIN==='undefined'||!IS_ADMIN||typeof SB==='undefined')return;ERRS.busy=1;const was=ERRS.n+'|'+ERRS.items;
     try{const{data,error}=await SB.rpc('asas_admin_errors');if(!error&&data){ERRS.n=+data.new||0;ERRS.ns=+data.new_sentry||0;ERRS.fx=+data.fixed_7d||0;ERRS.items=data.items||[];ERRS.ok=1;
-      {const a=ERRS.items.length;ERRS.items=ERRS.items.filter(x=>errImportant(x.msg,x.src));const d=a-ERRS.items.length;if(d){ERRS.n=Math.max(ERRS.items.length,ERRS.n-d);ERRS.ns=Math.min(ERRS.ns,ERRS.n)}}}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
+      {const a=ERRS.items.length,c3=Date.now()-3*864e5;ERRS.items=ERRS.items.filter(x=>errImportant(x.msg,x.src)&&!(Date.parse(x.last_at||x.at)<c3));const d=a-ERRS.items.length;if(d){ERRS.n=Math.max(ERRS.items.length,ERRS.n-d);ERRS.ns=Math.min(ERRS.ns,ERRS.n)}}}else{ERRS.ok=0;ERRS.items=[]}}catch(e){ERRS.ok=0;ERRS.items=[]}
     ERRS.busy=0;ERRS.tl=Date.now();
     if(was!==ERRS.n+'|'+ERRS.items&&typeof V!=='undefined'&&(V.v==='admin'||V.v==='health')&&!document.getElementById('layer').innerHTML)render()};
   window.errPanel=function(d){
