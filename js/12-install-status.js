@@ -18,6 +18,10 @@ function insDesc(m){const k=insOf(m);if(k==='none')return 'لم يفتح الت�
 /* قائمة المكاتب بترتيب مندوبي: مربع المؤسسين، ثم أزرار التصفية بأعدادها، ثم بطاقات مختصرة */
 function fdTiles(){const F=ADM.fd;const max=F?F.max:50,left=F?Math.max(0,F.max-F.n):null;
   return `<div class="fdt one"><button onclick="grpSheet('fd')"><span class="h">🏅 المؤسسون</span><span class="v">باقٍ <span class="num">${left==null?'—':left}</span> <small>من <span class="num">${max}</span> مقعداً</small></span><em>‹</em></button></div>`}
+/* 1.9.64: اسم المشترك كاملاً، وتحته صاحب المكتب (إن اختلف عن اسم المكتب) ورقم هاتفه */
+function ownName(o){const w=String((o&&o.owner)||'').trim();return w&&w!==String(o.name||'').trim()?w:''}
+function ownTxt(o){const w=ownName(o),p=String((o&&o.phone)||'').trim();return [w?esc(w):'',p?'<span class="num" dir="ltr">'+esc(p)+'</span>':''].filter(Boolean).join(' · ')}
+function ownLine(o){const t=ownTxt(o);return t?`<div class="os own">${t}</div>`:''}
 const ORG_AV={stop:'#8b95a7',end:'#B42318',soon:'#C98A00',paid:'#169C55',trial:'#14294A'};
 admOrgs=function(){const O=realOrgs();const all=ADM.orgs;ADM.f=ADM.f||'all';
   const isPaid=o=>o.paid_until&&o.paid_until>=o.trial_until;
@@ -34,11 +38,13 @@ admOrgs=function(){const O=realOrgs();const all=ADM.orgs;ADM.f=ADM.f||'all';
   const card=o=>{const k=akey(o),n=dLeft(o),end=[o.trial_until,o.paid_until].filter(Boolean).sort().pop(),fd=fdOf(o.id),ik=insKey(o);
     const ch=k==='paid'?'مشترك':k==='trial'?'تجريبي':AK_L[k];const ini=esc(String(o.owner||o.name||'؟').replace(/^م\.\s*/,'').trim().charAt(0));
     return `<button class="oc" onclick="admSheet('${o.id}')"><span class="av" style="background:${ORG_AV[k]}">${ini}</span><div class="om">
-      <div class="ot"><b>${esc(o.name)}</b>${ik==='app'?'<i title="مثبّت">📱</i>':ik==='web'?'<i title="متصفح فقط">🌐</i>':''}${fd?'<span class="fdb">🏅 مؤسس</span>':''}${isDorm(o)?'<span class="drb">💤 راكد</span>':''}</div>
+      <div class="ot"><b>${esc(o.name)}</b></div>
+      ${ownLine(o)}
+      <div class="obd"><span class="ost" style="color:${AK_C[k]};background:${AK_C[k]}1a">${ch}</span>${fd?'<span class="fdb">🏅 مؤسس</span>':''}${isDorm(o)?'<span class="drb">💤 راكد</span>':''}${ik==='app'?'<i title="مثبّت">📱</i>':ik==='web'?'<i title="متصفح فقط">🌐</i>':''}</div>
       <div class="os">حتى <span class="num">${end?bkWhen(end).split(' · ')[0]:'—'}</span>${n>0?' · <span class="num">'+n+'</span> يوماً':''}</div>
       <div class="os">🕒 آخر دخول: ${o.last_login?agoTxt(o.last_login):'لم يدخل بعد'} · <span class="num">${o.entries||0}</span> حركة</div>
       ${o.renew?'<div class="os" style="color:var(--yeld);font-weight:700">🔔 طلب تجديد · <span class="num">'+bkWhen(o.renew).split(' · ')[0]+'</span></div>':''}</div>
-      <span class="ost" style="color:${AK_C[k]};background:${AK_C[k]}1a">${ch}</span><em>‹</em></button>`};
+      <em>‹</em></button>`};
   return fdTiles()+`<div class="cats oc-f">${chips.map(([k,t])=>`<button class="${ADM.f===k?'on':''}" onclick="ADM.f='${k}';render()">${t} <span class="num">${cnt(k)}</span></button>`).join('')}</div>
    <div class="srow"><div class="fld" style="flex:1;margin:0"><div class="bx"><label for="adm-q">بحث بالاسم أو الرقم</label><input id="adm-q" value="${esc(ADM.q||'')}" oninput="ADM.q=this.value;clearTimeout(ADM.t);ADM.t=setTimeout(()=>{render();const i=$('#adm-q');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)"></div></div>
     <div class="fld" style="margin:0;min-width:124px"><div class="bx"><label for="adm-s">ترتيب</label><select id="adm-s" onchange="ADM.s=this.value;render()">${so.map(([k,t])=>`<option value="${k}" ${ADM.s===k?'selected':''}>${t}</option>`).join('')}</select></div></div></div>

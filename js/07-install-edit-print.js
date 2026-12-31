@@ -163,7 +163,7 @@ function pdfSave(){if(!PDFF)return;const u=URL.createObjectURL(PDFF.blob);const 
 
 async function boot(){const h=location.hash.slice(1);
   if(HAS_CLOUD){SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'asas-auth'}});
-    const vr=new URLSearchParams(location.search).get('r');if(vr)return verifyView(vr);const vs=new URLSearchParams(location.search).get('s');if(vs)return shareView(vs);const vj=new URLSearchParams(location.search).get('j');if(vj)return joinView(vj);
+    const vr=new URLSearchParams(location.search).get('r');if(vr)return verifyView(vr);const vs=new URLSearchParams(location.search).get('s');if(vs)return shareView(vs);const vj=ifInvite();if(vj)return joinView(vj);
     await pwaKeyUse();
     const gs=await withTO(SB.auth.getSession(),8000);const session=gs.data&&gs.data.session,se=gs.error||(gs.data?null:{message:'timeout'});
     if(session){

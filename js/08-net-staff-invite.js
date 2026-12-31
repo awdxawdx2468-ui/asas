@@ -333,7 +333,7 @@ memberSheet=function(id){const m=id?MEMBERS.find(x=>x.user_id===id):null;
 function siCheck(b){if(b.title==='')return 'اكتب المسمى';if(b.projects&&!b.projects.length)return 'حدّد مشروعاً واحداً على الأقل، أو اختر «كل المشاريع»';return ''}
 async function memberSave(id){const b=siBody();const e=siCheck(b);if(e)return toast(e);await memberAct('update',id,b)}
 function inviteMsg(iv){const office=S.co.name||S.co.short||'المكتب';
-  return `السلام عليكم ${iv.name}،\nيسرّنا انضمامك إلى فريق عمل «${office}» بصفة: ${iv.title}.\n\nلتفعيل حسابك اضغط على الرابط التالي (صالح لمرة واحدة ولمدة 7 أيام):\n${SI_URL(iv.code)}\n\nبعد فتح الرابط تختار كلمة سر خاصة بك، وتظهر لك ${iv.all?'المشاريع':'المشاريع المكلَّف بها'} مباشرة.\n\n${ME.name||''} — ${office}`}
+  return `السلام عليكم ${iv.name}،\nيسرّنا انضمامك إلى فريق عمل «${office}» بصفة: ${iv.title}.\n\nلتفعيل حسابك اضغط على الرابط التالي (صالح لمرة واحدة ولمدة 7 أيام):\n${SI_URL(iv.code)}\n\nبعد فتح الرابط ثبّت أسس على هاتفك، ثم افتحه من أيقونته واختر كلمة سر خاصة بك، وتظهر لك ${iv.all?'المشاريع':'المشاريع المكلَّف بها'} مباشرة.\n\n${ME.name||''} — ${office}`}
 function waOpen(phone,text){const d=phone?waNum(phone):'';const u='https://wa.me/'+(d||'')+'?text='+encodeURIComponent(text);const w=window.open(u,'_blank','noopener');if(!w)location.href=u}
 async function inviteSend(){const name=$('#m-name').value.trim(),raw=$('#m-ph').value.trim(),ph=raw?phoneDisp(normPhone(raw,ccOf('m-ph'))):'';const b=siBody();
   if(!name)return toast('اكتب الاسم');if(raw&&!ph)return toast(phErr('m-ph')+'، أو اتركه فارغاً');const e=siCheck(b);if(e)return toast(e);
@@ -360,18 +360,18 @@ async function joinView(code){JOIN={code,info:null,err:'',busy:false};joinPaint(
 function joinPaint(){const i=JOIN.info;$('#layer').innerHTML='';
   $('#app').innerHTML=`<div class="auth"><div class="auth-top"><div class="auth-logo">${i&&i.logo?`<img src="${esc(i.logo)}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:14px;background:#fff">`:helmet(64)}</div>
    <h1>${i?esc(i.office):'دعوة للانضمام'}</h1><p class="tag">${i?'دعوة للانضمام إلى فريق العمل':''}</p></div>
-   <div class="wrap auth-card">${!i&&!JOIN.err?'<div class="empty">يرجى الانتظار…</div>':!i?`<div class="auth-err">${esc(JOIN.err)}</div><button class="btn ghost" onclick="location.href=location.pathname">فتح صفحة الدخول</button>`:`
+   <div class="wrap auth-card">${!i&&!JOIN.err?'<div class="empty">يرجى الانتظار…</div>':!i?`<div class="auth-err">${esc(JOIN.err)}</div>${/الاتصال|محاولات/.test(JOIN.err)?'<button class="btn y" onclick="joinView(JOIN.code)">إعادة المحاولة</button>':''}<button class="btn ghost" onclick="ifJoinExit()">فتح صفحة الدخول</button>`:`
     <div class="sijoin"><div>أهلاً <b>${esc(i.name)}</b></div><div>${i.by?esc(i.by)+' يدعوك':'تمت دعوتك'} للانضمام بصفة: <b>${esc(i.title)}</b></div></div>
     ${i.phone?`<div class="fld"><div class="bx"><label>رقم الموبايل</label><input class="num" value="${esc(i.phone)}" disabled style="text-align:right" dir="ltr"></div><span class="mut">🔒</span></div>`:`<div class="fld"><div class="bx"><label for="j-ph">رقم موبايلك</label><input id="j-ph" class="num" inputmode="tel" autocomplete="tel" placeholder="${ccPh(CCSEL['j-ph']||'964')}" style="text-align:right" value="${esc(JOIN.ph||'')}"></div>${ccPick('j-ph')}</div>`}
     <div class="fld"><div class="bx"><label for="j-pw">اختر كلمة سر</label><input id="j-pw" type="password" autocomplete="new-password" placeholder="6 أحرف أو أرقام على الأقل"></div></div>
     <div class="fld"><div class="bx"><label for="j-pw2">أعد كتابة كلمة السر</label><input id="j-pw2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')joinGo()"></div></div>
     ${JOIN.err?`<div class="auth-err">${esc(JOIN.err)}</div>`:''}
     <button class="btn y" ${JOIN.busy?'disabled':''} onclick="joinGo()">${JOIN.busy?'يرجى الانتظار…':'تفعيل الحساب والدخول'}</button>
-    <p class="note">يمكنك بعدها الدخول بالرقم وكلمة السر نفسيهما من أي جهاز، فاحتفظ بهما.</p>`}</div></div>`}
+    <p class="note">يمكنك بعدها الدخول بالرقم وكلمة السر نفسيهما من أي جهاز، فاحتفظ بهما.</p>${ifInst()?'<button class="btn ghost" onclick="ifJoinExit()">لديّ حساب، تسجيل الدخول</button>':''}`}</div></div>`}
 async function joinGo(){if(JOIN.busy)return;const a=$('#j-pw').value,b=$('#j-pw2').value;const pe=$('#j-ph');if(pe){JOIN.ph=pe.value;if(!normPhone(pe.value,ccOf('j-ph'))){JOIN.err=phErr('j-ph');return joinPaint()}}
   if(pwWeak(a)){JOIN.err=PW_MSG;return joinPaint()}if(a!==b){JOIN.err='كلمتا السر غير متطابقتين';return joinPaint()}
   JOIN.busy=true;JOIN.err='';joinPaint();
-  try{const r=await joinCall({action:'accept',code:JOIN.code,password:a,phone:pe?phoneDisp(normPhone(pe.value,ccOf('j-ph'))):''});const ph=normPhone(r.phone);
+  try{const r=await joinCall({action:'accept',code:JOIN.code,password:a,phone:pe?phoneDisp(normPhone(pe.value,ccOf('j-ph'))):''});ifJoined(JOIN.code);const ph=normPhone(r.phone);
     const{error}=await SB.auth.signInWithPassword({email:ph+'@asas.app',password:a});if(error)throw new Error('تم تفعيل الحساب ✓ سجّل الدخول برقمك وكلمة السر');await pwaKeyMake(ph+'@asas.app',a);
     try{history.replaceState(null,'',location.pathname);localStorage.setItem('asas_inst_due','1')}catch(e){}
     JOIN.busy=false;await enterCloud();pwaKeyShow();toast('أهلاً بك في فريق '+(r.office||'العمل')+' ✓')}
